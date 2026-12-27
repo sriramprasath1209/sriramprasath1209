@@ -582,6 +582,10 @@ def build_skyline_svg(total_contrib: int, days: list[dict]) -> str:
   <rect width="{w}" height="{h}" fill="url(#sk-glow)"/>
   {''.join(dust)}
 
+  <!-- Title chip -->
+  <text x="28" y="38" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Contribution Skyline</text>
+  <text x="28" y="57" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="11">52-week isometric graph &#183; {total_contrib} real contributions</text>
+
   <!-- Floating 3D isometric contribution tower slab -->
   <g class="sk-slab">
     {''.join(blocks)}
