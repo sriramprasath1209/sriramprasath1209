@@ -29,10 +29,10 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 <details>
   <summary>Quick Profile Summary</summary>
   <ul>
-    <li><strong>Degree:</strong> B.Tech Information Technology, SRM IST Tiruchirappalli (2024–2028 · CGPA 8.09/10)</li>
-    <li><strong>Current Internship:</strong> Developer Intern (Offline), TVS Motor Company — IIoT Team (ongoing)</li>
-    <li><strong>Previous Internship:</strong> Artificial Intelligence Virtual Internship, CodSoft (completed)</li>
-    <li><strong>Open To:</strong> Software Engineering, Full-Stack &amp; AI/ML Internships</li>
+    <li><strong>Degree:</strong> B.Tech Information Technology, SRM IST Tiruchirappalli (2024–2028)</li>
+    <li><strong>CGPA:</strong> 8.09/10</li>
+    <li><strong>Internships:</strong> 2</li>
+    <li><strong>Open To:</strong> Software Engineering, Full-Stack &amp; AI/ML Opportunities</li>
     <li><strong>Contact:</strong> <a href="mailto:sriramprasath1209@gmail.com">sriramprasath1209@gmail.com</a></li>
   </ul>
 </details>
