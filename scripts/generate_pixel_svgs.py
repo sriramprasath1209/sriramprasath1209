@@ -1251,6 +1251,97 @@ def build_projects() -> dict[str, str]:
         f'<path d="M 140 78 L 190 92" stroke="{PINK}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
     )
 
+    # 5. CampusQuery (college-assistant-chatbot): Bot avatar + chat bubbles + JSON KB nodes
+    campus_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#0E162B"/>'
+        f'{stars_layer(428, 114, 15, 67, 106)}'
+        # Bot avatar on left (clear below tag pill)
+        f'<rect x="64" y="59" width="46" height="40" rx="8" fill="#182242" stroke="{CYAN}" stroke-width="2"/>'
+        f'<line x1="87" y1="50" x2="87" y2="59" stroke="{CYAN}" stroke-width="2"/>'
+        f'<circle cx="87" cy="49" r="3.5" fill="{MINT}"/>'
+        f'<rect x="73" y="69" width="28" height="18" rx="4" fill="#0C1324"/>'
+        f'<rect x="78" y="75" width="6" height="6" rx="1" fill="{MINT}"/>'
+        f'<rect x="90" y="75" width="6" height="6" rx="1" fill="{MINT}"/>'
+        # Dashed connector from bot to chat window
+        f'<line x1="110" y1="79" x2="146" y2="79" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3"/>'
+        # Center chat exchange panel
+        f'<rect x="146" y="26" width="136" height="88" rx="9" fill="#141C38" stroke="{LAVENDER}" stroke-width="1.6" opacity="0.96"/>'
+        # User query bubble (top-right inside chat)
+        f'<rect x="184" y="36" width="88" height="22" rx="6" fill="#231D4B" stroke="{CYAN}" stroke-width="1.4"/>'
+        f'<rect x="194" y="45" width="48" height="4" rx="2" fill="{CYAN}" opacity="0.85"/>'
+        f'<rect x="247" y="45" width="16" height="4" rx="2" fill="{LAVENDER}" opacity="0.55"/>'
+        # Bot reply bubble (middle-left inside chat)
+        f'<rect x="156" y="64" width="102" height="24" rx="6" fill="#102C33" stroke="{MINT}" stroke-width="1.4"/>'
+        f'<circle cx="167" cy="76" r="3.5" fill="{MINT}"/>'
+        f'<rect x="176" y="71" width="54" height="3.5" rx="1.7" fill="{TEXT_WHITE}" opacity="0.85"/>'
+        f'<rect x="176" y="78" width="38" height="3.5" rx="1.7" fill="{MINT}" opacity="0.7"/>'
+        # Follow-up prompt bar
+        f'<rect x="156" y="95" width="116" height="12" rx="4" fill="#0D1226" stroke="{BORDER}" stroke-width="1"/>'
+        f'<rect x="163" y="99" width="38" height="4" rx="2" fill="{TEXT_DIM}" opacity="0.65"/>'
+        f'<circle cx="263" cy="101" r="3" fill="{CYAN}"/>'
+        # Dashed connector to modular JSON knowledge base
+        f'<line x1="282" y1="69" x2="314" y2="69" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3"/>'
+        # JSON KB node cluster on right
+        f'<rect x="314" y="51" width="42" height="36" rx="6" fill="#1E183D" stroke="{AMBER}" stroke-width="1.8"/>'
+        f'<text x="335" y="74" text-anchor="middle" fill="{AMBER}" font-family=\'{FONT_MONO}\' font-size="14" font-weight="800">{{}}</text>'
+        f'<line x1="356" y1="59" x2="374" y2="45" stroke="{LAVENDER}" stroke-width="1.5"/>'
+        f'<line x1="356" y1="69" x2="376" y2="69" stroke="{CYAN}" stroke-width="1.5"/>'
+        f'<line x1="356" y1="79" x2="374" y2="93" stroke="{MINT}" stroke-width="1.5"/>'
+        f'<rect x="372" y="36" width="18" height="16" rx="4" fill="#1A1536" stroke="{LAVENDER}" stroke-width="1.5"/>'
+        f'<rect x="376" y="61" width="18" height="16" rx="4" fill="#1A1536" stroke="{CYAN}" stroke-width="1.5"/>'
+        f'<rect x="372" y="86" width="18" height="16" rx="4" fill="#1A1536" stroke="{MINT}" stroke-width="1.5"/>'
+    )
+
+    # 6. Tic-Tac-Toe-AI: Alpha-beta pill + glowing 3x3 board + Minimax pruned tree
+    ttt_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#170F2B"/>'
+        f'{stars_layer(428, 114, 15, 92, 108)}'
+        # Left alpha-beta pruning badge (clear below tag pill)
+        f'<rect x="64" y="56" width="60" height="36" rx="8" fill="#211640" stroke="{AMBER}" stroke-width="1.8"/>'
+        f'<text x="94" y="79" text-anchor="middle" fill="{AMBER}" font-family=\'{FONT_MONO}\' font-size="14" font-weight="800">&#945; &#183; &#946;</text>'
+        f'<line x1="124" y1="74" x2="162" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3"/>'
+        # Center 3x3 Tic-Tac-Toe board (84x84, 28px cells)
+        f'<rect x="162" y="28" width="84" height="84" rx="10" fill="#1C1338" stroke="{LAVENDER}" stroke-width="2"/>'
+        f'<line x1="190" y1="34" x2="190" y2="106" stroke="{BORDER}" stroke-width="2"/>'
+        f'<line x1="218" y1="34" x2="218" y2="106" stroke="{BORDER}" stroke-width="2"/>'
+        f'<line x1="168" y1="56" x2="240" y2="56" stroke="{BORDER}" stroke-width="2"/>'
+        f'<line x1="168" y1="84" x2="240" y2="84" stroke="{BORDER}" stroke-width="2"/>'
+        # Winning glow line across main diagonal (X wins!)
+        f'<line x1="169" y1="35" x2="239" y2="105" stroke="{AMBER}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>'
+        # X marks (coral)
+        f'<g stroke="{CORAL}" stroke-width="3" stroke-linecap="round">'
+        f'<line x1="170" y1="36" x2="182" y2="48"/><line x1="182" y1="36" x2="170" y2="48"/>'
+        f'<line x1="198" y1="64" x2="210" y2="76"/><line x1="210" y1="64" x2="198" y2="76"/>'
+        f'<line x1="226" y1="92" x2="238" y2="104"/><line x1="238" y1="92" x2="226" y2="104"/>'
+        f'</g>'
+        # O marks (mint)
+        f'<g fill="none" stroke="{MINT}" stroke-width="2.6">'
+        f'<circle cx="232" cy="42" r="6.5"/>'
+        f'<circle cx="176" cy="98" r="6.5"/>'
+        f'</g>'
+        # Connector to Minimax tree
+        f'<line x1="246" y1="74" x2="286" y2="74" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3"/>'
+        # Right Minimax search tree (root -> 2 nodes -> leaves with 1 pruned branch)
+        f'<line x1="336" y1="36" x2="306" y2="68" stroke="{MINT}" stroke-width="1.8"/>'
+        f'<line x1="336" y1="36" x2="366" y2="68" stroke="{LAVENDER}" stroke-width="1.8" opacity="0.6"/>'
+        f'<line x1="306" y1="68" x2="294" y2="100" stroke="{MINT}" stroke-width="1.6"/>'
+        f'<line x1="306" y1="68" x2="320" y2="100" stroke="{CYAN}" stroke-width="1.6"/>'
+        f'<line x1="366" y1="68" x2="352" y2="100" stroke="{TEXT_DIM}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>'
+        f'<line x1="366" y1="68" x2="380" y2="100" stroke="{CORAL}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>'
+        # Prune cross on dashed branch
+        f'<g stroke="{CORAL}" stroke-width="2.2" stroke-linecap="round">'
+        f'<line x1="369" y1="80" x2="377" y2="88"/><line x1="377" y1="80" x2="369" y2="88"/>'
+        f'</g>'
+        # Tree nodes
+        f'<circle cx="336" cy="36" r="8" fill="#1E143B" stroke="{AMBER}" stroke-width="2"/>'
+        f'<circle cx="306" cy="68" r="7" fill="#1E143B" stroke="{MINT}" stroke-width="2"/>'
+        f'<circle cx="366" cy="68" r="7" fill="#1E143B" stroke="{LAVENDER}" stroke-width="1.8"/>'
+        f'<circle cx="294" cy="100" r="6" fill="{MINT}"/>'
+        f'<circle cx="320" cy="100" r="6" fill="#1E143B" stroke="{CYAN}" stroke-width="1.8"/>'
+        f'<circle cx="352" cy="100" r="6" fill="#1E143B" stroke="{TEXT_DIM}" stroke-width="1.5" opacity="0.6"/>'
+        f'<circle cx="380" cy="100" r="6" fill="#1E143B" stroke="{CORAL}" stroke-width="1.5" opacity="0.6"/>'
+    )
+
     return {
         "project-novax.svg": project_card(
             "novax", "LOCAL AI ASSISTANT", VIOLET, "NOVAX-AI",
@@ -1279,6 +1370,20 @@ def build_projects() -> dict[str, str]:
             "SVD & cosine similarity on memory-mapped data.",
             ["Django", "TF-IDF + SVD", "NLTK", "NumPy"],
             movie_art, btn_right="600-Movie Index", has_live=False,
+        ),
+        "project-campusquery.svg": project_card(
+            "campus", "RULE-BASED CHATBOT", CYAN, "CampusQuery",
+            "Rule-based college assistant chatbot with Flask",
+            "& modular JSON knowledge base (sample institute).",
+            ["Python", "Flask", "JSON", "NLP"],
+            campus_art, btn_right="124 Pytest Tests", has_live=False,
+        ),
+        "project-tictactoe.svg": project_card(
+            "ttt", "GAME AI & SEARCH", AMBER, "Tic-Tac-Toe-AI",
+            "Unbeatable Tic-Tac-Toe web app powered by",
+            "Minimax with alpha-beta pruning & Flask API.",
+            ["Python", "Flask", "Minimax", "JS"],
+            ttt_art, btn_right="71 Pytest Tests", has_live=False,
         ),
     }
 

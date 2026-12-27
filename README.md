@@ -85,6 +85,14 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
       <a href="https://github.com/sriramprasath1209/movie-recommendation-system"><img src="./assets/project-movies.svg" alt="movie-recommendation-system: Content-based movie recommender built with Django, TF-IDF + SVD, and cosine similarity" width="440" /></a>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sriramprasath1209/college-assistant-chatbot"><img src="./assets/project-campusquery.svg" alt="CampusQuery: Rule-based college assistant chatbot built with Python, Flask, and a JSON knowledge base (sample model for a fictional institute)" width="440" /></a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI"><img src="./assets/project-tictactoe.svg" alt="Tic-Tac-Toe-AI: Unbeatable Tic-Tac-Toe web app powered by Minimax with alpha-beta pruning and a Flask API" width="440" /></a>
+    </td>
+  </tr>
 </table>
 
 <p align="center">
@@ -112,11 +120,13 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </details>
 
 <details>
-  <summary>More Projects (2 smaller builds)</summary>
-  <ul>
-    <li><strong><a href="https://github.com/sriramprasath1209/college-assistant-chatbot">CampusQuery</a></strong> (<code>college-assistant-chatbot</code>) — Rule-based college assistant chatbot built with Flask and a JSON knowledge base; sample model for a fictional institute. (<a href="https://github.com/sriramprasath1209/college-assistant-chatbot">Repository</a>)</li>
-    <li><strong><a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI">Tic-Tac-Toe-AI</a></strong> — Tic-Tac-Toe web app powered by Minimax with alpha-beta pruning and a Flask API. (<a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI">Repository</a>)</li>
-  </ul>
+  <summary>CampusQuery (college-assistant-chatbot) — Architecture Highlights</summary>
+  <p>Rule-based college assistant chatbot built with Python, Flask, and a modular 16-file JSON knowledge base (86 intents, 382 patterns) as a sample model for a fictional institute (Aurelia Institute of Technology), backed by 124 pytest tests. <a href="https://github.com/sriramprasath1209/college-assistant-chatbot">Repository</a></p>
+</details>
+
+<details>
+  <summary>Tic-Tac-Toe-AI — Architecture Highlights</summary>
+  <p>Unbeatable Tic-Tac-Toe web application powered by Minimax with alpha-beta pruning, Easy/Medium/Hard difficulty modes, Flask REST API, vanilla JS frontend, and 71 pytest tests. <a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI">Repository</a></p>
 </details>
 
 ## Experience & Journey
