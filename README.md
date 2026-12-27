@@ -74,7 +74,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
       <a href="https://github.com/sriramprasath1209/NOVAX-AI"><img src="./assets/project-novax.svg" alt="NOVAX-AI: Self-hosted personal AI assistant using Python, Ollama (gemma3), SQLite, and isolated multi-user workspaces" width="440" /></a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/project-trust.svg?v=2" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/d2af4f3500d4bd7065ee70dc6542ba6cb0a766b1/assets/project-trust.svg" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
     </td>
   </tr>
   <tr>
