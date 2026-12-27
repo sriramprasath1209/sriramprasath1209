@@ -190,7 +190,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Contribution Skyline
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/skyline.svg?v=3" alt="Animated 3D isometric purple contribution skyline generated from Sriramprasath R's real GitHub contribution calendar over the last 52 weeks" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/1e94b75fcad7032528df267ffebe174d357d8359/assets/skyline.svg" alt="Animated 3D isometric purple contribution skyline generated from Sriramprasath R's real GitHub contribution calendar over the last 52 weeks" width="900" />
 </p>
 
 <p align="center">
