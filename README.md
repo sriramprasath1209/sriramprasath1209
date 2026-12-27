@@ -8,15 +8,6 @@
   <a href="mailto:sriramprasath1209@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-F472B6?style=flat-square&logo=gmail&logoColor=white" /></a>
   <a href="https://github.com/sriramprasath1209"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-1E143B?style=flat-square&logo=github&logoColor=white" /></a>
 </p>
-<p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-FBBF24?style=flat-square&logo=python&logoColor=0B0619" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-34D399?style=flat-square&logo=fastapi&logoColor=0B0619" />
-  <img alt="Django" src="https://img.shields.io/badge/Django-0F766E?style=flat-square&logo=django&logoColor=white" />
-  <img alt="Flask" src="https://img.shields.io/badge/Flask-4C1D95?style=flat-square&logo=flask&logoColor=white" />
-  <img alt="React" src="https://img.shields.io/badge/React-38BDF8?style=flat-square&logo=react&logoColor=0B0619" />
-  <img alt="Ollama" src="https://img.shields.io/badge/Ollama-6D28D9?style=flat-square" />
-  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-EC4899?style=flat-square&logo=scikitlearn&logoColor=white" />
-</p>
 
 ## About Me
 
