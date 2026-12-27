@@ -653,7 +653,7 @@ def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awni
         c = idx % cols
         cx = x + pad_x + c * (chip_w + gap_x)
         cy = start_y + r * row_gap
-        fs = 11.8 if len(label) <= 8 else (10.5 if len(label) <= 10 else 9.8)
+        fs = 11.8 if len(label) <= 8 else (10.5 if len(label) <= 10 else 9.6)
         chips.append(
             f'<rect x="{cx}" y="{cy}" width="{chip_w}" height="{chip_h}" rx="6" fill="#211640" stroke="{dot_col}" stroke-width="1.3"/>'
             f'<circle cx="{cx + 11}" cy="{cy + chip_h // 2}" r="3.8" fill="{dot_col}"/>'
@@ -674,7 +674,7 @@ def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awni
 
 
 def build_tech_stack() -> str:
-    w, h = 900, 502
+    w, h = 900, 526
     # Hanging string lights across top
     lanterns = []
     lcols = [AMBER, PINK, CYAN, MINT, LAVENDER]
@@ -686,7 +686,7 @@ def build_tech_stack() -> str:
             f'<rect x="{lx - 4}" y="{ly - 4}" width="8" height="8" rx="2" fill="{c}"/>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages, AI/ML, Web Frameworks, Data and Tools">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages (Python, C/C++, JavaScript, TypeScript, HTML, CSS), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web &amp; Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), Data, Auth &amp; Tools (SQLite, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)">
   <defs>
     <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
@@ -711,8 +711,8 @@ def build_tech_stack() -> str:
     <path d="M 0 46 Q 450 28 {w} 46" fill="none" stroke="#5B4491" stroke-width="1.5"/>
     {''.join(lanterns)}
 
-    <!-- Top row stalls -->
-    {draw_stall(28, 72, 396, 198, "LANGUAGES", "#8B5CF6", "#311F61", [
+    <!-- Top row stalls (2 rows each) -->
+    {draw_stall(28, 72, 396, 174, "LANGUAGES", "#8B5CF6", "#311F61", [
         ("Python", AMBER),
         ("C / C++", CYAN),
         ("JavaScript", "#FDE047"),
@@ -721,7 +721,7 @@ def build_tech_stack() -> str:
         ("CSS", "#38BDF8"),
     ])}
 
-    {draw_stall(452, 72, 420, 198, "AI / ML & DATA SCIENCE", "#F472B6", "#4A1B47", [
+    {draw_stall(452, 72, 420, 174, "AI / ML & DATA SCIENCE", "#F472B6", "#4A1B47", [
         ("scikit-learn", PINK),
         ("TF-IDF", LAVENDER),
         ("Pandas", CYAN),
@@ -730,18 +730,22 @@ def build_tech_stack() -> str:
         ("Ollama", "#E879F9"),
     ])}
 
-    <!-- Bottom row stalls -->
-    {draw_stall(28, 286, 396, 166, "WEB & FRAMEWORKS", "#2DD4BF", "#134E4A", [
+    <!-- Bottom row stalls (3 rows each) -->
+    {draw_stall(28, 260, 408, 214, "WEB & FRAMEWORKS", "#2DD4BF", "#134E4A", [
         ("FastAPI", MINT),
         ("Flask", LAVENDER),
         ("Django", "#4ADE80"),
+        ("Node.js", "#86EFAC"),
+        ("Express.js", AMBER),
         ("React", CYAN),
         ("Tailwind CSS", "#38BDF8"),
     ])}
 
-    {draw_stall(452, 286, 420, 166, "DATA, AUTH & TOOLS", "#FBBF24", "#59370B", [
+    {draw_stall(456, 260, 416, 214, "DATA, AUTH & TOOLS", "#FBBF24", "#59370B", [
         ("SQLite", CYAN),
+        ("MongoDB", "#4ADE80"),
         ("SQLAlchemy", CORAL),
+        ("Node-RED", "#F87171"),
         ("JWT", AMBER),
         ("PBKDF2", MINT),
         ("Git", "#F97316"),
@@ -749,17 +753,17 @@ def build_tech_stack() -> str:
     ])}
 
     <!-- Ground cobblestone strip + tiny signposts -->
-    <rect x="0" y="460" width="{w}" height="42" fill="#110B22"/>
-    <rect x="0" y="460" width="{w}" height="3" fill="#3B2B6E"/>
+    <rect x="0" y="484" width="{w}" height="42" fill="#110B22"/>
+    <rect x="0" y="484" width="{w}" height="3" fill="#3B2B6E"/>
     <g>
-      <rect x="128" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{VIOLET}" stroke-width="1.2"/>
-      <text x="192" y="484" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">AI SYSTEMS</text>
+      <rect x="128" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{VIOLET}" stroke-width="1.2"/>
+      <text x="192" y="508" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">AI SYSTEMS</text>
 
-      <rect x="386" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{MINT}" stroke-width="1.2"/>
-      <text x="450" y="484" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">FULL-STACK</text>
+      <rect x="386" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{MINT}" stroke-width="1.2"/>
+      <text x="450" y="508" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">FULL-STACK</text>
 
-      <rect x="644" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{AMBER}" stroke-width="1.2"/>
-      <text x="708" y="484" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">PYTHON CORE</text>
+      <rect x="644" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{AMBER}" stroke-width="1.2"/>
+      <text x="708" y="508" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">PYTHON &amp; IIoT</text>
     </g>
   </g>
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
