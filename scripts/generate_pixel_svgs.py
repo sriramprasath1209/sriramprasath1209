@@ -1094,6 +1094,7 @@ def project_card(
     art_svg: str,
     btn_right: str = "Source Code",
     has_live: bool = False,
+    extra_css: str = "",
 ) -> str:
     w, h = 440, 286
     chip_x = 20
@@ -1122,6 +1123,8 @@ def project_card(
             f'<text x="323" y="260" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="600">{esc(btn_right)}</text>'
         )
 
+    style_block = f"\n  <style>{COMMON_CSS}{extra_css}</style>" if extra_css else f"\n  <style>{COMMON_CSS}</style>"
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{esc(title)} — {esc(desc1)} {esc(desc2)}">
   <defs>
     <linearGradient id="pc-bg-{filename_id}" x1="0" y1="0" x2="0" y2="1">
@@ -1129,7 +1132,7 @@ def project_card(
       <stop offset="100%" stop-color="#110C22"/>
     </linearGradient>
     <clipPath id="pc-art-{filename_id}"><rect x="12" y="12" width="416" height="114" rx="8"/></clipPath>
-  </defs>
+  </defs>{style_block}
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="url(#pc-bg-{filename_id})" stroke="{BORDER}" stroke-width="1.5"/>
 
   <!-- Mini illustration viewport -->
@@ -1155,159 +1158,385 @@ def project_card(
 
 
 def build_projects() -> dict[str, str]:
-    # 1. NOVAX-AI: Glowing AI eye + orbiting memory nodes
+    # 1. NOVAX-AI: Scanning glowing AI eye + flowing data packets + floating memory nodes
+    novax_css = """
+    .nx-pupil { animation: nx-scan 4.2s ease-in-out infinite; }
+    @keyframes nx-scan {
+      0%, 100% { transform: translateX(-7px); }
+      50%      { transform: translateX(7px); }
+    }
+    .nx-halo { transform-origin: 220px 69px; animation: nx-pulse 3.4s ease-in-out infinite alternate; }
+    @keyframes nx-pulse {
+      from { opacity: 0.10; transform: scale(0.92); }
+      to   { opacity: 0.28; transform: scale(1.12); }
+    }
+    .nx-node-l { animation: nx-bob 3.2s ease-in-out infinite alternate; }
+    .nx-node-r { animation: nx-bob 3.6s ease-in-out infinite alternate-reverse; }
+    @keyframes nx-bob {
+      from { transform: translateY(-4px); }
+      to   { transform: translateY(4px); }
+    }
+    .nx-pkt-l { animation: nx-flow-l 2.2s linear infinite; }
+    @keyframes nx-flow-l {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(56px); opacity: 0; }
+    }
+    .nx-pkt-r { animation: nx-flow-r 2.2s linear -1.1s infinite; }
+    @keyframes nx-flow-r {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(-56px); opacity: 0; }
+    }
+    .nx-dash { animation: nx-dashflow 2.8s linear infinite; }
+    @keyframes nx-dashflow { to { stroke-dashoffset: -28; } }
+    @media (prefers-reduced-motion: reduce) {
+      .nx-pupil, .nx-halo, .nx-node-l, .nx-node-r, .nx-pkt-l, .nx-pkt-r, .nx-dash { animation: none; }
+      .nx-pkt-l, .nx-pkt-r { opacity: 0; }
+    }
+    """
     novax_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#130B2E"/>'
         f'{stars_layer(428, 114, 16, 12, 110)}'
-        f'<circle cx="220" cy="69" r="50" fill="{VIOLET}" opacity="0.14"/>'
+        f'<circle cx="220" cy="69" r="50" fill="{VIOLET}" opacity="0.18" class="nx-halo"/>'
+        # Flowing dashed connectors + traveling packets
+        f'<line x1="88" y1="69" x2="150" y2="69" stroke="{MINT}" stroke-width="2" stroke-dasharray="4 3" class="nx-dash"/>'
+        f'<line x1="290" y1="69" x2="352" y2="69" stroke="{PINK}" stroke-width="2" stroke-dasharray="4 3" class="nx-dash"/>'
+        f'<circle cx="92" cy="69" r="3.5" fill="{MINT}" opacity="0" class="nx-pkt-l"/>'
+        f'<circle cx="348" cy="69" r="3.5" fill="{PINK}" opacity="0" class="nx-pkt-r"/>'
+        # Center AI eye housing
         f'<rect x="150" y="34" width="140" height="70" rx="10" fill="#1C1240" stroke="{LAVENDER}" stroke-width="2"/>'
         f'<ellipse cx="220" cy="69" rx="38" ry="21" fill="#0D081F" stroke="{CYAN}" stroke-width="2"/>'
+        f'<g class="nx-pupil">'
         f'<circle cx="220" cy="69" r="14" fill="{VIOLET}"/>'
         f'<circle cx="220" cy="69" r="7" fill="#0D081F"/>'
         f'<rect x="215" y="64" width="5" height="5" fill="#FFFFFF"/>'
-        # Memory nodes connected
-        f'<line x1="88" y1="69" x2="150" y2="69" stroke="{MINT}" stroke-width="2" stroke-dasharray="4 3"/>'
-        f'<line x1="290" y1="69" x2="352" y2="69" stroke="{PINK}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'</g>'
+        # Floating memory nodes
+        f'<g class="nx-node-l">'
         f'<rect x="64" y="55" width="28" height="28" rx="6" fill="#1E143B" stroke="{MINT}" stroke-width="1.8"/>'
         f'<rect x="72" y="63" width="12" height="12" fill="{MINT}"/>'
+        f'</g>'
+        f'<g class="nx-node-r">'
         f'<rect x="348" y="55" width="28" height="28" rx="6" fill="#1E143B" stroke="{PINK}" stroke-width="1.8"/>'
         f'<rect x="356" y="63" width="12" height="12" fill="{PINK}"/>'
+        f'</g>'
     )
 
-    # 2. trust-management-portal: Illuminated portal dashboard / trust building
+    # 2. trust-management-portal: Animated live dashboard bars + status pulse + laser QR scanner
+    trust_css = """
+    .tr-bar { transform-box: fill-box; transform-origin: bottom; animation: tr-rise 2.6s ease-in-out infinite alternate; }
+    .tr-b1 { animation-delay: -0.2s; }
+    .tr-b2 { animation-delay: -0.9s; }
+    .tr-b3 { animation-delay: -1.6s; }
+    .tr-b4 { animation-delay: -0.5s; }
+    .tr-b5 { animation-delay: -1.3s; }
+    @keyframes tr-rise {
+      0%   { transform: scaleY(0.58); }
+      100% { transform: scaleY(1.06); }
+    }
+    .tr-dot { animation: tr-ping 1.8s ease-in-out infinite alternate; }
+    @keyframes tr-ping { from { opacity: 0.35; } to { opacity: 1; } }
+    .tr-row { animation: tr-rowp 3.0s ease-in-out infinite alternate; }
+    @keyframes tr-rowp { from { opacity: 0.3; } to { opacity: 0.85; } }
+    .tr-qr-line { animation: tr-scan 2.4s ease-in-out infinite alternate; }
+    @keyframes tr-scan {
+      0%   { transform: translateY(0px); opacity: 0.9; }
+      100% { transform: translateY(34px); opacity: 0.9; }
+    }
+    .tr-qr-wrap { animation: tr-float 3.8s ease-in-out infinite alternate; }
+    @keyframes tr-float { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .tr-bar, .tr-dot, .tr-row, .tr-qr-line, .tr-qr-wrap { animation: none; }
+      .tr-qr-line { opacity: 0; }
+    }
+    """
     trust_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#10182E"/>'
         f'{stars_layer(428, 114, 14, 24, 90)}'
         f'<rect x="132" y="26" width="176" height="90" rx="8" fill="#192140" stroke="{MINT}" stroke-width="2"/>'
         f'<rect x="142" y="36" width="46" height="70" rx="4" fill="#11172E"/>'
         f'<rect x="148" y="44" width="34" height="7" rx="2" fill="{MINT}"/>'
-        f'<rect x="148" y="58" width="28" height="6" rx="2" fill="{LAVENDER}" opacity="0.6"/>'
-        f'<rect x="148" y="70" width="32" height="6" rx="2" fill="{LAVENDER}" opacity="0.5"/>'
-        f'<rect x="148" y="82" width="24" height="6" rx="2" fill="{LAVENDER}" opacity="0.4"/>'
-        # Mini dashboard bars
+        f'<rect x="148" y="58" width="28" height="6" rx="2" fill="{LAVENDER}" opacity="0.6" class="tr-row"/>'
+        f'<rect x="148" y="70" width="32" height="6" rx="2" fill="{LAVENDER}" opacity="0.5" class="tr-row" style="animation-delay:-0.8s;"/>'
+        f'<rect x="148" y="82" width="24" height="6" rx="2" fill="{LAVENDER}" opacity="0.4" class="tr-row" style="animation-delay:-1.6s;"/>'
+        # Animated dashboard bars
         f'<g shape-rendering="crispEdges">'
-        f'<rect x="200" y="76" width="16" height="28" fill="{CYAN}"/>'
-        f'<rect x="222" y="58" width="16" height="46" fill="{MINT}"/>'
-        f'<rect x="244" y="68" width="16" height="36" fill="{VIOLET}"/>'
-        f'<rect x="266" y="46" width="16" height="58" fill="{AMBER}"/>'
-        f'<rect x="288" y="62" width="10" height="42" fill="{PINK}"/>'
+        f'<rect x="200" y="76" width="16" height="28" fill="{CYAN}" class="tr-bar tr-b1"/>'
+        f'<rect x="222" y="58" width="16" height="46" fill="{MINT}" class="tr-bar tr-b2"/>'
+        f'<rect x="244" y="68" width="16" height="36" fill="{VIOLET}" class="tr-bar tr-b3"/>'
+        f'<rect x="266" y="46" width="16" height="58" fill="{AMBER}" class="tr-bar tr-b4"/>'
+        f'<rect x="288" y="62" width="10" height="42" fill="{PINK}" class="tr-bar tr-b5"/>'
         f'</g>'
-        f'<circle cx="294" cy="40" r="6" fill="{MINT}" opacity="0.85"/>'
-        # Side QR card badge
+        f'<circle cx="294" cy="40" r="6" fill="{MINT}" opacity="0.85" class="tr-dot"/>'
+        # Floating QR card badge with animated mint scan laser
+        f'<g class="tr-qr-wrap">'
         f'<rect x="334" y="54" width="38" height="38" rx="4" fill="#FFFFFF"/>'
         f'<g shape-rendering="crispEdges" fill="#140E28">'
         f'<rect x="339" y="59" width="10" height="10"/><rect x="357" y="59" width="10" height="10"/>'
         f'<rect x="339" y="77" width="10" height="10"/><rect x="353" y="73" width="6" height="6"/>'
         f'<rect x="361" y="81" width="6" height="6"/>'
         f'</g>'
+        f'<rect x="332" y="55" width="42" height="2.6" rx="1.3" fill="{MINT}" class="tr-qr-line"/>'
+        f'</g>'
     )
 
-    # 3. PhishGuard: Shield + DFA state nodes + flagged envelope
+    # 3. PhishGuard: Bobbing alert envelope + traveling scan packet + glowing shield + DFA pulses
+    phish_css = """
+    .ph-env { animation: ph-bob 3.2s ease-in-out infinite alternate; }
+    @keyframes ph-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+    .ph-alert { animation: ph-blink 1.4s ease-in-out infinite alternate; }
+    @keyframes ph-blink { from { opacity: 0.45; } to { opacity: 1; } }
+    .ph-pkt { animation: ph-shoot 2.0s linear infinite; }
+    @keyframes ph-shoot {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(44px); opacity: 0; }
+    }
+    .ph-shield { transform-box: fill-box; transform-origin: center; animation: ph-guard 2.8s ease-in-out infinite alternate; }
+    @keyframes ph-guard {
+      from { transform: scale(0.97); }
+      to   { transform: scale(1.04); }
+    }
+    .ph-dash { animation: ph-dflow 2.4s linear infinite; }
+    @keyframes ph-dflow { to { stroke-dashoffset: -24; } }
+    .ph-dfa-pkt { animation: ph-dpkt 2.4s linear -0.8s infinite; }
+    @keyframes ph-dpkt {
+      0%   { transform: translateX(0px); opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateX(44px); opacity: 0; }
+    }
+    .ph-n-ok { animation: ph-glow 2.2s ease-in-out infinite alternate; }
+    .ph-n-bad { animation: ph-glow 2.2s ease-in-out infinite alternate-reverse; }
+    @keyframes ph-glow { from { opacity: 0.45; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ph-env, .ph-alert, .ph-pkt, .ph-shield, .ph-dash, .ph-dfa-pkt, .ph-n-ok, .ph-n-bad { animation: none; }
+      .ph-pkt, .ph-dfa-pkt { opacity: 0; }
+    }
+    """
     phish_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#190E29"/>'
         f'{stars_layer(428, 114, 14, 38, 100)}'
-        # Left email envelope
+        # Left email envelope bobbing
+        f'<g class="ph-env">'
         f'<rect x="64" y="52" width="76" height="48" rx="5" fill="#231747" stroke="{CORAL}" stroke-width="2"/>'
         f'<path d="M 66 54 L 102 80 L 138 54" fill="none" stroke="{CORAL}" stroke-width="2"/>'
+        f'<g class="ph-alert">'
         f'<rect x="120" y="44" width="22" height="16" rx="4" fill="{CORAL}"/>'
         f'<text x="131" y="56" text-anchor="middle" fill="#FFFFFF" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">!</text>'
-        # Beam
-        f'<line x1="142" y1="74" x2="188" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="5 3"/>'
-        # Center shield
+        f'</g>'
+        f'</g>'
+        # Animated scan beam & amber packet
+        f'<line x1="142" y1="74" x2="188" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="5 3" class="ph-dash"/>'
+        f'<circle cx="144" cy="74" r="3.5" fill="{AMBER}" opacity="0" class="ph-pkt"/>'
+        # Center pulsing shield
+        f'<g class="ph-shield">'
         f'<path d="M 220 26 L 260 40 L 256 80 L 220 108 L 184 80 L 180 40 Z" fill="#24154B" stroke="{MINT}" stroke-width="2.5"/>'
         f'<path d="M 206 67 L 216 77 L 236 55" fill="none" stroke="{MINT}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
-        # Right DFA nodes
+        f'</g>'
+        # Right DFA nodes with traveling signal
         f'<line x1="260" y1="74" x2="306" y2="74" stroke="{LAVENDER}" stroke-width="2"/>'
+        f'<circle cx="262" cy="74" r="3.2" fill="{CYAN}" opacity="0" class="ph-dfa-pkt"/>'
         f'<circle cx="318" cy="74" r="11" fill="#1F143D" stroke="{CYAN}" stroke-width="2"/>'
         f'<line x1="329" y1="68" x2="358" y2="54" stroke="{CYAN}" stroke-width="1.8"/>'
         f'<line x1="329" y1="80" x2="358" y2="92" stroke="{PINK}" stroke-width="1.8"/>'
-        f'<circle cx="366" cy="52" r="9" fill="#1F143D" stroke="{MINT}" stroke-width="2"/>'
-        f'<circle cx="366" cy="94" r="9" fill="#1F143D" stroke="{CORAL}" stroke-width="2"/>'
+        f'<circle cx="366" cy="52" r="9" fill="#1F143D" stroke="{MINT}" stroke-width="2" class="ph-n-ok"/>'
+        f'<circle cx="366" cy="94" r="9" fill="#1F143D" stroke="{CORAL}" stroke-width="2" class="ph-n-bad"/>'
     )
 
-    # 4. movie-recommendation-system: Film reel / cinema cards + cosine vector arc
+    # 4. movie-recommendation-system: Rotating film reel + flowing cosine beams + cascading cards
+    movie_css = """
+    .mv-reel { transform-origin: 104px 69px; animation: mv-spin 11s linear infinite; }
+    @keyframes mv-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .mv-beam { animation: mv-dash 2.2s linear infinite; }
+    @keyframes mv-dash { to { stroke-dashoffset: -28; } }
+    .mv-c1 { animation: mv-float 3.0s ease-in-out infinite alternate; }
+    .mv-c2 { animation: mv-float 3.0s ease-in-out -1.0s infinite alternate; }
+    .mv-c3 { animation: mv-float 3.0s ease-in-out -2.0s infinite alternate; }
+    @keyframes mv-float {
+      from { transform: translateY(-4px); }
+      to   { transform: translateY(4px); }
+    }
+    .mv-score { transform-box: fill-box; transform-origin: left; animation: mv-sc 2.8s ease-in-out infinite alternate; }
+    @keyframes mv-sc { from { transform: scaleX(0.55); } to { transform: scaleX(1.0); } }
+    @media (prefers-reduced-motion: reduce) {
+      .mv-reel, .mv-beam, .mv-c1, .mv-c2, .mv-c3, .mv-score { animation: none; }
+    }
+    """
     movie_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#151030"/>'
         f'{stars_layer(428, 114, 16, 51, 100)}'
-        # Three poster cards
+        # Cosine similarity animated dashed beams
+        f'<path d="M 140 60 L 190 46" stroke="{AMBER}" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" class="mv-beam"/>'
+        f'<path d="M 140 78 L 190 92" stroke="{PINK}" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" class="mv-beam"/>'
+        # Three cascading floating poster cards
+        f'<g class="mv-c1">'
         f'<rect x="192" y="34" width="54" height="72" rx="5" fill="#2D1D5C" stroke="{PINK}" stroke-width="1.8"/>'
-        f'<rect x="256" y="42" width="54" height="64" rx="5" fill="#24184A" stroke="{CYAN}" stroke-width="1.8"/>'
-        f'<rect x="320" y="48" width="54" height="58" rx="5" fill="#1D143D" stroke="{LAVENDER}" stroke-width="1.5"/>'
         f'<rect x="200" y="44" width="38" height="36" rx="3" fill="{PINK}" opacity="0.35"/>'
+        f'<rect x="200" y="88" width="38" height="6" rx="2" fill="{AMBER}" class="mv-score"/>'
+        f'</g>'
+        f'<g class="mv-c2">'
+        f'<rect x="256" y="42" width="54" height="64" rx="5" fill="#24184A" stroke="{CYAN}" stroke-width="1.8"/>'
         f'<rect x="264" y="52" width="38" height="30" rx="3" fill="{CYAN}" opacity="0.35"/>'
+        f'<rect x="264" y="88" width="30" height="6" rx="2" fill="{MINT}" class="mv-score" style="animation-delay:-0.9s;"/>'
+        f'</g>'
+        f'<g class="mv-c3">'
+        f'<rect x="320" y="48" width="54" height="58" rx="5" fill="#1D143D" stroke="{LAVENDER}" stroke-width="1.5"/>'
         f'<rect x="328" y="58" width="38" height="24" rx="3" fill="{LAVENDER}" opacity="0.3"/>'
-        f'<rect x="200" y="88" width="38" height="6" rx="2" fill="{AMBER}"/>'
-        f'<rect x="264" y="88" width="30" height="6" rx="2" fill="{MINT}"/>'
-        f'<rect x="328" y="88" width="24" height="6" rx="2" fill="{CYAN}"/>'
-        # Film reel on left
+        f'<rect x="328" y="88" width="24" height="6" rx="2" fill="{CYAN}" class="mv-score" style="animation-delay:-1.7s;"/>'
+        f'</g>'
+        # Rotating film reel on left
+        f'<g class="mv-reel">'
         f'<circle cx="104" cy="69" r="36" fill="#25184C" stroke="{AMBER}" stroke-width="2.5"/>'
         f'<circle cx="104" cy="69" r="9" fill="#0D081D" stroke="{AMBER}" stroke-width="2"/>'
         f'<circle cx="104" cy="48" r="6" fill="#0D081D"/>'
         f'<circle cx="104" cy="90" r="6" fill="#0D081D"/>'
         f'<circle cx="83" cy="69" r="6" fill="#0D081D"/>'
         f'<circle cx="125" cy="69" r="6" fill="#0D081D"/>'
-        # Cosine beam
-        f'<path d="M 140 60 L 190 46" stroke="{AMBER}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
-        f'<path d="M 140 78 L 190 92" stroke="{PINK}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
+        f'</g>'
     )
 
-    # 5. CampusQuery (college-assistant-chatbot): Bot avatar + chat bubbles + JSON KB nodes
+    # 5. CampusQuery: Floating blinking bot + live chat dots + flowing KB packets
+    campus_css = """
+    .cq-bot { animation: cq-bob 3.0s ease-in-out infinite alternate; }
+    @keyframes cq-bob { from { transform: translateY(-3.5px); } to { transform: translateY(3.5px); } }
+    .cq-eyes { animation: cq-blink 4.6s steps(1) infinite; }
+    @keyframes cq-blink { 0%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+    .cq-ant { animation: cq-pulse 1.8s ease-in-out infinite alternate; }
+    @keyframes cq-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+    .cq-dash { animation: cq-flow 2.4s linear infinite; }
+    @keyframes cq-flow { to { stroke-dashoffset: -28; } }
+    .cq-pkt-1 { animation: cq-go1 2.0s linear infinite; }
+    @keyframes cq-go1 {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(34px); opacity: 0; }
+    }
+    .cq-pkt-2 { animation: cq-go2 2.0s linear -1.0s infinite; }
+    @keyframes cq-go2 {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(30px); opacity: 0; }
+    }
+    .cq-bubble-u { animation: cq-bub 3.2s ease-in-out infinite alternate; }
+    .cq-bubble-b { animation: cq-bub 3.2s ease-in-out -1.6s infinite alternate; }
+    @keyframes cq-bub { from { opacity: 0.68; } to { opacity: 1; } }
+    .cq-kb { animation: cq-kbp 2.4s ease-in-out infinite alternate; }
+    @keyframes cq-kbp { from { opacity: 0.45; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cq-bot, .cq-eyes, .cq-ant, .cq-dash, .cq-pkt-1, .cq-pkt-2,
+      .cq-bubble-u, .cq-bubble-b, .cq-kb { animation: none; }
+      .cq-pkt-1, .cq-pkt-2 { opacity: 0; }
+    }
+    """
     campus_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#0E162B"/>'
         f'{stars_layer(428, 114, 15, 67, 106)}'
-        # Bot avatar on left (clear below tag pill)
+        # Floating blinking bot avatar on left (clear below tag pill)
+        f'<g class="cq-bot">'
         f'<rect x="64" y="59" width="46" height="40" rx="8" fill="#182242" stroke="{CYAN}" stroke-width="2"/>'
         f'<line x1="87" y1="50" x2="87" y2="59" stroke="{CYAN}" stroke-width="2"/>'
-        f'<circle cx="87" cy="49" r="3.5" fill="{MINT}"/>'
+        f'<circle cx="87" cy="49" r="3.5" fill="{MINT}" class="cq-ant"/>'
         f'<rect x="73" y="69" width="28" height="18" rx="4" fill="#0C1324"/>'
+        f'<g class="cq-eyes">'
         f'<rect x="78" y="75" width="6" height="6" rx="1" fill="{MINT}"/>'
         f'<rect x="90" y="75" width="6" height="6" rx="1" fill="{MINT}"/>'
-        # Dashed connector from bot to chat window
-        f'<line x1="110" y1="79" x2="146" y2="79" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'</g>'
+        f'</g>'
+        # Dashed connector + traveling cyan packet
+        f'<line x1="110" y1="79" x2="146" y2="79" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3" class="cq-dash"/>'
+        f'<circle cx="112" cy="79" r="3.2" fill="{CYAN}" opacity="0" class="cq-pkt-1"/>'
         # Center chat exchange panel
         f'<rect x="146" y="26" width="136" height="88" rx="9" fill="#141C38" stroke="{LAVENDER}" stroke-width="1.6" opacity="0.96"/>'
         # User query bubble (top-right inside chat)
+        f'<g class="cq-bubble-u">'
         f'<rect x="184" y="36" width="88" height="22" rx="6" fill="#231D4B" stroke="{CYAN}" stroke-width="1.4"/>'
         f'<rect x="194" y="45" width="48" height="4" rx="2" fill="{CYAN}" opacity="0.85"/>'
         f'<rect x="247" y="45" width="16" height="4" rx="2" fill="{LAVENDER}" opacity="0.55"/>'
+        f'</g>'
         # Bot reply bubble (middle-left inside chat)
+        f'<g class="cq-bubble-b">'
         f'<rect x="156" y="64" width="102" height="24" rx="6" fill="#102C33" stroke="{MINT}" stroke-width="1.4"/>'
-        f'<circle cx="167" cy="76" r="3.5" fill="{MINT}"/>'
+        f'<circle cx="167" cy="76" r="3.5" fill="{MINT}" class="cq-ant"/>'
         f'<rect x="176" y="71" width="54" height="3.5" rx="1.7" fill="{TEXT_WHITE}" opacity="0.85"/>'
         f'<rect x="176" y="78" width="38" height="3.5" rx="1.7" fill="{MINT}" opacity="0.7"/>'
+        f'</g>'
         # Follow-up prompt bar
         f'<rect x="156" y="95" width="116" height="12" rx="4" fill="#0D1226" stroke="{BORDER}" stroke-width="1"/>'
         f'<rect x="163" y="99" width="38" height="4" rx="2" fill="{TEXT_DIM}" opacity="0.65"/>'
-        f'<circle cx="263" cy="101" r="3" fill="{CYAN}"/>'
-        # Dashed connector to modular JSON knowledge base
-        f'<line x1="282" y1="69" x2="314" y2="69" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'<circle cx="263" cy="101" r="3" fill="{CYAN}" class="cq-ant"/>'
+        # Dashed connector + traveling amber packet to JSON KB
+        f'<line x1="282" y1="69" x2="314" y2="69" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3" class="cq-dash"/>'
+        f'<circle cx="284" cy="69" r="3.2" fill="{AMBER}" opacity="0" class="cq-pkt-2"/>'
         # JSON KB node cluster on right
         f'<rect x="314" y="51" width="42" height="36" rx="6" fill="#1E183D" stroke="{AMBER}" stroke-width="1.8"/>'
         f'<text x="335" y="74" text-anchor="middle" fill="{AMBER}" font-family=\'{FONT_MONO}\' font-size="14" font-weight="800">{{}}</text>'
         f'<line x1="356" y1="59" x2="374" y2="45" stroke="{LAVENDER}" stroke-width="1.5"/>'
         f'<line x1="356" y1="69" x2="376" y2="69" stroke="{CYAN}" stroke-width="1.5"/>'
         f'<line x1="356" y1="79" x2="374" y2="93" stroke="{MINT}" stroke-width="1.5"/>'
-        f'<rect x="372" y="36" width="18" height="16" rx="4" fill="#1A1536" stroke="{LAVENDER}" stroke-width="1.5"/>'
-        f'<rect x="376" y="61" width="18" height="16" rx="4" fill="#1A1536" stroke="{CYAN}" stroke-width="1.5"/>'
-        f'<rect x="372" y="86" width="18" height="16" rx="4" fill="#1A1536" stroke="{MINT}" stroke-width="1.5"/>'
+        f'<rect x="372" y="36" width="18" height="16" rx="4" fill="#1A1536" stroke="{LAVENDER}" stroke-width="1.5" class="cq-kb"/>'
+        f'<rect x="376" y="61" width="18" height="16" rx="4" fill="#1A1536" stroke="{CYAN}" stroke-width="1.5" class="cq-kb" style="animation-delay:-0.8s;"/>'
+        f'<rect x="372" y="86" width="18" height="16" rx="4" fill="#1A1536" stroke="{MINT}" stroke-width="1.5" class="cq-kb" style="animation-delay:-1.6s;"/>'
     )
 
-    # 6. Tic-Tac-Toe-AI: Alpha-beta pill + glowing 3x3 board + Minimax pruned tree
+    # 6. Tic-Tac-Toe-AI: Glowing win beam + traveling search dots + cascading Minimax tree pulse
+    ttt_css = """
+    .tt-pill { animation: tt-bob 3.2s ease-in-out infinite alternate; }
+    @keyframes tt-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+    .tt-win { animation: tt-winp 1.8s ease-in-out infinite alternate; }
+    @keyframes tt-winp { from { opacity: 0.25; } to { opacity: 0.95; } }
+    .tt-dash { animation: tt-flow 2.4s linear infinite; }
+    @keyframes tt-flow { to { stroke-dashoffset: -28; } }
+    .tt-pkt-l { animation: tt-gl 2.0s linear infinite; }
+    @keyframes tt-gl {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(36px); opacity: 0; }
+    }
+    .tt-pkt-r { animation: tt-gr 2.0s linear -1.0s infinite; }
+    @keyframes tt-gr {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(38px); opacity: 0; }
+    }
+    .tt-n1 { animation: tt-seq 2.4s ease-in-out 0s infinite alternate; }
+    .tt-n2 { animation: tt-seq 2.4s ease-in-out 0.6s infinite alternate; }
+    .tt-n3 { animation: tt-seq 2.4s ease-in-out 1.2s infinite alternate; }
+    @keyframes tt-seq { from { opacity: 0.42; } to { opacity: 1; } }
+    .tt-prune { animation: tt-pr 1.6s ease-in-out infinite alternate; }
+    @keyframes tt-pr { from { opacity: 0.35; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .tt-pill, .tt-win, .tt-dash, .tt-pkt-l, .tt-pkt-r,
+      .tt-n1, .tt-n2, .tt-n3, .tt-prune { animation: none; }
+      .tt-pkt-l, .tt-pkt-r { opacity: 0; }
+    }
+    """
     ttt_art = (
         f'<rect x="12" y="12" width="416" height="114" fill="#170F2B"/>'
         f'{stars_layer(428, 114, 15, 92, 108)}'
-        # Left alpha-beta pruning badge (clear below tag pill)
+        # Left bobbing alpha-beta pruning badge
+        f'<g class="tt-pill">'
         f'<rect x="64" y="56" width="60" height="36" rx="8" fill="#211640" stroke="{AMBER}" stroke-width="1.8"/>'
         f'<text x="94" y="79" text-anchor="middle" fill="{AMBER}" font-family=\'{FONT_MONO}\' font-size="14" font-weight="800">&#945; &#183; &#946;</text>'
-        f'<line x1="124" y1="74" x2="162" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'</g>'
+        f'<line x1="124" y1="74" x2="162" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 3" class="tt-dash"/>'
+        f'<circle cx="126" cy="74" r="3.2" fill="{AMBER}" opacity="0" class="tt-pkt-l"/>'
         # Center 3x3 Tic-Tac-Toe board (84x84, 28px cells)
         f'<rect x="162" y="28" width="84" height="84" rx="10" fill="#1C1338" stroke="{LAVENDER}" stroke-width="2"/>'
         f'<line x1="190" y1="34" x2="190" y2="106" stroke="{BORDER}" stroke-width="2"/>'
         f'<line x1="218" y1="34" x2="218" y2="106" stroke="{BORDER}" stroke-width="2"/>'
         f'<line x1="168" y1="56" x2="240" y2="56" stroke="{BORDER}" stroke-width="2"/>'
         f'<line x1="168" y1="84" x2="240" y2="84" stroke="{BORDER}" stroke-width="2"/>'
-        # Winning glow line across main diagonal (X wins!)
-        f'<line x1="169" y1="35" x2="239" y2="105" stroke="{AMBER}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>'
+        # Pulsing winning glow line across main diagonal
+        f'<line x1="169" y1="35" x2="239" y2="105" stroke="{AMBER}" stroke-width="3.5" stroke-linecap="round" opacity="0.55" class="tt-win"/>'
         # X marks (coral)
         f'<g stroke="{CORAL}" stroke-width="3" stroke-linecap="round">'
         f'<line x1="170" y1="36" x2="182" y2="48"/><line x1="182" y1="36" x2="170" y2="48"/>'
@@ -1319,8 +1548,9 @@ def build_projects() -> dict[str, str]:
         f'<circle cx="232" cy="42" r="6.5"/>'
         f'<circle cx="176" cy="98" r="6.5"/>'
         f'</g>'
-        # Connector to Minimax tree
-        f'<line x1="246" y1="74" x2="286" y2="74" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3"/>'
+        # Connector + traveling cyan dot to Minimax tree
+        f'<line x1="246" y1="74" x2="286" y2="74" stroke="{CYAN}" stroke-width="2" stroke-dasharray="4 3" class="tt-dash"/>'
+        f'<circle cx="248" cy="74" r="3.2" fill="{CYAN}" opacity="0" class="tt-pkt-r"/>'
         # Right Minimax search tree (root -> 2 nodes -> leaves with 1 pruned branch)
         f'<line x1="336" y1="36" x2="306" y2="68" stroke="{MINT}" stroke-width="1.8"/>'
         f'<line x1="336" y1="36" x2="366" y2="68" stroke="{LAVENDER}" stroke-width="1.8" opacity="0.6"/>'
@@ -1328,15 +1558,15 @@ def build_projects() -> dict[str, str]:
         f'<line x1="306" y1="68" x2="320" y2="100" stroke="{CYAN}" stroke-width="1.6"/>'
         f'<line x1="366" y1="68" x2="352" y2="100" stroke="{TEXT_DIM}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>'
         f'<line x1="366" y1="68" x2="380" y2="100" stroke="{CORAL}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>'
-        # Prune cross on dashed branch
-        f'<g stroke="{CORAL}" stroke-width="2.2" stroke-linecap="round">'
+        # Pulsing prune cross on dashed branch
+        f'<g stroke="{CORAL}" stroke-width="2.2" stroke-linecap="round" class="tt-prune">'
         f'<line x1="369" y1="80" x2="377" y2="88"/><line x1="377" y1="80" x2="369" y2="88"/>'
         f'</g>'
-        # Tree nodes
-        f'<circle cx="336" cy="36" r="8" fill="#1E143B" stroke="{AMBER}" stroke-width="2"/>'
-        f'<circle cx="306" cy="68" r="7" fill="#1E143B" stroke="{MINT}" stroke-width="2"/>'
+        # Tree nodes cascading softly
+        f'<circle cx="336" cy="36" r="8" fill="#1E143B" stroke="{AMBER}" stroke-width="2" class="tt-n1"/>'
+        f'<circle cx="306" cy="68" r="7" fill="#1E143B" stroke="{MINT}" stroke-width="2" class="tt-n2"/>'
         f'<circle cx="366" cy="68" r="7" fill="#1E143B" stroke="{LAVENDER}" stroke-width="1.8"/>'
-        f'<circle cx="294" cy="100" r="6" fill="{MINT}"/>'
+        f'<circle cx="294" cy="100" r="6" fill="{MINT}" class="tt-n3"/>'
         f'<circle cx="320" cy="100" r="6" fill="#1E143B" stroke="{CYAN}" stroke-width="1.8"/>'
         f'<circle cx="352" cy="100" r="6" fill="#1E143B" stroke="{TEXT_DIM}" stroke-width="1.5" opacity="0.6"/>'
         f'<circle cx="380" cy="100" r="6" fill="#1E143B" stroke="{CORAL}" stroke-width="1.5" opacity="0.6"/>'
@@ -1348,42 +1578,42 @@ def build_projects() -> dict[str, str]:
             "Self-hosted personal AI assistant with local LLM",
             "inference, intent routing & isolated workspaces.",
             ["Python", "Ollama", "SQLite", "PBKDF2"],
-            novax_art, btn_right="gemma3 · Local", has_live=False,
+            novax_art, btn_right="gemma3 · Local", has_live=False, extra_css=novax_css,
         ),
         "project-trust.svg": project_card(
             "trust", "FULL-STACK PLATFORM", MINT, "trust-management-portal",
             "Residents, staff, attendance, visitors & reports",
             "portal built for SUKI HOMES TRUST.",
             ["FastAPI", "SQLAlchemy", "React", "JWT"],
-            trust_art, btn_right="Source Code", has_live=False,
+            trust_art, btn_right="Source Code", has_live=False, extra_css=trust_css,
         ),
         "project-phishguard.svg": project_card(
             "phish", "SECURITY & ML", CORAL, "PhishGuard",
             "Phishing email detector combining a DFA rule",
             "engine with TF-IDF + Logistic Regression.",
             ["Flask", "scikit-learn", "TF-IDF", "DFA"],
-            phish_art, btn_right="40 Pytest Tests", has_live=False,
+            phish_art, btn_right="40 Pytest Tests", has_live=False, extra_css=phish_css,
         ),
         "project-movies.svg": project_card(
             "movie", "RECOMMENDATION ENGINE", PINK, "movie-recommendation-system",
             "Content-based movie recommender with TF-IDF,",
             "SVD & cosine similarity on memory-mapped data.",
             ["Django", "TF-IDF + SVD", "NLTK", "NumPy"],
-            movie_art, btn_right="600-Movie Index", has_live=False,
+            movie_art, btn_right="600-Movie Index", has_live=False, extra_css=movie_css,
         ),
         "project-campusquery.svg": project_card(
             "campus", "RULE-BASED CHATBOT", CYAN, "CampusQuery",
             "Rule-based college assistant chatbot with Flask",
             "& modular JSON knowledge base (sample institute).",
             ["Python", "Flask", "JSON", "NLP"],
-            campus_art, btn_right="124 Pytest Tests", has_live=False,
+            campus_art, btn_right="124 Pytest Tests", has_live=False, extra_css=campus_css,
         ),
         "project-tictactoe.svg": project_card(
             "ttt", "GAME AI & SEARCH", AMBER, "Tic-Tac-Toe-AI",
             "Unbeatable Tic-Tac-Toe web app powered by",
             "Minimax with alpha-beta pruning & Flask API.",
             ["Python", "Flask", "Minimax", "JS"],
-            ttt_art, btn_right="71 Pytest Tests", has_live=False,
+            ttt_art, btn_right="71 Pytest Tests", has_live=False, extra_css=ttt_css,
         ),
     }
 
