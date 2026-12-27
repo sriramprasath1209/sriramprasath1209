@@ -149,7 +149,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Achievements & Certifications
 
 <p align="center">
-  <img src="./assets/achievements.svg" alt="Achievements and Certifications: All India Hackathon Semi-Finalist, 5 Certifications including Oracle Cloud Infrastructure 2025 AI Foundations Associate and Accenture Digital Skills AI (86%), Heisen Hack 2025 and Techbyte Summit '26" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/4986bf7ef57a19afc8abe21331fa5af72bf075f2/assets/achievements.svg" alt="Animated Achievements and Certifications: All India Hackathon Semi-Finalist, 5 Certifications including Oracle Cloud Infrastructure 2025 AI Foundations Associate and Accenture Digital Skills AI (86%), Heisen Hack 2025 and Techbyte Summit '26" width="900" />
 </p>
 
 <p align="center">
