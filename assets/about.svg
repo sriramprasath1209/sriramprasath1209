@@ -14,7 +14,7 @@
     </linearGradient>
     <clipPath id="ab-clip"><rect x="1" y="1" width="898" height="570" rx="12"/></clipPath>
     <clipPath id="ab-win"><rect x="22" y="34" width="204" height="334" rx="6"/></clipPath>
-    <clipPath id="ab-tc-1"><rect x="293" y="96.0" width="146.6" height="28" class="ty-1"/></clipPath><clipPath id="ab-tc-2"><rect x="310" y="125.0" width="298.0" height="28" class="ty-2"/></clipPath><clipPath id="ab-tc-3"><rect x="310" y="154.0" width="173.3" height="28" class="ty-3"/></clipPath><clipPath id="ab-tc-4"><rect x="310" y="183.0" width="333.7" height="28" class="ty-4"/></clipPath><clipPath id="ab-tc-5"><rect x="310" y="212.0" width="280.2" height="28" class="ty-5"/></clipPath><clipPath id="ab-tc-6"><rect x="310" y="241.0" width="75.3" height="28" class="ty-6"/></clipPath><clipPath id="ab-tc-7"><rect x="327" y="270.0" width="200.0" height="28" class="ty-7"/></clipPath><clipPath id="ab-tc-8"><rect x="327" y="299.0" width="244.6" height="28" class="ty-8"/></clipPath><clipPath id="ab-tc-9"><rect x="327" y="328.0" width="200.0" height="28" class="ty-9"/></clipPath><clipPath id="ab-tc-10"><rect x="310" y="357.0" width="21.8" height="28" class="ty-10"/></clipPath><clipPath id="ab-tc-11"><rect x="310" y="386.0" width="315.9" height="28" class="ty-11"/></clipPath><clipPath id="ab-tc-12"><rect x="293" y="415.0" width="21.8" height="28" class="ty-12"/></clipPath>
+    <clipPath id="ab-tc-1"><rect x="293" y="96.0" width="154.6" height="28" class="ty-1"/></clipPath><clipPath id="ab-tc-2"><rect x="310" y="125.0" width="225.8" height="28" class="ty-2"/></clipPath><clipPath id="ab-tc-3"><rect x="373" y="154.0" width="208.0" height="28" class="ty-3"/></clipPath><clipPath id="ab-tc-4"><rect x="310" y="183.0" width="306.0" height="28" class="ty-4"/></clipPath><clipPath id="ab-tc-5"><rect x="310" y="212.0" width="181.3" height="28" class="ty-5"/></clipPath><clipPath id="ab-tc-6"><rect x="310" y="241.0" width="341.7" height="28" class="ty-6"/></clipPath><clipPath id="ab-tc-7"><rect x="310" y="270.0" width="225.8" height="28" class="ty-7"/></clipPath><clipPath id="ab-tc-8"><rect x="382" y="299.0" width="199.1" height="28" class="ty-8"/></clipPath><clipPath id="ab-tc-9"><rect x="382" y="328.0" width="181.3" height="28" class="ty-9"/></clipPath><clipPath id="ab-tc-10"><rect x="382" y="357.0" width="190.2" height="28" class="ty-10"/></clipPath><clipPath id="ab-tc-11"><rect x="310" y="386.0" width="323.9" height="28" class="ty-11"/></clipPath><clipPath id="ab-tc-12"><rect x="293" y="415.0" width="29.8" height="28" class="ty-12"/></clipPath>
   </defs>
   <style>
     .twinkle { animation: tw 3.4s ease-in-out infinite alternate; }
@@ -31,62 +31,62 @@
 .ln-1 { opacity: 0.3; animation: ln-in 0.08s linear 0.250s 1 forwards; }
 .cur-1 { opacity: 0; animation: cur-x-1 0.464s steps(16, end) 0.250s 1 forwards, cur-vis 0.604s linear 0.250s 1 forwards; }
 @keyframes cur-x-1 { from { transform: translateX(0px); } to { transform: translateX(144.6px); } }
-.ty-2 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-2 0.957s steps(33, end) 0.854s 1 forwards; }
+.ty-2 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-2 0.696s steps(24, end) 0.854s 1 forwards; }
 @keyframes ty-k-2 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .ln-2 { opacity: 0.3; animation: ln-in 0.08s linear 0.854s 1 forwards; }
-.cur-2 { opacity: 0; animation: cur-x-2 0.957s steps(33, end) 0.854s 1 forwards, cur-vis 1.097s linear 0.854s 1 forwards; }
-@keyframes cur-x-2 { from { transform: translateX(0px); } to { transform: translateX(296.0px); } }
-.ty-3 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-3 0.551s steps(19, end) 1.951s 1 forwards; }
+.cur-2 { opacity: 0; animation: cur-x-2 0.696s steps(24, end) 0.854s 1 forwards, cur-vis 0.836s linear 0.854s 1 forwards; }
+@keyframes cur-x-2 { from { transform: translateX(0px); } to { transform: translateX(215.8px); } }
+.ty-3 { transform-origin: 373px 0px; transform: scaleX(0); animation: ty-k-3 0.638s steps(22, end) 1.690s 1 forwards; }
 @keyframes ty-k-3 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-3 { opacity: 0.3; animation: ln-in 0.08s linear 1.951s 1 forwards; }
-.cur-3 { opacity: 0; animation: cur-x-3 0.551s steps(19, end) 1.951s 1 forwards, cur-vis 0.691s linear 1.951s 1 forwards; }
-@keyframes cur-x-3 { from { transform: translateX(0px); } to { transform: translateX(171.3px); } }
-.ty-4 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-4 1.073s steps(37, end) 2.642s 1 forwards; }
+.ln-3 { opacity: 0.3; animation: ln-in 0.08s linear 1.690s 1 forwards; }
+.cur-3 { opacity: 0; animation: cur-x-3 0.638s steps(22, end) 1.690s 1 forwards, cur-vis 0.778s linear 1.690s 1 forwards; }
+@keyframes cur-x-3 { from { transform: translateX(0px); } to { transform: translateX(198.0px); } }
+.ty-4 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-4 0.957s steps(33, end) 2.468s 1 forwards; }
 @keyframes ty-k-4 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-4 { opacity: 0.3; animation: ln-in 0.08s linear 2.642s 1 forwards; }
-.cur-4 { opacity: 0; animation: cur-x-4 1.073s steps(37, end) 2.642s 1 forwards, cur-vis 1.213s linear 2.642s 1 forwards; }
-@keyframes cur-x-4 { from { transform: translateX(0px); } to { transform: translateX(331.7px); } }
-.ty-5 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-5 0.899s steps(31, end) 3.855s 1 forwards; }
+.ln-4 { opacity: 0.3; animation: ln-in 0.08s linear 2.468s 1 forwards; }
+.cur-4 { opacity: 0; animation: cur-x-4 0.957s steps(33, end) 2.468s 1 forwards, cur-vis 1.097s linear 2.468s 1 forwards; }
+@keyframes cur-x-4 { from { transform: translateX(0px); } to { transform: translateX(296.0px); } }
+.ty-5 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-5 0.551s steps(19, end) 3.565s 1 forwards; }
 @keyframes ty-k-5 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-5 { opacity: 0.3; animation: ln-in 0.08s linear 3.855s 1 forwards; }
-.cur-5 { opacity: 0; animation: cur-x-5 0.899s steps(31, end) 3.855s 1 forwards, cur-vis 1.039s linear 3.855s 1 forwards; }
-@keyframes cur-x-5 { from { transform: translateX(0px); } to { transform: translateX(278.2px); } }
-.ty-6 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-6 0.232s steps(8, end) 4.894s 1 forwards; }
+.ln-5 { opacity: 0.3; animation: ln-in 0.08s linear 3.565s 1 forwards; }
+.cur-5 { opacity: 0; animation: cur-x-5 0.551s steps(19, end) 3.565s 1 forwards, cur-vis 0.691s linear 3.565s 1 forwards; }
+@keyframes cur-x-5 { from { transform: translateX(0px); } to { transform: translateX(171.3px); } }
+.ty-6 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-6 1.073s steps(37, end) 4.256s 1 forwards; }
 @keyframes ty-k-6 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-6 { opacity: 0.3; animation: ln-in 0.08s linear 4.894s 1 forwards; }
-.cur-6 { opacity: 0; animation: cur-x-6 0.232s steps(8, end) 4.894s 1 forwards, cur-vis 0.372s linear 4.894s 1 forwards; }
-@keyframes cur-x-6 { from { transform: translateX(0px); } to { transform: translateX(73.3px); } }
-.ty-7 { transform-origin: 327px 0px; transform: scaleX(0); animation: ty-k-7 0.638s steps(22, end) 5.266s 1 forwards; }
+.ln-6 { opacity: 0.3; animation: ln-in 0.08s linear 4.256s 1 forwards; }
+.cur-6 { opacity: 0; animation: cur-x-6 1.073s steps(37, end) 4.256s 1 forwards, cur-vis 1.213s linear 4.256s 1 forwards; }
+@keyframes cur-x-6 { from { transform: translateX(0px); } to { transform: translateX(331.7px); } }
+.ty-7 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-7 0.696s steps(24, end) 5.469s 1 forwards; }
 @keyframes ty-k-7 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-7 { opacity: 0.3; animation: ln-in 0.08s linear 5.266s 1 forwards; }
-.cur-7 { opacity: 0; animation: cur-x-7 0.638s steps(22, end) 5.266s 1 forwards, cur-vis 0.778s linear 5.266s 1 forwards; }
-@keyframes cur-x-7 { from { transform: translateX(0px); } to { transform: translateX(198.0px); } }
-.ty-8 { transform-origin: 327px 0px; transform: scaleX(0); animation: ty-k-8 0.783s steps(27, end) 6.044s 1 forwards; }
+.ln-7 { opacity: 0.3; animation: ln-in 0.08s linear 5.469s 1 forwards; }
+.cur-7 { opacity: 0; animation: cur-x-7 0.696s steps(24, end) 5.469s 1 forwards, cur-vis 0.836s linear 5.469s 1 forwards; }
+@keyframes cur-x-7 { from { transform: translateX(0px); } to { transform: translateX(215.8px); } }
+.ty-8 { transform-origin: 382px 0px; transform: scaleX(0); animation: ty-k-8 0.609s steps(21, end) 6.305s 1 forwards; }
 @keyframes ty-k-8 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-8 { opacity: 0.3; animation: ln-in 0.08s linear 6.044s 1 forwards; }
-.cur-8 { opacity: 0; animation: cur-x-8 0.783s steps(27, end) 6.044s 1 forwards, cur-vis 0.923s linear 6.044s 1 forwards; }
-@keyframes cur-x-8 { from { transform: translateX(0px); } to { transform: translateX(242.6px); } }
-.ty-9 { transform-origin: 327px 0px; transform: scaleX(0); animation: ty-k-9 0.638s steps(22, end) 6.967s 1 forwards; }
+.ln-8 { opacity: 0.3; animation: ln-in 0.08s linear 6.305s 1 forwards; }
+.cur-8 { opacity: 0; animation: cur-x-8 0.609s steps(21, end) 6.305s 1 forwards, cur-vis 0.749s linear 6.305s 1 forwards; }
+@keyframes cur-x-8 { from { transform: translateX(0px); } to { transform: translateX(189.1px); } }
+.ty-9 { transform-origin: 382px 0px; transform: scaleX(0); animation: ty-k-9 0.551s steps(19, end) 7.054s 1 forwards; }
 @keyframes ty-k-9 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-9 { opacity: 0.3; animation: ln-in 0.08s linear 6.967s 1 forwards; }
-.cur-9 { opacity: 0; animation: cur-x-9 0.638s steps(22, end) 6.967s 1 forwards, cur-vis 0.778s linear 6.967s 1 forwards; }
-@keyframes cur-x-9 { from { transform: translateX(0px); } to { transform: translateX(198.0px); } }
-.ty-10 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-10 0.080s steps(2, end) 7.745s 1 forwards; }
+.ln-9 { opacity: 0.3; animation: ln-in 0.08s linear 7.054s 1 forwards; }
+.cur-9 { opacity: 0; animation: cur-x-9 0.551s steps(19, end) 7.054s 1 forwards, cur-vis 0.691s linear 7.054s 1 forwards; }
+@keyframes cur-x-9 { from { transform: translateX(0px); } to { transform: translateX(171.3px); } }
+.ty-10 { transform-origin: 382px 0px; transform: scaleX(0); animation: ty-k-10 0.580s steps(20, end) 7.745s 1 forwards; }
 @keyframes ty-k-10 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .ln-10 { opacity: 0.3; animation: ln-in 0.08s linear 7.745s 1 forwards; }
-.cur-10 { opacity: 0; animation: cur-x-10 0.080s steps(2, end) 7.745s 1 forwards, cur-vis 0.220s linear 7.745s 1 forwards; }
-@keyframes cur-x-10 { from { transform: translateX(0px); } to { transform: translateX(19.8px); } }
-.ty-11 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-11 1.015s steps(35, end) 7.965s 1 forwards; }
+.cur-10 { opacity: 0; animation: cur-x-10 0.580s steps(20, end) 7.745s 1 forwards, cur-vis 0.720s linear 7.745s 1 forwards; }
+@keyframes cur-x-10 { from { transform: translateX(0px); } to { transform: translateX(180.2px); } }
+.ty-11 { transform-origin: 310px 0px; transform: scaleX(0); animation: ty-k-11 1.015s steps(35, end) 8.465s 1 forwards; }
 @keyframes ty-k-11 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-11 { opacity: 0.3; animation: ln-in 0.08s linear 7.965s 1 forwards; }
-.cur-11 { opacity: 0; animation: cur-x-11 1.015s steps(35, end) 7.965s 1 forwards, cur-vis 1.155s linear 7.965s 1 forwards; }
+.ln-11 { opacity: 0.3; animation: ln-in 0.08s linear 8.465s 1 forwards; }
+.cur-11 { opacity: 0; animation: cur-x-11 1.015s steps(35, end) 8.465s 1 forwards, cur-vis 1.155s linear 8.465s 1 forwards; }
 @keyframes cur-x-11 { from { transform: translateX(0px); } to { transform: translateX(313.9px); } }
-.ty-12 { transform-origin: 293px 0px; transform: scaleX(0); animation: ty-k-12 0.080s steps(2, end) 9.120s 1 forwards; }
+.ty-12 { transform-origin: 293px 0px; transform: scaleX(0); animation: ty-k-12 0.080s steps(2, end) 9.620s 1 forwards; }
 @keyframes ty-k-12 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ln-12 { opacity: 0.3; animation: ln-in 0.08s linear 9.120s 1 forwards; }
-.cur-12 { opacity: 0; animation: cur-x-12 0.080s steps(2, end) 9.120s 1 forwards, cur-on 0.01s linear 9.120s 1 forwards; }
+.ln-12 { opacity: 0.3; animation: ln-in 0.08s linear 9.620s 1 forwards; }
+.cur-12 { opacity: 0; animation: cur-x-12 0.080s steps(2, end) 9.620s 1 forwards, cur-on 0.01s linear 9.620s 1 forwards; }
 @keyframes cur-x-12 { from { transform: translateX(0px); } to { transform: translateX(23.8px); } }
-.cur-final-blink { animation: bl 0.85s steps(1) 9.200s infinite; }
+.cur-final-blink { animation: bl 0.85s steps(1) 9.700s infinite; }
     @keyframes ln-in { from { opacity: 0.3; } to { opacity: 1; } }
     @keyframes cur-vis { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes cur-on { from { opacity: 0; } to { opacity: 1; } }
@@ -112,19 +112,19 @@
     }
 
     /* Developer subtle typing motion synced to total typing duration */
-    .dev-head { animation: d-nod 1.9s ease-in-out 0.2s 4 alternate; }
+    .dev-head { animation: d-nod 1.9s ease-in-out 0.2s 5 alternate; }
     @keyframes d-nod {
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(1.6px); }
     }
-    .hand-l { animation: h-tap 0.42s steps(2, end) 0.25s 21 alternate; }
-    .hand-r { animation: h-tap 0.42s steps(2, end) 0.46s 21 alternate; }
+    .hand-l { animation: h-tap 0.42s steps(2, end) 0.25s 23 alternate; }
+    .hand-r { animation: h-tap 0.42s steps(2, end) 0.46s 23 alternate; }
     @keyframes h-tap {
       from { transform: translateY(0px); }
       to   { transform: translateY(-2.5px); }
     }
-    .key-pulse-1 { animation: kp 0.55s steps(1) 0.25s 16; }
-    .key-pulse-2 { animation: kp 0.72s steps(1) 0.4s 12; }
+    .key-pulse-1 { animation: kp 0.55s steps(1) 0.25s 17; }
+    .key-pulse-2 { animation: kp 0.72s steps(1) 0.4s 13; }
     @keyframes kp {
       0%, 49% { opacity: 0.9; }
       50%, 100% { opacity: 0.25; }
@@ -240,7 +240,7 @@
     <circle cx="290" cy="54" r="6.5" fill="#FBBF24"/>
     <circle cx="310" cy="54" r="6.5" fill="#34D399"/>
     <text x="478" y="59" text-anchor="middle" fill="#B8AED8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14">profile.ts &#8212; sriramprasath1209</text>
-    <text x="264" y="114.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-1">01</text><g clip-path="url(#ab-tc-1)"><text x="294" y="114.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {</text></g><rect x="294.0" y="99.0" width="9" height="19" fill="#34D399" class="cur-1"/><text x="264" y="143.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-2">02</text><g clip-path="url(#ab-tc-2)"><text x="311" y="143.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,</text></g><rect x="311.0" y="128.0" width="9" height="19" fill="#34D399" class="cur-2"/><text x="264" y="172.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-3">03</text><g clip-path="url(#ab-tc-3)"><text x="311" y="172.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,</text></g><rect x="311.0" y="157.0" width="9" height="19" fill="#34D399" class="cur-3"/><text x="264" y="201.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-4">04</text><g clip-path="url(#ab-tc-4)"><text x="311" y="201.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,</text></g><rect x="311.0" y="186.0" width="9" height="19" fill="#34D399" class="cur-4"/><text x="264" y="230.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-5">05</text><g clip-path="url(#ab-tc-5)"><text x="311" y="230.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,</text></g><rect x="311.0" y="215.0" width="9" height="19" fill="#34D399" class="cur-5"/><text x="264" y="259.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-6">06</text><g clip-path="url(#ab-tc-6)"><text x="311" y="259.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">focus</tspan>: [</text></g><rect x="311.0" y="244.0" width="9" height="19" fill="#34D399" class="cur-6"/><text x="264" y="288.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-7">07</text><g clip-path="url(#ab-tc-7)"><text x="328" y="288.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,</text></g><rect x="328.0" y="273.0" width="9" height="19" fill="#34D399" class="cur-7"/><text x="264" y="317.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-8">08</text><g clip-path="url(#ab-tc-8)"><text x="328" y="317.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,</text></g><rect x="328.0" y="302.0" width="9" height="19" fill="#34D399" class="cur-8"/><text x="264" y="346.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-9">09</text><g clip-path="url(#ab-tc-9)"><text x="328" y="346.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan></text></g><rect x="328.0" y="331.0" width="9" height="19" fill="#34D399" class="cur-9"/><text x="264" y="375.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-10">10</text><g clip-path="url(#ab-tc-10)"><text x="311" y="375.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8">],</text></g><rect x="311.0" y="360.0" width="9" height="19" fill="#34D399" class="cur-10"/><text x="264" y="404.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-11">11</text><g clip-path="url(#ab-tc-11)"><text x="311" y="404.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan></text></g><rect x="311.0" y="389.0" width="9" height="19" fill="#34D399" class="cur-11"/><text x="264" y="433.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-12">12</text><g clip-path="url(#ab-tc-12)"><text x="294" y="433.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8">};</text></g><g class="cur-12"><rect x="294.0" y="418.0" width="9" height="19" fill="#34D399" class="cur-final-blink"/></g>
+    <text x="264" y="114.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-1">01</text><g clip-path="url(#ab-tc-1)"><text x="294" y="114.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {</text></g><rect x="294.0" y="99.0" width="9" height="19" fill="#34D399" class="cur-1"/><text x="264" y="143.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-2">02</text><g clip-path="url(#ab-tc-2)"><text x="311" y="143.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">role</tspan>: [<tspan fill="#86EFAC">"AI/ML Engineer"</tspan>,</text></g><rect x="311.0" y="128.0" width="9" height="19" fill="#34D399" class="cur-2"/><text x="264" y="172.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-3">03</text><g clip-path="url(#ab-tc-3)"><text x="374" y="172.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#86EFAC">"Software Developer"</tspan>],</text></g><rect x="374.0" y="157.0" width="9" height="19" fill="#34D399" class="cur-3"/><text x="264" y="201.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-4">04</text><g clip-path="url(#ab-tc-4)"><text x="311" y="201.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,</text></g><rect x="311.0" y="186.0" width="9" height="19" fill="#34D399" class="cur-4"/><text x="264" y="230.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-5">05</text><g clip-path="url(#ab-tc-5)"><text x="311" y="230.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,</text></g><rect x="311.0" y="215.0" width="9" height="19" fill="#34D399" class="cur-5"/><text x="264" y="259.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-6">06</text><g clip-path="url(#ab-tc-6)"><text x="311" y="259.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,</text></g><rect x="311.0" y="244.0" width="9" height="19" fill="#34D399" class="cur-6"/><text x="264" y="288.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-7">07</text><g clip-path="url(#ab-tc-7)"><text x="311" y="288.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">focus</tspan>: [<tspan fill="#F9A8D4">"Multimodal AI"</tspan>,</text></g><rect x="311.0" y="273.0" width="9" height="19" fill="#34D399" class="cur-7"/><text x="264" y="317.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-8">08</text><g clip-path="url(#ab-tc-8)"><text x="383" y="317.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"Federated Learning"</tspan>,</text></g><rect x="383.0" y="302.0" width="9" height="19" fill="#34D399" class="cur-8"/><text x="264" y="346.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-9">09</text><g clip-path="url(#ab-tc-9)"><text x="383" y="346.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"Causal Inference"</tspan>,</text></g><rect x="383.0" y="331.0" width="9" height="19" fill="#34D399" class="cur-9"/><text x="264" y="375.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-10">10</text><g clip-path="url(#ab-tc-10)"><text x="383" y="375.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#F9A8D4">"Multi-Agent LLMs"</tspan>],</text></g><rect x="383.0" y="360.0" width="9" height="19" fill="#34D399" class="cur-10"/><text x="264" y="404.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-11">11</text><g clip-path="url(#ab-tc-11)"><text x="311" y="404.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8"><tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan></text></g><rect x="311.0" y="389.0" width="9" height="19" fill="#34D399" class="cur-11"/><text x="264" y="433.0" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" class="ln-12">12</text><g clip-path="url(#ab-tc-12)"><text x="294" y="433.0" fill="#F5F3FF" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="14.8">};</text></g><g class="cur-12"><rect x="294.0" y="418.0" width="9" height="19" fill="#34D399" class="cur-final-blink"/></g>
 
     <!-- Stylized pixel developer silhouette actively typing at formal desk -->
     <g shape-rendering="crispEdges">

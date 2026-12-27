@@ -290,15 +290,15 @@ def build_about() -> str:
     w, h = 900, 572
     code_lines = [
         ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
-        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2),
-        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3),
-        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4),
-        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
-        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6),
-        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
-        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
-        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
-        ('],', 10),
+        ('<tspan fill="#7DD3FC">role</tspan>: [<tspan fill="#86EFAC">"AI/ML Engineer"</tspan>,', 2),
+        ('<tspan fill="#86EFAC">"Software Developer"</tspan>],', 3),
+        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 4),
+        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 5),
+        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 6),
+        ('<tspan fill="#7DD3FC">focus</tspan>: [<tspan fill="#F9A8D4">"Multimodal AI"</tspan>,', 7),
+        ('<tspan fill="#F9A8D4">"Federated Learning"</tspan>,', 8),
+        ('<tspan fill="#F9A8D4">"Causal Inference"</tspan>,', 9),
+        ('<tspan fill="#F9A8D4">"Multi-Agent LLMs"</tspan>],', 10),
         ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
         ('};', 12),
     ]
@@ -314,7 +314,14 @@ def build_about() -> str:
     for txt, idx in code_lines:
         plain = html.unescape(re.sub(r"<[^>]+>", "", txt))
         nchars = len(plain)
-        indent = 34 if idx in (7, 8, 9) else (17 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        if idx == 3:
+            indent = 80
+        elif idx in (8, 9, 10):
+            indent = 89
+        elif idx in (2, 4, 5, 6, 7, 11):
+            indent = 17
+        else:
+            indent = 0
         x_start = 294 + indent
         ly = 114 + (idx - 1) * 29.0
         dur = max(0.08, nchars * sec_per_char)
@@ -330,7 +337,7 @@ def build_about() -> str:
 
     for i_list, (txt, idx, nchars, x_start, ly, t_start, t_end, dur) in enumerate(line_timings):
         exact_w = nchars * char_w
-        clip_w = exact_w + 4
+        clip_w = exact_w + 12
         is_last = i_list == len(line_timings) - 1
         cy = ly - 15.0
         type_clips.append(
