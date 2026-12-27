@@ -450,105 +450,144 @@ def build_activity_train_svg(
 
 
 def build_skyline_svg(total_contrib: int, days: list[dict]) -> str:
-    w, h = 900, 326
-    # Group last 52 weeks x 7 days into isometric 3D purple skyline blocks
+    w, h = 900, 462
+    # Group last 52 weeks x 7 days into a true flush orthogonal 3D isometric strip
     recent_days = days[-364:] if len(days) > 364 else days
-    # Pad front to multiple of 7
     pad = (7 - (len(recent_days) % 7)) % 7
     padded = [{"date": "", "level": 0, "count": 0}] * pad + recent_days
     weeks = [padded[i : i + 7] for i in range(0, len(padded), 7)]
     n_weeks = len(weeks)
 
-    # Isometric projection parameters tuned to sit cleanly centered inside 900x326
-    tw = 10.6  # tile half-width step along week axis
-    th = 5.3   # tile half-height step along week axis
-    ox = 450 - (n_weeks - 1) * (tw * 0.52) + 60
-    oy = 148 - (n_weeks - 1) * (th * 0.35) + 46
+    # True orthogonal isometric basis (matches dramatic broad purple tower strip)
+    dx_w, dy_w = 13.0, 5.7   # week axis (down-right)
+    dx_d, dy_d = -12.6, 5.5  # day axis (down-left)
+    hx, hy = (dx_w + abs(dx_d)) * 0.5, (dy_w + dy_d) * 0.5  # exact edge-to-edge half-tile
+    ox = 156.0
+    oy = 88.0
 
-    # Color ramp per contribution level (0..4)
+    # Rich lavender-violet architectural lighting ramps per level (0..4)
+    # (top_face, left_face, right_face)
     ramps = {
-        0: ("#241942", "#1A1233", "#120B24"),
-        1: ("#6D4AFF", "#4C2EBB", "#361D8E"),
-        2: ("#8B5CF6", "#6B3FD9", "#4C28A6"),
-        3: ("#C084FC", "#9333EA", "#6B21A8"),
-        4: ("#F5F3FF", "#C4B5FD", "#8B5CF6"),
+        0: ("#342254", "#24163D", "#1A102E"),
+        1: ("#6F4AA8", "#503182", "#3B2264"),
+        2: ("#9666E0", "#7145B5", "#512E8A"),
+        3: ("#C79BF7", "#9968DA", "#7144B0"),
+        4: ("#F3E8FF", "#D2B7FA", "#A17CE0"),
     }
-    heights = {0: 4, 1: 18, 2: 34, 3: 54, 4: 78}
+    heights = {0: 6, 1: 20, 2: 36, 3: 54, 4: 74}
+
+    def tile_poly(wi: int, di: int, bh: float, top_c: str, left_c: str, right_c: str, cls: str = "", style: str = "") -> str:
+        px = ox + wi * dx_w + di * dx_d
+        py = oy + wi * dy_w + di * dy_d
+        tx, ty = px, py - bh
+
+        # Diamond corners flush edge-to-edge
+        p_n = f"{tx:.1f},{ty - hy:.1f}"
+        p_e = f"{tx + hx:.1f},{ty:.1f}"
+        p_s = f"{tx:.1f},{ty + hy:.1f}"
+        p_w = f"{tx - hx:.1f},{ty:.1f}"
+
+        b_e = f"{px + hx:.1f},{py:.1f}"
+        b_s = f"{px:.1f},{py + hy:.1f}"
+        b_w = f"{px - hx:.1f},{py:.1f}"
+
+        attr = (f' class="{cls}"' if cls else "") + (f' style="{style}"' if style else "")
+        return (
+            f'<g{attr}>'
+            f'<polygon points="{p_w} {p_s} {b_s} {b_w}" fill="{left_c}"/>'
+            f'<polygon points="{p_s} {p_e} {b_e} {b_s}" fill="{right_c}"/>'
+            f'<polygon points="{p_n} {p_e} {p_s} {p_w}" fill="{top_c}"/>'
+            f'</g>'
+        )
 
     blocks = []
-    # Painter's algorithm: back to front
+    # Solid dark isometric foundation plinth beneath the 52x7 slab
+    pl_n = f"{ox:.1f},{oy - hy + 2:.1f}"
+    pl_e = f"{ox + (n_weeks - 1) * dx_w + hx:.1f},{oy + (n_weeks - 1) * dy_w + 2:.1f}"
+    pl_s = f"{ox + (n_weeks - 1) * dx_w + 6 * dx_d:.1f},{oy + (n_weeks - 1) * dy_w + 6 * dy_d + hy + 2:.1f}"
+    pl_w = f"{ox + 6 * dx_d - hx:.1f},{oy + 6 * dy_d + 2:.1f}"
+    pl_e2 = f"{ox + (n_weeks - 1) * dx_w + hx:.1f},{oy + (n_weeks - 1) * dy_w + 18:.1f}"
+    pl_s2 = f"{ox + (n_weeks - 1) * dx_w + 6 * dx_d:.1f},{oy + (n_weeks - 1) * dy_w + 6 * dy_d + hy + 18:.1f}"
+    pl_w2 = f"{ox + 6 * dx_d - hx:.1f},{oy + 6 * dy_d + 18:.1f}"
+    blocks.append(
+        f'<polygon points="{pl_w} {pl_s} {pl_s2} {pl_w2}" fill="#1E1336"/>'
+        f'<polygon points="{pl_s} {pl_e} {pl_e2} {pl_s2}" fill="#140C24"/>'
+        f'<polygon points="{pl_n} {pl_e} {pl_s} {pl_w}" fill="#21143B"/>'
+    )
+
+    # Painter's algorithm: back-to-front (increasing wi, then increasing di)
     for wi in range(n_weeks):
         wk = weeks[wi]
         for di in range(len(wk)):
-            lvl = int(wk[di].get("level", 0))
-            lvl = max(0, min(4, lvl))
+            lvl = max(0, min(4, int(wk[di].get("level", 0))))
             bh = heights[lvl]
             top_c, left_c, right_c = ramps[lvl]
+            if lvl == 0:
+                blocks.append(tile_poly(wi, di, bh, top_c, left_c, right_c))
+            else:
+                delay = f"-{((wi * 0.14 + di * 0.08) % 4.4):.2f}s"
+                cls = "sk-peak" if lvl == 4 else "sk-bar"
+                blocks.append(tile_poly(wi, di, bh, top_c, left_c, right_c, cls=cls, style=f"animation-delay: {delay};"))
 
-            sx = ox + (wi - di) * tw
-            sy = oy + (wi + di) * th * 0.92
-            # Wait: stretch week axis nicely diagonal across the canvas
-            px = 122 + wi * 12.2 + di * 11.4
-            py = 114 + wi * 2.5 + di * 6.4
+    sk_css = """
+    /* Gentle whole-slab isometric levitation */
+    .sk-slab { animation: sk-float 5.2s ease-in-out infinite alternate; }
+    @keyframes sk-float {
+      from { transform: translateY(-4px); }
+      to   { transform: translateY(4px); }
+    }
 
-            # Diamond top corners (at height bh above base)
-            tx, ty = px, py - bh
-            dx, dy = 6.2, 3.4
-            p_top = f"{tx:.1f},{ty - dy:.1f}"
-            p_right = f"{tx + dx:.1f},{ty:.1f}"
-            p_bot = f"{tx:.1f},{ty + dy:.1f}"
-            p_left = f"{tx - dx:.1f},{ty:.1f}"
+    /* Cascading kinetic ripple wave gliding down the active towers */
+    .sk-bar { animation: sk-wave 3.4s ease-in-out infinite alternate; }
+    @keyframes sk-wave {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4.5px); }
+    }
 
-            b_right = f"{px + dx:.1f},{py:.1f}"
-            b_bot = f"{px:.1f},{py + dy:.1f}"
-            b_left = f"{px - dx:.1f},{py:.1f}"
+    /* Taller kinetic wave + subtle luminosity pulse on peak level-4 towers */
+    .sk-peak { animation: sk-pk 3.0s ease-in-out infinite alternate; }
+    @keyframes sk-pk {
+      0%   { transform: translateY(0px); filter: brightness(0.95); }
+      100% { transform: translateY(-7.5px); filter: brightness(1.14); }
+    }
 
-            blocks.append(
-                f'<polygon points="{p_left} {p_bot} {b_bot} {b_left}" fill="{left_c}"/>'
-                f'<polygon points="{p_bot} {p_right} {b_right} {b_bot}" fill="{right_c}"/>'
-                f'<polygon points="{p_top} {p_right} {p_bot} {p_left}" fill="{top_c}"/>'
-            )
+    /* Subtle drifting space dust sparkles behind the slab */
+    .sk-tw { animation: sk-twk 3.0s ease-in-out infinite alternate; }
+    @keyframes sk-twk { from { opacity: 0.15; } to { opacity: 0.72; } }
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="3D Isometric Contribution Skyline: {total_contrib} contributions over the last 52 weeks">
+    @media (prefers-reduced-motion: reduce) {
+      .sk-slab, .sk-bar, .sk-peak, .sk-tw { animation: none; }
+    }
+    """
+
+    # Subtle minimal star dust on dark GitHub backdrop
+    rng = random.Random(828)
+    dust = []
+    for i in range(28):
+        sx = rng.randint(24, w - 24)
+        sy = rng.randint(20, h - 50)
+        sz = rng.choice([1.5, 2])
+        cls = ' class="sk-tw"' if i % 2 == 0 else ""
+        dust.append(f'<rect x="{sx}" y="{sy}" width="{sz}" height="{sz}" fill="#C4B5FD" opacity="0.3"{cls}/>')
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Animated 3D Isometric Contribution Skyline: {total_contrib} real contributions over the last 52 weeks">
   <defs>
-    <linearGradient id="sk-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#090616"/>
-      <stop offset="100%" stop-color="#140C29"/>
-    </linearGradient>
-    <radialGradient id="sk-glow" cx="55%" cy="56%" r="48%">
-      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#090616" stop-opacity="0"/>
+    <radialGradient id="sk-glow" cx="56%" cy="56%" r="50%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="sk-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
   </defs>
-  <g clip-path="url(#sk-clip)">
-    <rect width="{w}" height="{h}" fill="url(#sk-bg)"/>
-    {stars_layer(w, h, 38, 828, 120)}
-    <rect width="{w}" height="{h}" fill="url(#sk-glow)"/>
+  <style>{sk_css}</style>
+  <rect width="{w}" height="{h}" fill="#0D1117"/>
+  <rect width="{w}" height="{h}" fill="url(#sk-glow)"/>
+  {''.join(dust)}
 
-    <!-- Title chip -->
-    <text x="28" y="38" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Contribution Skyline</text>
-    <text x="28" y="56" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="11">52-week isometric graph &#183; {total_contrib} real contributions</text>
-
-    <!-- Legend -->
-    <g>
-      <text x="726" y="38" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">Less</text>
-      <rect x="758" y="29" width="11" height="11" rx="2" fill="#241942"/>
-      <rect x="774" y="29" width="11" height="11" rx="2" fill="#6D4AFF"/>
-      <rect x="790" y="29" width="11" height="11" rx="2" fill="#8B5CF6"/>
-      <rect x="806" y="29" width="11" height="11" rx="2" fill="#C084FC"/>
-      <rect x="822" y="29" width="11" height="11" rx="2" fill="#F5F3FF"/>
-      <text x="840" y="38" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">More</text>
-    </g>
-
-    <!-- Isometric 3D skyline bars -->
-    <g>
-      {''.join(blocks)}
-    </g>
-
-    <text x="450" y="308" text-anchor="middle" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">Built automatically from GitHub contribution data &#183; Last 52 weeks</text>
+  <!-- Floating 3D isometric contribution tower slab -->
+  <g class="sk-slab">
+    {''.join(blocks)}
   </g>
-  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+
+  <text x="450" y="440" text-anchor="middle" fill="#E6EDF3" font-family='{FONT_SANS}' font-size="13.5" font-weight="600" opacity="0.9">Every tower is one day of contributions.</text>
 </svg>
 """
 
