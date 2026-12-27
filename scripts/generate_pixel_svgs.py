@@ -288,27 +288,72 @@ def build_banner() -> str:
 def build_about() -> str:
     w, h = 900, 492
     code_lines = [
-        ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
-        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2),
-        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3),
-        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4),
-        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
-        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6),
-        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
-        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
-        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
-        ('],', 10),
-        ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
-        ('};', 12),
+        ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1, 16),
+        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2, 31),
+        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3, 19),
+        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4, 37),
+        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5, 31),
+        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6, 8),
+        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7, 22),
+        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8, 27),
+        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9, 22),
+        ('],', 10, 2),
+        ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11, 35),
+        ('};', 12, 2),
     ]
+    # Build sequential 16s typing timeline (types 0..56%, holds fully readable 56..91%, clears 91..100%)
+    total_chars = sum(c for _, _, c in code_lines)
+    typing_end_pct = 58.0
+    hold_end_pct = 92.0
+    cursor_pct = 0.0
+    type_clips = []
+    type_css = []
     code_svg = []
-    for txt, idx in code_lines:
+    for txt, idx, nchars in code_lines:
         ly = 104 + (idx - 1) * 24.0
         indent = 32 if idx in (7, 8, 9) else (16 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        x_start = 324 + indent
+        line_w = max(28, int(nchars * 8.6 + 24))
+        dur_pct = (nchars / total_chars) * typing_end_pct
+        t0 = cursor_pct
+        t1 = cursor_pct + dur_pct
+        cursor_pct = t1
+
+        type_clips.append(
+            f'<clipPath id="ab-tc-{idx}"><rect x="{x_start - 2}" y="{ly - 17:.1f}" width="{line_w}" height="24" class="ty-{idx}"/></clipPath>'
+        )
+        # Smooth character-stepped reveal using absolute SVG transform-origin (safe in Chrome/Safari/Firefox)
+        kf_lines = []
+        if t0 > 0:
+            kf_lines.append(f"0%, {t0:.2f}% {{ transform: scaleX(0); }}")
+        else:
+            kf_lines.append("0% { transform: scaleX(0); }")
+        steps = max(2, min(nchars, 28))
+        for s in range(1, steps + 1):
+            frac = s / steps
+            pct = t0 + (t1 - t0) * frac
+            kf_lines.append(f"{pct:.2f}% {{ transform: scaleX({frac:.3f}); }}")
+        kf_lines.append(f"{hold_end_pct:.2f}% {{ transform: scaleX(1); opacity: 1; }}")
+        kf_lines.append("97%, 100% { transform: scaleX(0); opacity: 0; }")
+        type_css.append(
+            f".ty-{idx} {{ transform-origin: {x_start - 2}px 0px; animation: ty-k-{idx} 15s linear infinite; }}\n"
+            f"@keyframes ty-k-{idx} {{ {' '.join(kf_lines)} }}"
+        )
+
         code_svg.append(
             f'<text x="296" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="12.5">{idx:02d}</text>'
-            f'<text x="{324 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="13.5">{txt}</text>'
+            f'<g clip-path="url(#ab-tc-{idx})">'
+            f'<text x="{x_start}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="13.5">{txt}</text>'
+            f'</g>'
         )
+
+    about_css = COMMON_CSS + "\n" + "\n".join(type_css) + """
+    .about-cursor { animation: bl 0.9s steps(1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      [class^="ty-"] { animation: none; transform: scaleX(1); opacity: 1; }
+      .about-cursor { animation: none; }
+    }
+    """
 
     stats = [
         ("8.09", "/10", "CGPA · B.Tech IT", MINT),
@@ -341,8 +386,9 @@ def build_about() -> str:
     </linearGradient>
     <clipPath id="ab-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
     <clipPath id="ab-win"><rect x="26" y="36" width="228" height="278" rx="6"/></clipPath>
+    {''.join(type_clips)}
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{about_css}</style>
   <g clip-path="url(#ab-clip)">
     <!-- Room wall -->
     <rect width="{w}" height="{h}" fill="url(#ab-wall)"/>
@@ -390,7 +436,7 @@ def build_about() -> str:
     <circle cx="338" cy="52" r="6" fill="{MINT}"/>
     <text x="493" y="56.5" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="13">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
-    <rect x="352" y="355" width="8" height="16" fill="{MINT}" class="blink"/>
+    <rect x="352" y="355" width="8" height="16" fill="{MINT}" class="about-cursor"/>
 
     <!-- Stylized pixel developer silhouette with headphones (left side, never covering code) -->
     <g shape-rendering="crispEdges">
