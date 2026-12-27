@@ -287,7 +287,7 @@ def build_banner() -> str:
 # 2. ABOUT ME (Cozy night coding desk + right stat tiles)
 # ==============================================================================
 def build_about() -> str:
-    w, h = 900, 492
+    w, h = 900, 572
     code_lines = [
         ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
         ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2),
@@ -303,7 +303,8 @@ def build_about() -> str:
         ('};', 12),
     ]
     # Realistic one-shot computer typing (plays ONCE on page load, never erases or loops!)
-    char_w = 8.13  # monospace advance width at 13.5px (Menlo / SFMono)
+    font_sz = 14.8
+    char_w = 8.91  # monospace advance width at 14.8px (Menlo / SFMono)
     sec_per_char = 0.029
     enter_pause = 0.14
     start_delay = 0.25
@@ -313,9 +314,9 @@ def build_about() -> str:
     for txt, idx in code_lines:
         plain = html.unescape(re.sub(r"<[^>]+>", "", txt))
         nchars = len(plain)
-        indent = 32 if idx in (7, 8, 9) else (16 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
-        x_start = 324 + indent
-        ly = 104 + (idx - 1) * 24.0
+        indent = 34 if idx in (7, 8, 9) else (17 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        x_start = 294 + indent
+        ly = 114 + (idx - 1) * 29.0
         dur = max(0.08, nchars * sec_per_char)
         t_start = t_cur
         t_end = t_start + dur
@@ -329,20 +330,18 @@ def build_about() -> str:
 
     for i_list, (txt, idx, nchars, x_start, ly, t_start, t_end, dur) in enumerate(line_timings):
         exact_w = nchars * char_w
-        clip_w = exact_w + 18
+        clip_w = exact_w + 4
         is_last = i_list == len(line_timings) - 1
-        cy = ly - 13.5
+        cy = ly - 15.0
         type_clips.append(
-            f'<clipPath id="ab-tc-{idx}"><rect x="{x_start - 1}" y="{ly - 16:.1f}" width="{clip_w:.1f}" height="24" class="ty-{idx}"/></clipPath>'
+            f'<clipPath id="ab-tc-{idx}"><rect x="{x_start - 1}" y="{ly - 18:.1f}" width="{clip_w:.1f}" height="28" class="ty-{idx}"/></clipPath>'
         )
-        # Discrete character-by-character typing (plays once, forwards, never erases!)
         type_css.append(
             f".ty-{idx} {{ transform-origin: {x_start - 1}px 0px; transform: scaleX(0); animation: ty-k-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards; }}\n"
             f"@keyframes ty-k-{idx} {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}\n"
             f".ln-{idx} {{ opacity: 0.3; animation: ln-in 0.08s linear {t_start:.3f}s 1 forwards; }}"
         )
 
-        # Per-line synchronized cursor: hops char-by-char in exact lockstep with the line being typed
         cur_x_end = exact_w + (6 if is_last else 2)
         if not is_last:
             vis_dur = dur + enter_pause
@@ -350,7 +349,7 @@ def build_about() -> str:
                 f".cur-{idx} {{ opacity: 0; animation: cur-x-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards, cur-vis {vis_dur:.3f}s linear {t_start:.3f}s 1 forwards; }}\n"
                 f"@keyframes cur-x-{idx} {{ from {{ transform: translateX(0px); }} to {{ transform: translateX({cur_x_end:.1f}px); }} }}"
             )
-            cursor_el = f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="8" height="17" fill="{MINT}" class="cur-{idx}"/>'
+            cursor_el = f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="9" height="19" fill="{MINT}" class="cur-{idx}"/>'
         else:
             type_css.append(
                 f".cur-{idx} {{ opacity: 0; animation: cur-x-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards, cur-on 0.01s linear {t_start:.3f}s 1 forwards; }}\n"
@@ -359,14 +358,14 @@ def build_about() -> str:
             )
             cursor_el = (
                 f'<g class="cur-{idx}">'
-                f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="8" height="17" fill="{MINT}" class="cur-final-blink"/>'
+                f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="9" height="19" fill="{MINT}" class="cur-final-blink"/>'
                 f'</g>'
             )
 
         code_svg.append(
-            f'<text x="296" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="12.5" class="ln-{idx}">{idx:02d}</text>'
+            f'<text x="264" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="13.5" class="ln-{idx}">{idx:02d}</text>'
             f'<g clip-path="url(#ab-tc-{idx})">'
-            f'<text x="{x_start}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="13.5">{txt}</text>'
+            f'<text x="{x_start}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="{font_sz}">{txt}</text>'
             f'</g>'
             f'{cursor_el}'
         )
@@ -395,14 +394,14 @@ def build_about() -> str:
     ]
     stat_svg = []
     for i, (val, unit, label, col) in enumerate(stats):
-        sy = 34 + i * 110
+        sy = 34 + i * 130
         stat_svg.append(
-            f'<rect x="732" y="{sy}" width="146" height="92" rx="12" fill="#17102E" stroke="{col}" stroke-width="1.8" opacity="0.95"/>'
-            f'<text x="805" y="{sy + 46}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="29" font-weight="800">{esc(val)}<tspan font-size="15" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
-            f'<text x="805" y="{sy + 72}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="600">{esc(label)}</text>'
+            f'<rect x="730" y="{sy}" width="150" height="114" rx="12" fill="#17102E" stroke="{col}" stroke-width="1.9" opacity="0.95"/>'
+            f'<text x="805" y="{sy + 58}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="33" font-weight="800">{esc(val)}<tspan font-size="16" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
+            f'<text x="805" y="{sy + 89}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="14" font-weight="600">{esc(label)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST (2024–2028), CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT @ SRM IST (2024–2028), CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028">
   <defs>
     <linearGradient id="ab-wall" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#191136"/>
@@ -417,7 +416,7 @@ def build_about() -> str:
       <stop offset="100%" stop-color="#FCD34D"/>
     </linearGradient>
     <clipPath id="ab-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
-    <clipPath id="ab-win"><rect x="26" y="36" width="228" height="278" rx="6"/></clipPath>
+    <clipPath id="ab-win"><rect x="22" y="34" width="204" height="334" rx="6"/></clipPath>
     {''.join(type_clips)}
   </defs>
   <style>{about_css}</style>
@@ -427,68 +426,68 @@ def build_about() -> str:
 
     <!-- Window overlooking moonlit skyline -->
     <g clip-path="url(#ab-win)">
-      <rect x="26" y="36" width="228" height="278" fill="url(#ab-sky)"/>
-      {stars_layer(254, 240, 20, 303, 195)}
-      {pixel_moon(106, 114, 32, "ab-m")}
-      {pixel_cloud(136, 126, 0.85, "#402675", 0.7)}
-      <g transform="translate(26, 46)">
-        {skyline_layer(228, 268, 77, 82, "#160D30", 88)}
+      <rect x="22" y="34" width="204" height="334" fill="url(#ab-sky)"/>
+      {stars_layer(226, 280, 22, 303, 215)}
+      {pixel_moon(94, 122, 34, "ab-m")}
+      {pixel_cloud(118, 134, 0.85, "#402675", 0.7)}
+      <g transform="translate(22, 100)">
+        {skyline_layer(204, 268, 77, 94, "#160D30", 88)}
       </g>
     </g>
     <!-- Window frame panes -->
-    <rect x="26" y="36" width="228" height="278" rx="6" fill="none" stroke="#4D3685" stroke-width="5"/>
-    <line x1="140" y1="36" x2="140" y2="314" stroke="#4D3685" stroke-width="4"/>
-    <line x1="26" y1="184" x2="254" y2="184" stroke="#4D3685" stroke-width="4"/>
-    <rect x="18" y="312" width="244" height="10" rx="2" fill="#3B2969"/>
+    <rect x="22" y="34" width="204" height="334" rx="6" fill="none" stroke="#4D3685" stroke-width="5"/>
+    <line x1="124" y1="34" x2="124" y2="368" stroke="#4D3685" stroke-width="4"/>
+    <line x1="22" y1="208" x2="226" y2="208" stroke="#4D3685" stroke-width="4"/>
+    <rect x="14" y="366" width="220" height="10" rx="2" fill="#3B2969"/>
 
     <!-- Desk surface -->
-    <rect x="0" y="388" width="718" height="104" fill="#2A1C3E"/>
-    <rect x="0" y="388" width="718" height="8" fill="#462F66"/>
+    <rect x="0" y="454" width="718" height="118" fill="#2A1C3E"/>
+    <rect x="0" y="454" width="718" height="8" fill="#462F66"/>
     <!-- Desk drawers -->
-    <rect x="26" y="410" width="166" height="64" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="92" y="438" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
-    <rect x="524" y="410" width="166" height="64" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="590" y="438" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <rect x="22" y="478" width="166" height="72" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="88" y="510" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <rect x="520" y="478" width="174" height="72" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="590" y="510" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
 
     <!-- Pixel coffee mug on desk -->
     <g shape-rendering="crispEdges">
-      <rect x="54" y="364" width="22" height="24" fill="#E9D5FF"/>
-      <rect x="76" y="370" width="6" height="10" fill="#E9D5FF"/>
-      <rect x="57" y="367" width="16" height="5" fill="#78350F"/>
-      <rect x="60" y="352" width="3" height="9" fill="#FFFFFF" opacity="0.45"/>
-      <rect x="67" y="348" width="3" height="11" fill="#FFFFFF" opacity="0.35"/>
+      <rect x="34" y="428" width="24" height="26" fill="#E9D5FF"/>
+      <rect x="58" y="434" width="6" height="11" fill="#E9D5FF"/>
+      <rect x="37" y="431" width="18" height="5" fill="#78350F"/>
+      <rect x="40" y="415" width="3" height="10" fill="#FFFFFF" opacity="0.45"/>
+      <rect x="48" y="410" width="3" height="12" fill="#FFFFFF" opacity="0.35"/>
     </g>
 
-    <!-- Larger glowing code editor window -->
-    <rect x="278" y="34" width="430" height="368" rx="12" fill="#0F0B1F" stroke="{VIOLET}" stroke-width="2.2"/>
-    <rect x="278" y="34" width="430" height="36" rx="12" fill="#1E153B"/>
-    <rect x="278" y="54" width="430" height="16" fill="#1E153B"/>
-    <circle cx="300" cy="52" r="6" fill="{CORAL}"/>
-    <circle cx="319" cy="52" r="6" fill="{AMBER}"/>
-    <circle cx="338" cy="52" r="6" fill="{MINT}"/>
-    <text x="493" y="56.5" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="13">profile.ts &#8212; sriramprasath1209</text>
+    <!-- Extra-large glowing code editor window -->
+    <rect x="246" y="34" width="464" height="432" rx="12" fill="#0F0B1F" stroke="{VIOLET}" stroke-width="2.3"/>
+    <rect x="246" y="34" width="464" height="40" rx="12" fill="#1E153B"/>
+    <rect x="246" y="56" width="464" height="18" fill="#1E153B"/>
+    <circle cx="270" cy="54" r="6.5" fill="{CORAL}"/>
+    <circle cx="290" cy="54" r="6.5" fill="{AMBER}"/>
+    <circle cx="310" cy="54" r="6.5" fill="{MINT}"/>
+    <text x="478" y="59" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="14">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
 
-    <!-- Stylized pixel developer silhouette with headphones (left side, never covering code) -->
+    <!-- Stylized pixel developer silhouette with headphones (left side, clear of code) -->
     <g shape-rendering="crispEdges">
-      <rect x="116" y="394" width="120" height="98" rx="4" fill="#5B21B6"/>
-      <rect x="130" y="394" width="92" height="98" fill="#6D28D9"/>
-      <rect x="142" y="376" width="68" height="20" fill="#4C1D95"/>
-      <rect x="150" y="330" width="52" height="48" fill="#3B234A"/>
-      <rect x="146" y="316" width="60" height="24" fill="#1E102E"/>
-      <rect x="150" y="310" width="52" height="10" fill="#1E102E"/>
-      <rect x="198" y="336" width="4" height="34" fill="{LAVENDER}" opacity="0.5"/>
-      <rect x="150" y="336" width="3" height="34" fill="{MOON_GOLD}" opacity="0.3"/>
+      <rect x="92" y="458" width="128" height="114" rx="4" fill="#5B21B6"/>
+      <rect x="108" y="458" width="96" height="114" fill="#6D28D9"/>
+      <rect x="120" y="438" width="72" height="22" fill="#4C1D95"/>
+      <rect x="128" y="390" width="56" height="50" fill="#3B234A"/>
+      <rect x="124" y="376" width="64" height="24" fill="#1E102E"/>
+      <rect x="128" y="368" width="56" height="12" fill="#1E102E"/>
+      <rect x="180" y="396" width="4" height="36" fill="{LAVENDER}" opacity="0.5"/>
+      <rect x="128" y="396" width="3" height="36" fill="{MOON_GOLD}" opacity="0.3"/>
       <!-- Headphones -->
-      <rect x="140" y="336" width="10" height="28" fill="{MINT}"/>
-      <rect x="202" y="336" width="10" height="28" fill="{MINT}"/>
-      <rect x="146" y="306" width="60" height="6" fill="{LAVENDER}"/>
-      <rect x="142" y="312" width="6" height="26" fill="{LAVENDER}"/>
-      <rect x="204" y="312" width="6" height="26" fill="{LAVENDER}"/>
+      <rect x="118" y="396" width="10" height="30" fill="{MINT}"/>
+      <rect x="184" y="396" width="10" height="30" fill="{MINT}"/>
+      <rect x="124" y="364" width="64" height="6" fill="{LAVENDER}"/>
+      <rect x="120" y="370" width="6" height="28" fill="{LAVENDER}"/>
+      <rect x="186" y="370" width="6" height="28" fill="{LAVENDER}"/>
     </g>
 
     <!-- Soft divider -->
-    <line x1="720" y1="20" x2="720" y2="472" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <line x1="720" y1="22" x2="720" y2="550" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
 
     <!-- Right-side larger stat tiles -->
     {''.join(stat_svg)}
