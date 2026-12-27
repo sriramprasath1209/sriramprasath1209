@@ -211,21 +211,20 @@ def build_about() -> str:
 
     stats = [
         ("8.09", "/10", "CGPA · B.Tech IT", MINT),
-        ("7", "", "Public Repos", CYAN),
         ("6", "", "Built Projects", LAVENDER),
         ("2", "", "Internships", AMBER),
         ("2028", "", "Graduation", PINK),
     ]
     stat_svg = []
     for i, (val, unit, label, col) in enumerate(stats):
-        sy = 24 + i * 74
+        sy = 31 + i * 92
         stat_svg.append(
-            f'<rect x="742" y="{sy}" width="136" height="62" rx="10" fill="#17102E" stroke="{col}" stroke-width="1.6" opacity="0.95"/>'
-            f'<text x="810" y="{sy + 31}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="23" font-weight="800">{esc(val)}<tspan font-size="13" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
-            f'<text x="810" y="{sy + 50}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5" font-weight="600">{esc(label)}</text>'
+            f'<rect x="742" y="{sy}" width="136" height="74" rx="10" fill="#17102E" stroke="{col}" stroke-width="1.6" opacity="0.95"/>'
+            f'<text x="810" y="{sy + 37}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="25" font-weight="800">{esc(val)}<tspan font-size="13.5" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
+            f'<text x="810" y="{sy + 58}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="600">{esc(label)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 7 public repos, 6 projects, 2 internships, graduating 2028">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028">
   <defs>
     <linearGradient id="ab-wall" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#191136"/>
