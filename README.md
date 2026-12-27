@@ -24,13 +24,13 @@
   <img src="./assets/about.svg" alt="About Sriramprasath R: B.Tech Information Technology at SRM IST Tiruchirappalli (2024–2028), CGPA 8.09/10, 7 public repos, 6 built projects, 5 certifications, graduating 2028" width="900" />
 </p>
 
-I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Institute of Science and Technology, Tiruchirappalli** (2024–2028, CGPA **8.09/10**), currently completing an ongoing **Artificial Intelligence Virtual Internship at CodSoft**. I build practical software across local LLMs, ML classifiers, and full-stack web applications — open to **Software Engineering, Full-Stack, and AI/ML internships**.
+I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Institute of Science and Technology, Tiruchirappalli** (2024–2028, CGPA **8.09/10**), having completed an **Artificial Intelligence Virtual Internship at CodSoft**. I build practical software across local LLMs, ML classifiers, and full-stack web applications — open to **Software Engineering, Full-Stack, and AI/ML internships**.
 
 <details>
   <summary>Quick Profile Summary</summary>
   <ul>
     <li><strong>Degree:</strong> B.Tech Information Technology, SRM IST Tiruchirappalli (2024–2028 · CGPA 8.09/10)</li>
-    <li><strong>Current Internship:</strong> Artificial Intelligence Virtual Internship, CodSoft (ongoing)</li>
+    <li><strong>Internship:</strong> Artificial Intelligence Virtual Internship, CodSoft (completed)</li>
     <li><strong>Open To:</strong> Software Engineering, Full-Stack &amp; AI/ML Internships</li>
     <li><strong>Contact:</strong> <a href="mailto:sriramprasath1209@gmail.com">sriramprasath1209@gmail.com</a></li>
   </ul>
@@ -111,7 +111,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Experience & Journey
 
 <p align="center">
-  <img src="./assets/experience.svg" alt="Journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Ongoing AI Virtual Internship at CodSoft, 2028 Graduation and Internship target" width="900" />
+  <img src="./assets/experience.svg" alt="Journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Completed AI Virtual Internship at CodSoft, 2028 Graduation and Internship target" width="900" />
 </p>
 
 <details>
@@ -120,7 +120,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </details>
 
 <details>
-  <summary>CodSoft · Artificial Intelligence Virtual Internship (Ongoing)</summary>
+  <summary>CodSoft · Artificial Intelligence Virtual Internship (Completed)</summary>
   <p>Hands-on virtual internship focused on building and testing AI/ML applications including CampusQuery (rule-based chatbot) and the content-based movie recommendation system.</p>
 </details>
 

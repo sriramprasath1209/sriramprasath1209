@@ -190,7 +190,7 @@ def build_about() -> str:
         ('  <tspan fill="#7DD3FC">degree</tspan>: <tspan fill="#86EFAC">"B.Tech IT (2024–2028)"</tspan>,', 2),
         ('  <tspan fill="#7DD3FC">college</tspan>: <tspan fill="#86EFAC">"SRM IST, Tiruchirappalli"</tspan>,', 3),
         ('  <tspan fill="#7DD3FC">cgpa</tspan>: <tspan fill="#FCD34D">8.09</tspan>,', 4),
-        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"CodSoft AI (ongoing)"</tspan>,', 5),
+        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
         ('  <tspan fill="#7DD3FC">focus</tspan>: [', 6),
         ('    <tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
         ('    <tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
@@ -690,7 +690,7 @@ def build_experience() -> str:
     w, h = 900, 392
     cards = [
         (32, "2024", VIOLET, "B.Tech Information Technology", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
-        (316, "ONGOING", MINT, "AI Virtual Internship", "CodSoft", "Active", "applied AI projects"),
+        (316, "COMPLETED", MINT, "AI Virtual Internship", "CodSoft", "Completed", "applied AI projects"),
         (600, "2028", AMBER, "Next Stop: Internship", "Target · Graduation 2028", "Open", "SWE · Full-Stack · AI/ML"),
     ]
     card_svg = []
@@ -707,7 +707,7 @@ def build_experience() -> str:
             f'<text x="{cx + 134}" y="350" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11">{esc(sub)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Ongoing CodSoft AI Virtual Internship, 2028 Graduation and Internship target">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, 2028 Graduation and Internship target">
   <defs>
     <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
