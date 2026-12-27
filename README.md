@@ -71,26 +71,26 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/NOVAX-AI"><img src="./assets/project-novax.svg" alt="NOVAX-AI: Self-hosted personal AI assistant using Python, Ollama (gemma3), SQLite, and isolated multi-user workspaces" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/NOVAX-AI"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-novax.svg" alt="NOVAX-AI: Self-hosted personal AI assistant using Python, Ollama (gemma3), SQLite, and isolated multi-user workspaces" width="440" /></a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/d2af4f3500d4bd7065ee70dc6542ba6cb0a766b1/assets/project-trust.svg" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/phishing-email-detection"><img src="./assets/project-phishguard.svg" alt="PhishGuard: Phishing email detector combining a DFA rule engine with TF-IDF and Logistic Regression using Flask and scikit-learn" width="440" /></a>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/movie-recommendation-system"><img src="./assets/project-movies.svg" alt="movie-recommendation-system: Content-based movie recommender built with Django, TF-IDF + SVD, and cosine similarity" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-trust.svg" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/college-assistant-chatbot"><img src="./assets/project-campusquery.svg" alt="CampusQuery: Rule-based college assistant chatbot built with Python, Flask, and a JSON knowledge base (sample model for a fictional institute)" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/phishing-email-detection"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-phishguard.svg" alt="PhishGuard: Phishing email detector combining a DFA rule engine with TF-IDF and Logistic Regression using Flask and scikit-learn" width="440" /></a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI"><img src="./assets/project-tictactoe.svg" alt="Tic-Tac-Toe-AI: Unbeatable Tic-Tac-Toe web app powered by Minimax with alpha-beta pruning and a Flask API" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/movie-recommendation-system"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-movies.svg" alt="movie-recommendation-system: Content-based movie recommender built with Django, TF-IDF + SVD, and cosine similarity" width="440" /></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sriramprasath1209/college-assistant-chatbot"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-campusquery.svg" alt="CampusQuery: Rule-based college assistant chatbot built with Python, Flask, and a JSON knowledge base (sample model for a fictional institute)" width="440" /></a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sriramprasath1209/Tic-Tac-Toe-AI"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/dce0e8f544465befad6095ecca4a88282dfde475/assets/project-tictactoe.svg" alt="Tic-Tac-Toe-AI: Unbeatable Tic-Tac-Toe web app powered by Minimax with alpha-beta pruning and a Flask API" width="440" /></a>
     </td>
   </tr>
 </table>
