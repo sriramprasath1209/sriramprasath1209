@@ -213,7 +213,7 @@ def build_about() -> str:
         ("8.09", "/10", "CGPA · B.Tech IT", MINT),
         ("7", "", "Public Repos", CYAN),
         ("6", "", "Built Projects", LAVENDER),
-        ("5", "", "Certifications", AMBER),
+        ("2", "", "Internships", AMBER),
         ("2028", "", "Graduation", PINK),
     ]
     stat_svg = []
@@ -225,7 +225,7 @@ def build_about() -> str:
             f'<text x="810" y="{sy + 50}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5" font-weight="600">{esc(label)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 7 public repos, 6 projects, 5 certifications, graduating 2028">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 7 public repos, 6 projects, 2 internships, graduating 2028">
   <defs>
     <linearGradient id="ab-wall" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#191136"/>
