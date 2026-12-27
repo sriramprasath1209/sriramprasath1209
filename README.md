@@ -157,7 +157,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </p>
 
 <details>
-  <summary>View All Certifications &amp; Events</summary>
+  <summary>Certifications &amp; Events</summary>
   <br />
   <p><strong>Certifications</strong></p>
   <ul>
