@@ -2004,7 +2004,7 @@ def build_achievements() -> str:
     w, h = 900, 422
     cards = [
         (32, AMBER, "COMPETITION · TEAM", "All India Hackathon", "Problem-solving sprint", "Semi-Finalist", "national team sprint"),
-        (316, CYAN, "CERTIFICATIONS", "Oracle OCI · Accenture AI", "Cisco · Outskill · Forage", "5 Certs", "Accenture AI score: 86%"),
+        (316, CYAN, "5 CERTIFICATIONS", "Oracle OCI · Accenture AI", "Cisco · Outskill · Forage", "86%", "Accenture AI score"),
         (600, PINK, "EVENTS & PRESENTATIONS", "Heisen Hack & Techbyte", "Hack '25 · KPR IET '26", "2 Events", "project & paper showcase"),
     ]
     card_svg = []
