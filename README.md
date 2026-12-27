@@ -12,7 +12,7 @@
 ## About Me
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/about.svg?v=10" alt="About Sriramprasath R: B.Tech IT @ SRM IST (2024–2028), CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028" width="100%" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/1a00d3e8df15cacb359ccbf1309282fedb5a0a39/assets/about.svg" alt="About Sriramprasath R: B.Tech IT @ SRM IST (2024–2028), CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028" width="100%" />
 </p>
 
 I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Institute of Science and Technology, Tiruchirappalli** (2024–2028). I am currently working as a **Developer Intern on the IIoT team at TVS Motor Company** (on-site). I build practical software across local LLMs, ML classifiers, and full-stack web applications — open to **Software Engineering, Full-Stack, and AI/ML opportunities**.
