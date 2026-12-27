@@ -621,151 +621,369 @@ def build_about() -> str:
 # ==============================================================================
 # 3. TECH STACK (Pixel Night Market Stalls)
 # ==============================================================================
-def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awning_b: str, items: list[tuple[str, str]], cols_override: int | None = None) -> str:
-    # Striped awning roof
-    stripes = []
-    stripe_w = 18
-    for i, sx in enumerate(range(x - 6, x + sw + 6, stripe_w)):
-        col = awning_a if i % 2 == 0 else awning_b
-        cw = min(stripe_w, (x + sw + 6) - sx)
-        stripes.append(f'<rect x="{sx}" y="{y + 24}" width="{cw}" height="18" fill="{col}"/>')
-        # scalloped pixel edge
-        stripes.append(f'<rect x="{sx + 2}" y="{y + 42}" width="{max(0, cw - 4)}" height="5" fill="{col}" opacity="0.9"/>')
-
-    # Chips arranged in 2 or 3 columns
-    cols = cols_override if cols_override is not None else (2 if sw < 320 else 3)
-    pad_x = 16
-    gap_x = 10
-    chip_w = (sw - pad_x * 2 - gap_x * (cols - 1)) // cols
-    chip_h = 34
-    start_y = y + 66
-    row_gap = 46
-
-    chips = []
-    # Wooden shelf bars behind each row
-    n_rows = (len(items) + cols - 1) // cols
-    for r in range(n_rows):
-        sy = start_y + r * row_gap + chip_h
-        chips.append(f'<rect x="{x + 10}" y="{sy}" width="{sw - 20}" height="5" fill="#4C2E6E"/>')
-
-    for idx, (label, dot_col) in enumerate(items):
-        r = idx // cols
-        c = idx % cols
-        cx = x + pad_x + c * (chip_w + gap_x)
-        cy = start_y + r * row_gap
-        fs = 11.8 if len(label) <= 8 else (10.5 if len(label) <= 10 else 9.6)
-        chips.append(
-            f'<rect x="{cx}" y="{cy}" width="{chip_w}" height="{chip_h}" rx="6" fill="#211640" stroke="{dot_col}" stroke-width="1.3"/>'
-            f'<circle cx="{cx + 11}" cy="{cy + chip_h // 2}" r="3.8" fill="{dot_col}"/>'
-            f'<text x="{cx + 20}" y="{cy + 21}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="{fs}" font-weight="600">{esc(label)}</text>'
+def draw_market_badge(cx: float, cy: float, w: float, h: float, label: str, border_col: str, icon_kind: str) -> str:
+    """Crisp dark pill badge with glowing outline and mini pixel icon (matches reference night market)."""
+    ix = cx + 10
+    iy = cy + (h - 14) / 2
+    if icon_kind == "book":
+        icon = (
+            f'<g shape-rendering="crispEdges">'
+            f'<rect x="{ix:.1f}" y="{iy:.1f}" width="12" height="14" rx="1" fill="{border_col}"/>'
+            f'<rect x="{ix + 2:.1f}" y="{iy + 2:.1f}" width="8" height="10" fill="#FFFFFF" opacity="0.28"/>'
+            f'<rect x="{ix:.1f}" y="{iy:.1f}" width="3" height="14" fill="#FFFFFF" opacity="0.45"/>'
+            f'</g>'
         )
+    elif icon_kind == "chip":
+        icon = (
+            f'<g shape-rendering="crispEdges" fill="{border_col}">'
+            f'<rect x="{ix + 2:.1f}" y="{iy + 2:.1f}" width="10" height="10"/>'
+            f'<rect x="{ix + 4:.1f}" y="{iy + 4:.1f}" width="6" height="6" fill="#17102E"/>'
+            f'<rect x="{ix + 5:.1f}" y="{iy + 5:.1f}" width="4" height="4" fill="{border_col}"/>'
+            f'<rect x="{ix + 4:.1f}" y="{iy:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix + 8:.1f}" y="{iy:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix + 4:.1f}" y="{iy + 12:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix + 8:.1f}" y="{iy + 12:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix:.1f}" y="{iy + 4:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix:.1f}" y="{iy + 8:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix + 12:.1f}" y="{iy + 4:.1f}" width="2" height="2"/>'
+            f'<rect x="{ix + 12:.1f}" y="{iy + 8:.1f}" width="2" height="2"/>'
+            f'</g>'
+        )
+    elif icon_kind == "flask":
+        icon = (
+            f'<g shape-rendering="crispEdges">'
+            f'<rect x="{ix + 4:.1f}" y="{iy:.1f}" width="6" height="2" fill="#E2E8F0"/>'
+            f'<rect x="{ix + 5:.1f}" y="{iy + 2:.1f}" width="4" height="4" fill="#CBD5E1"/>'
+            f'<rect x="{ix + 2:.1f}" y="{iy + 6:.1f}" width="10" height="8" rx="1" fill="{border_col}"/>'
+            f'<rect x="{ix + 4:.1f}" y="{iy + 8:.1f}" width="3" height="3" fill="#FFFFFF" opacity="0.55"/>'
+            f'</g>'
+        )
+    else:  # container
+        icon = (
+            f'<g shape-rendering="crispEdges">'
+            f'<rect x="{ix:.1f}" y="{iy + 2:.1f}" width="14" height="10" rx="1" fill="{border_col}"/>'
+            f'<rect x="{ix + 3:.1f}" y="{iy + 4:.1f}" width="1.5" height="6" fill="#17102E" opacity="0.55"/>'
+            f'<rect x="{ix + 6.2:.1f}" y="{iy + 4:.1f}" width="1.5" height="6" fill="#17102E" opacity="0.55"/>'
+            f'<rect x="{ix + 9.5:.1f}" y="{iy + 4:.1f}" width="1.5" height="6" fill="#17102E" opacity="0.55"/>'
+            f'</g>'
+        )
+    return (
+        f'<g>'
+        f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8" fill="#1B1330" stroke="{border_col}" stroke-width="1.8"/>'
+        f'{icon}'
+        f'<text x="{cx + 30:.1f}" y="{cy + h / 2 + 4.8:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13.5" font-weight="700">{esc(label)}</text>'
+        f'</g>'
+    )
+
+
+def draw_market_stall(
+    x: int, y: int, sw: int, sh: int, title: str,
+    awning_col: str, icon_kind: str, rows: list[list[tuple[str, str]]],
+    props_svg: str = "",
+) -> str:
+    """Detailed pixel night-market stall with striped cream awning, wood posts, shelves, counter & props."""
+    # Wooden structural corner posts
+    posts = (
+        f'<rect x="{x + 4}" y="{y + 42}" width="10" height="{sh - 42}" fill="#7B553A"/>'
+        f'<rect x="{x + 4}" y="{y + 42}" width="3" height="{sh - 42}" fill="#9D7252"/>'
+        f'<rect x="{x + sw - 14}" y="{y + 42}" width="10" height="{sh - 42}" fill="#7B553A"/>'
+        f'<rect x="{x + sw - 14}" y="{y + 42}" width="3" height="{sh - 42}" fill="#9D7252"/>'
+    )
+
+    # Dark dotted-wood back interior
+    interior = (
+        f'<rect x="{x + 12}" y="{y + 46}" width="{sw - 24}" height="{sh - 88}" fill="#1E142E"/>'
+        f'<rect x="{x + 12}" y="{y + 46}" width="{sw - 24}" height="10" fill="#0F0919" opacity="0.55"/>'
+    )
+
+    # Wooden counter at bottom with slat grooves
+    cy_base = y + sh - 46
+    slats = []
+    for sx in range(x + 12, x + sw - 12, 22):
+        slats.append(f'<rect x="{sx}" y="{cy_base + 14}" width="2" height="28" fill="#462B1C"/>')
+    counter = (
+        f'<rect x="{x - 2}" y="{cy_base}" width="{sw + 4}" height="12" rx="1" fill="#A07553"/>'
+        f'<rect x="{x - 2}" y="{cy_base + 8}" width="{sw + 4}" height="4" fill="#6D492F"/>'
+        f'<rect x="{x + 4}" y="{cy_base + 12}" width="{sw - 8}" height="32" fill="#6B472E"/>'
+        f'<rect x="{x + 4}" y="{cy_base + 38}" width="{sw - 8}" height="8" fill="#4D321F"/>'
+        f'{"".join(slats)}'
+    )
+
+    # Striped cream + accent pixel awning
+    stripe_w = 22
+    awning_parts = []
+    for i, ax in enumerate(range(x - 8, x + sw + 8, stripe_w)):
+        cw = min(stripe_w, (x + sw + 8) - ax)
+        col = "#F3EFFE" if i % 2 == 0 else awning_col
+        shade = "#CFC3EB" if i % 2 == 0 else awning_col
+        awning_parts.append(f'<rect x="{ax}" y="{y + 18}" width="{cw}" height="24" fill="{col}"/>')
+        awning_parts.append(f'<rect x="{ax}" y="{y + 38}" width="{cw}" height="6" fill="{shade}" opacity="0.82"/>')
+        # Tiny scalloped bottom lip
+        awning_parts.append(f'<rect x="{ax + 2}" y="{y + 44}" width="{max(0, cw - 4)}" height="5" fill="{col}"/>')
+    awning_parts.append(f'<rect x="{x - 8}" y="{y + 18}" width="{sw + 16}" height="4" fill="#FFFFFF" opacity="0.22"/>')
+
+    # Centered rows of skill badges with full-width wooden shelves right beneath each row
+    n_rows = len(rows)
+    avail_top = y + 66
+    avail_bot = cy_base - 52  # leave clean room for shopkeeper/props on bottom shelf!
+    row_step = (avail_bot - avail_top) / max(1, n_rows)
+    badge_h = 34
+    badge_gap = 10
+
+    shelf_svg = []
+    badge_svg = []
+    for r_idx, row in enumerate(rows):
+        by = avail_top + r_idx * row_step + (row_step - badge_h) / 2 - 4
+        # Full wooden shelf under every badge row
+        shelf_y = by + badge_h + 3
+        shelf_svg.append(
+            f'<rect x="{x + 12}" y="{shelf_y:.1f}" width="{sw - 24}" height="7" fill="#8C6244"/>'
+            f'<rect x="{x + 12}" y="{shelf_y + 5:.1f}" width="{sw - 24}" height="3" fill="#543824"/>'
+        )
+        def badge_w(text: str) -> float:
+            tw = sum(9.5 if ch.isupper() else (5.0 if ch in "iljt., -/" else 7.6) for ch in text)
+            return max(78.0, tw + 44.0)
+
+        b_widths = [badge_w(lbl) for lbl, _ in row]
+        total_w = sum(b_widths) + badge_gap * (len(row) - 1)
+        bx = x + (sw - total_w) / 2
+        for (lbl, bcol), bw in zip(row, b_widths):
+            badge_svg.append(draw_market_badge(bx, by, bw, badge_h, lbl, bcol, icon_kind))
+            bx += bw + badge_gap
+
+    # Glowing framed signboard above awning
+    sign_w = min(sw - 34, max(168, len(title) * 11.2 + 48))
+    sign_x = x + (sw - sign_w) / 2
+    signboard = (
+        f'<rect x="{sign_x - 3:.1f}" y="{y - 26}" width="{sign_w + 6:.1f}" height="40" rx="10" fill="{awning_col}" opacity="0.22"/>'
+        f'<rect x="{sign_x:.1f}" y="{y - 23}" width="{sign_w:.1f}" height="34" rx="8" fill="#171026" stroke="{awning_col}" stroke-width="2"/>'
+        f'<rect x="{sign_x + 3:.1f}" y="{y - 20}" width="{sign_w - 6:.1f}" height="28" rx="6" fill="none" stroke="{awning_col}" stroke-width="0.9" opacity="0.45"/>'
+        f'<text x="{x + sw / 2:.1f}" y="{y - 1}" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="16" font-weight="800">{esc(title)}</text>'
+    )
 
     return (
         f'<g>'
-        # Stall body
-        f'<rect x="{x}" y="{y + 40}" width="{sw}" height="{sh - 40}" rx="4" fill="#130D26" stroke="{BORDER}" stroke-width="2"/>'
-        # Signboard
-        f'<rect x="{x + 28}" y="{y}" width="{sw - 56}" height="24" rx="5" fill="#1E143D" stroke="{awning_a}" stroke-width="1.8"/>'
-        f'<text x="{x + sw // 2}" y="{y + 16.5}" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="700" letter-spacing="0.6">{esc(title)}</text>'
-        f'<g shape-rendering="crispEdges">{"".join(stripes)}</g>'
-        f'{"".join(chips)}'
+        f'{interior}'
+        f'{posts}'
+        f'{"".join(shelf_svg)}'
+        f'{props_svg}'
+        f'{"".join(badge_svg)}'
+        f'{counter}'
+        f'<g shape-rendering="crispEdges">{"".join(awning_parts)}</g>'
+        f'{signboard}'
         f'</g>'
     )
 
 
 def build_tech_stack() -> str:
-    w, h = 900, 526
-    # Hanging string lights across top
+    w, h = 900, 822
+
+    # Subtle brick-wall pattern behind stalls
+    brick_rects = []
+    for row_i, by in enumerate(range(134, h - 54, 18)):
+        offset = 0 if row_i % 2 == 0 else 24
+        for bx in range(-24 + offset, w + 24, 48):
+            shade = "#291E43" if (row_i + bx // 48) % 5 == 0 else "#22183A"
+            brick_rects.append(f'<rect x="{bx}" y="{by}" width="45" height="15" rx="1" fill="{shade}"/>')
+
+    # Warm hanging paper lanterns across the alley sky
     lanterns = []
-    lcols = [AMBER, PINK, CYAN, MINT, LAVENDER]
-    for i, lx in enumerate(range(40, w - 30, 48)):
-        ly = 36 + int(8 * abs((lx - w / 2) / (w / 2)))
+    lcols = ["#F59E0B", "#F472B6", "#FDE047", "#A78BFA", "#FB923C", "#FBBF24", "#F472B6"]
+    for i, lx in enumerate(range(34, w - 20, 64)):
+        ly = 84 + (0 if i % 2 == 0 else 4)
         c = lcols[i % len(lcols)]
         lanterns.append(
-            f'<circle cx="{lx}" cy="{ly}" r="11" fill="{c}" opacity="0.16"/>'
-            f'<rect x="{lx - 4}" y="{ly - 4}" width="8" height="8" rx="2" fill="{c}"/>'
+            f'<g class="lan-{"a" if i % 2 == 0 else "b"}">'
+            f'<line x1="{lx}" y1="68" x2="{lx}" y2="{ly - 10}" stroke="#6B5496" stroke-width="1.5"/>'
+            f'<circle cx="{lx}" cy="{ly}" r="22" fill="{c}" opacity="0.16"/>'
+            f'<rect x="{lx - 7}" y="{ly - 11}" width="14" height="3" fill="#4A2E1B"/>'
+            f'<rect x="{lx - 9}" y="{ly - 8}" width="18" height="20" rx="3" fill="{c}"/>'
+            f'<rect x="{lx - 5}" y="{ly - 6}" width="4" height="16" fill="#FFFFFF" opacity="0.32"/>'
+            f'<rect x="{lx - 7}" y="{ly + 12}" width="14" height="3" fill="#4A2E1B"/>'
+            f'</g>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages (Python, C/C++, JavaScript, HTML), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web &amp; Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), Data, Auth &amp; Tools (SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)">
+    # Pixel props inside each stall (bottom shelf resting cleanly above counter y=base-46)
+    # 1. Languages (x=24, y=134, w=276, h=290) -> counter top y = 378
+    lang_props = (
+        f'<g shape-rendering="crispEdges">'
+        # Cute pixel shopkeeper
+        f'<rect x="74" y="346" width="34" height="32" fill="#60A5FA"/>'
+        f'<rect x="80" y="324" width="22" height="22" fill="#E6B89C"/>'
+        f'<rect x="78" y="318" width="26" height="9" fill="#1E102E"/>'
+        f'<rect x="84" y="333" width="3" height="3" fill="#140D24"/>'
+        f'<rect x="95" y="333" width="3" height="3" fill="#140D24"/>'
+        # Pastel stack of coding books
+        f'<rect x="162" y="368" width="64" height="10" fill="#F9A8D4"/>'
+        f'<rect x="168" y="358" width="56" height="10" fill="#FDE68A"/>'
+        f'<rect x="158" y="348" width="62" height="10" fill="#A7F3D0"/>'
+        f'<rect x="164" y="339" width="52" height="9" fill="#BAE6FD"/>'
+        f'</g>'
+    )
+
+    # 2. AI/ML (x=324, y=134, w=552, h=290) -> counter top y = 378
+    ai_props = (
+        f'<g shape-rendering="crispEdges">'
+        # Golden gear on left
+        f'<rect x="366" y="344" width="28" height="28" fill="#FBBF24"/>'
+        f'<rect x="374" y="338" width="12" height="40" fill="#FBBF24"/>'
+        f'<rect x="360" y="352" width="40" height="12" fill="#FBBF24"/>'
+        f'<rect x="374" y="352" width="12" height="12" fill="#1E142E"/>'
+        f'<rect x="412" y="354" width="32" height="22" rx="2" fill="#34D399"/>'
+        f'<rect x="418" y="360" width="20" height="10" fill="#1E142E"/>'
+        # Cute mini robot on right
+        f'<rect x="812" y="314" width="4" height="10" fill="#94A3B8"/>'
+        f'<rect x="810" y="310" width="8" height="4" fill="#F472B6"/>'
+        f'<rect x="794" y="324" width="40" height="26" fill="#E2E8F0"/>'
+        f'<rect x="800" y="330" width="28" height="14" fill="#0F172A"/>'
+        f'<rect x="805" y="334" width="6" height="6" fill="#34D399"/>'
+        f'<rect x="817" y="334" width="6" height="6" fill="#34D399"/>'
+        f'<rect x="798" y="352" width="32" height="26" fill="#CBD5E1"/>'
+        f'<rect x="806" y="358" width="16" height="8" fill="#8B5CF6"/>'
+        f'<rect x="786" y="354" width="10" height="16" fill="#94A3B8"/>'
+        f'<rect x="832" y="354" width="10" height="16" fill="#94A3B8"/>'
+        f'</g>'
+    )
+
+    # 3. Web & Frameworks (x=24, y=462, w=396, h=296) -> counter top y = 712
+    web_props = (
+        f'<g shape-rendering="crispEdges">'
+        # Glowing potion bottles
+        f'<rect x="54" y="688" width="18" height="24" fill="#86EFAC"/>'
+        f'<rect x="58" y="678" width="10" height="10" fill="#E2E8F0"/>'
+        f'<rect x="57" y="692" width="5" height="8" fill="#FFFFFF" opacity="0.5"/>'
+        f'<rect x="88" y="684" width="20" height="28" fill="#F9A8D4"/>'
+        f'<rect x="93" y="674" width="10" height="10" fill="#E2E8F0"/>'
+        f'<rect x="92" y="689" width="5" height="9" fill="#FFFFFF" opacity="0.5"/>'
+        # Tiny purple wizard shopkeeper
+        f'<rect x="198" y="686" width="38" height="26" fill="#7C3AED"/>'
+        f'<rect x="206" y="668" width="22" height="18" fill="#E6B89C"/>'
+        f'<rect x="210" y="674" width="3" height="3" fill="#140D24"/>'
+        f'<rect x="221" y="674" width="3" height="3" fill="#140D24"/>'
+        f'<rect x="198" y="662" width="38" height="6" fill="#5B21B6"/>'
+        f'<rect x="206" y="654" width="22" height="8" fill="#6D28D9"/>'
+        f'<rect x="213" y="650" width="8" height="4" fill="#FBBF24"/>'
+        # Right potion flasks
+        f'<rect x="334" y="686" width="18" height="26" fill="#C4B5FD"/>'
+        f'<rect x="338" y="676" width="10" height="10" fill="#E2E8F0"/>'
+        f'<rect x="366" y="688" width="20" height="24" fill="#7DD3FC"/>'
+        f'<rect x="371" y="678" width="10" height="10" fill="#E2E8F0"/>'
+        f'</g>'
+    )
+
+    # 4. Data, Auth & Tools (x=444, y=462, w=432, h=296) -> counter top y = 712
+    data_props = (
+        f'<g shape-rendering="crispEdges">'
+        # Stacked mini shipping containers on left
+        f'<rect x="474" y="692" width="38" height="20" fill="#F97316"/>'
+        f'<rect x="482" y="695" width="3" height="14" fill="#7C2D12" opacity="0.5"/>'
+        f'<rect x="492" y="695" width="3" height="14" fill="#7C2D12" opacity="0.5"/>'
+        f'<rect x="502" y="695" width="3" height="14" fill="#7C2D12" opacity="0.5"/>'
+        f'<rect x="516" y="692" width="38" height="20" fill="#38BDF8"/>'
+        f'<rect x="524" y="695" width="3" height="14" fill="#0C4A6E" opacity="0.5"/>'
+        f'<rect x="534" y="695" width="3" height="14" fill="#0C4A6E" opacity="0.5"/>'
+        f'<rect x="492" y="672" width="40" height="20" fill="#FBBF24"/>'
+        f'<rect x="502" y="675" width="3" height="14" fill="#78350F" opacity="0.5"/>'
+        f'<rect x="514" y="675" width="3" height="14" fill="#78350F" opacity="0.5"/>'
+        # Engineer vendor in center
+        f'<rect x="652" y="688" width="36" height="24" fill="#34D399"/>'
+        f'<rect x="659" y="670" width="22" height="18" fill="#E6B89C"/>'
+        f'<rect x="663" y="676" width="3" height="3" fill="#140D24"/>'
+        f'<rect x="674" y="676" width="3" height="3" fill="#140D24"/>'
+        f'<rect x="652" y="664" width="36" height="6" fill="#92400E"/>'
+        f'<rect x="659" y="657" width="22" height="7" fill="#D97706"/>'
+        # Right tiny violet container
+        f'<rect x="804" y="694" width="42" height="18" fill="#A78BFA"/>'
+        f'<rect x="812" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
+        f'<rect x="822" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
+        f'<rect x="832" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
+        f'</g>'
+    )
+
+    ts_css = COMMON_CSS + """
+    .lan-a { animation: sway-a 4.8s ease-in-out infinite alternate; transform-origin: center 68px; }
+    .lan-b { animation: sway-b 5.6s ease-in-out infinite alternate; transform-origin: center 68px; }
+    @keyframes sway-a { from { opacity: 0.9; } to { opacity: 1; } }
+    @keyframes sway-b { from { opacity: 1; } to { opacity: 0.86; } }
+    .ts-cloud { animation: ts-cd 28s ease-in-out infinite alternate; }
+    @keyframes ts-cd { from { transform: translateX(-12px); } to { transform: translateX(14px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .lan-a, .lan-b, .ts-cloud { animation: none; }
+    }
+    """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack night market: Languages (Python, C/C++, JavaScript, HTML), AI/ML &amp; Data Science (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web &amp; Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), Data, Auth &amp; Tools (SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)">
   <defs>
     <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0B0619"/>
-      <stop offset="65%" stop-color="#1D123D"/>
-      <stop offset="100%" stop-color="#2D1B5A"/>
+      <stop offset="0%" stop-color="#090514"/>
+      <stop offset="70%" stop-color="#1A1036"/>
+      <stop offset="100%" stop-color="#2D1B56"/>
     </linearGradient>
     <linearGradient id="ts-m-moon" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#FFFBEB"/>
-      <stop offset="100%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
     </linearGradient>
-    <clipPath id="ts-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="ts-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14"/></clipPath>
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{ts_css}</style>
   <g clip-path="url(#ts-clip)">
-    <rect width="{w}" height="{h}" fill="url(#ts-sky)"/>
-    {stars_layer(w, h, 36, 505, 110)}
-    {pixel_moon(450, 42, 22, "ts-m")}
-    {pixel_cloud(86, 54, 0.9, "#2E1E5C", 0.65)}
-    {pixel_cloud(720, 48, 0.95, "#2E1E5C", 0.65)}
+    <!-- Night sky + city backdrop -->
+    <rect width="{w}" height="160" fill="url(#ts-sky)"/>
+    {stars_layer(w, 130, 40, 505, 118)}
+    <g class="ts-cloud">{pixel_cloud(54, 24, 1.35, "#3E2B69", 0.78)}</g>
+    <g class="ts-cloud">{pixel_cloud(596, 20, 1.15, "#35245C", 0.72)}</g>
+    {pixel_moon(320, 26, 28, "ts-m")}
+    {skyline_layer(w, 138, 17, 66, "#160F2E", 33)}
 
-    <!-- Hanging string lights wire -->
-    <path d="M 0 46 Q 450 28 {w} 46" fill="none" stroke="#5B4491" stroke-width="1.5"/>
+    <!-- Brick-wall alley behind stalls -->
+    <rect x="0" y="134" width="{w}" height="{h - 134}" fill="#18102C"/>
+    <g shape-rendering="crispEdges">{''.join(brick_rects)}</g>
+
+    <!-- Horizontal cobblestone divider strip -->
+    <rect x="0" y="428" width="{w}" height="10" fill="#120B21"/>
+    <rect x="0" y="758" width="{w}" height="64" fill="#171026"/>
+    <rect x="0" y="758" width="{w}" height="5" fill="#3B2963"/>
+
+    <!-- Hanging string lights wire + glowing paper lanterns -->
+    <line x1="0" y1="68" x2="{w}" y2="68" stroke="#6B5496" stroke-width="2"/>
     {''.join(lanterns)}
 
-    <!-- Top row stalls (2 rows each) -->
-    {draw_stall(28, 72, 396, 174, "LANGUAGES", "#8B5CF6", "#311F61", [
-        ("Python", AMBER),
-        ("C / C++", CYAN),
-        ("JavaScript", "#FDE047"),
-        ("HTML", CORAL),
-    ], cols_override=2)}
+    <!-- ==================== 4 COZY NIGHT-MARKET STALLS ==================== -->
+    {draw_market_stall(24, 134, 276, 290, "Languages", "#6BB8E8", "book", [
+        [("Python", "#F472B6"), ("C / C++", "#60A5FA")],
+        [("JavaScript", "#FBBF24"), ("HTML", "#FB7185")],
+    ], lang_props)}
 
-    {draw_stall(452, 72, 420, 174, "AI / ML & DATA SCIENCE", "#F472B6", "#4A1B47", [
-        ("scikit-learn", PINK),
-        ("TF-IDF", LAVENDER),
-        ("Pandas", CYAN),
-        ("NumPy", MINT),
-        ("NLTK", AMBER),
-        ("Ollama", "#E879F9"),
-    ])}
+    {draw_market_stall(324, 134, 552, 290, "AI / ML & Data Science", "#A78BFA", "chip", [
+        [("scikit-learn", "#A78BFA"), ("TF-IDF", "#38BDF8"), ("Pandas", "#34D399")],
+        [("NumPy", "#FBBF24"), ("NLTK", "#F472B6"), ("Ollama", "#C084FC")],
+    ], ai_props)}
 
-    <!-- Bottom row stalls (3 rows each) -->
-    {draw_stall(28, 260, 408, 214, "WEB & FRAMEWORKS", "#2DD4BF", "#134E4A", [
-        ("FastAPI", MINT),
-        ("Flask", LAVENDER),
-        ("Django", "#4ADE80"),
-        ("Node.js", "#86EFAC"),
-        ("Express.js", AMBER),
-        ("React", CYAN),
-        ("Tailwind CSS", "#38BDF8"),
-    ])}
+    {draw_market_stall(24, 462, 396, 296, "Web & Frameworks", "#F472B6", "flask", [
+        [("FastAPI", "#F472B6"), ("Flask", "#60A5FA"), ("Django", "#34D399")],
+        [("Node.js", "#86EFAC"), ("Express.js", "#FBBF24")],
+        [("React", "#38BDF8"), ("Tailwind CSS", "#A78BFA")],
+    ], web_props)}
 
-    {draw_stall(456, 260, 416, 214, "DATA, AUTH & TOOLS", "#FBBF24", "#59370B", [
-        ("SQLite", CYAN),
-        ("MySQL", "#60A5FA"),
-        ("MongoDB", "#4ADE80"),
-        ("SQLAlchemy", CORAL),
-        ("Node-RED", "#F87171"),
-        ("JWT", AMBER),
-        ("PBKDF2", MINT),
-        ("Git", "#F97316"),
-        ("GitHub", LAVENDER),
-    ])}
+    {draw_market_stall(444, 462, 432, 296, "Data, Auth & Tools", "#2DD4BF", "container", [
+        [("SQLite", "#FBBF24"), ("MySQL", "#60A5FA"), ("MongoDB", "#34D399")],
+        [("SQLAlchemy", "#FB7185"), ("Node-RED", "#F87171"), ("JWT", "#FBBF24")],
+        [("PBKDF2", "#2DD4BF"), ("Git", "#FB923C"), ("GitHub", "#A78BFA")],
+    ], data_props)}
 
-    <!-- Ground cobblestone strip + tiny signposts -->
-    <rect x="0" y="484" width="{w}" height="42" fill="#110B22"/>
-    <rect x="0" y="484" width="{w}" height="3" fill="#3B2B6E"/>
+    <!-- Warm wooden bottom signposts -->
     <g>
-      <rect x="128" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{VIOLET}" stroke-width="1.2"/>
-      <text x="192" y="508" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">AI SYSTEMS</text>
+      <rect x="114" y="774" width="164" height="34" rx="5" fill="#5A3D29" stroke="#C49A74" stroke-width="2"/>
+      <text x="196" y="796" text-anchor="middle" fill="#FEF3C7" font-family='{FONT_SANS}' font-size="14" font-weight="700">AI Systems</text>
 
-      <rect x="386" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{MINT}" stroke-width="1.2"/>
-      <text x="450" y="508" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">FULL-STACK</text>
+      <rect x="368" y="774" width="164" height="34" rx="5" fill="#5A3D29" stroke="#C49A74" stroke-width="2"/>
+      <text x="450" y="796" text-anchor="middle" fill="#FEF3C7" font-family='{FONT_SANS}' font-size="14" font-weight="700">Full-Stack</text>
 
-      <rect x="644" y="492" width="128" height="24" rx="5" fill="#1F153E" stroke="{AMBER}" stroke-width="1.2"/>
-      <text x="708" y="508" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">PYTHON &amp; IIoT</text>
+      <rect x="622" y="774" width="164" height="34" rx="5" fill="#5A3D29" stroke="#C49A74" stroke-width="2"/>
+      <text x="704" y="796" text-anchor="middle" fill="#FEF3C7" font-family='{FONT_SANS}' font-size="14" font-weight="700">Python &amp; IIoT</text>
     </g>
   </g>
-  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="14" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
 </svg>
 """
 

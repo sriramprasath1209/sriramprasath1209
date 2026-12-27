@@ -40,7 +40,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Tech Stack
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/tech-stack.svg?v=3" alt="Tech Stack organized into Languages (Python, C/C++, JavaScript, HTML), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web & Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), and Data, Auth & Tools (SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/tech-stack.svg?v=4" alt="Tech Stack organized into Languages (Python, C/C++, JavaScript, HTML), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web & Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), and Data, Auth & Tools (SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)" width="900" />
 </p>
 
 <details>
