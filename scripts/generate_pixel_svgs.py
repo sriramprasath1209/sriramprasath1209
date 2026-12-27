@@ -755,7 +755,7 @@ def draw_market_stall(
     sign_w = min(sw - 34, max(168, len(title) * 11.2 + 48))
     sign_x = x + (sw - sign_w) / 2
     signboard = (
-        f'<rect x="{sign_x - 3:.1f}" y="{y - 26}" width="{sign_w + 6:.1f}" height="40" rx="10" fill="{awning_col}" opacity="0.22"/>'
+        f'<rect x="{sign_x - 3:.1f}" y="{y - 26}" width="{sign_w + 6:.1f}" height="40" rx="10" fill="{awning_col}" class="sign-glow"/>'
         f'<rect x="{sign_x:.1f}" y="{y - 23}" width="{sign_w:.1f}" height="34" rx="8" fill="#171026" stroke="{awning_col}" stroke-width="2"/>'
         f'<rect x="{sign_x + 3:.1f}" y="{y - 20}" width="{sign_w - 6:.1f}" height="28" rx="6" fill="none" stroke="{awning_col}" stroke-width="0.9" opacity="0.45"/>'
         f'<text x="{x + sw / 2:.1f}" y="{y - 1}" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="16" font-weight="800">{esc(title)}</text>'
@@ -786,16 +786,17 @@ def build_tech_stack() -> str:
             shade = "#291E43" if (row_i + bx // 48) % 5 == 0 else "#22183A"
             brick_rects.append(f'<rect x="{bx}" y="{by}" width="45" height="15" rx="1" fill="{shade}"/>')
 
-    # Warm hanging paper lanterns across the alley sky
+    # Warm hanging paper lanterns across the alley sky (gentle sway + warm halo pulse)
     lanterns = []
     lcols = ["#F59E0B", "#F472B6", "#FDE047", "#A78BFA", "#FB923C", "#FBBF24", "#F472B6"]
     for i, lx in enumerate(range(34, w - 20, 64)):
         ly = 84 + (0 if i % 2 == 0 else 4)
         c = lcols[i % len(lcols)]
+        lcls = f'lan-{"a" if i % 2 == 0 else "b"}'
         lanterns.append(
-            f'<g class="lan-{"a" if i % 2 == 0 else "b"}">'
+            f'<g class="{lcls}" style="transform-origin: {lx}px 68px;">'
             f'<line x1="{lx}" y1="68" x2="{lx}" y2="{ly - 10}" stroke="#6B5496" stroke-width="1.5"/>'
-            f'<circle cx="{lx}" cy="{ly}" r="22" fill="{c}" opacity="0.16"/>'
+            f'<circle cx="{lx}" cy="{ly}" r="22" fill="{c}" class="lan-glow-{"a" if i % 2 == 0 else "b"}"/>'
             f'<rect x="{lx - 7}" y="{ly - 11}" width="14" height="3" fill="#4A2E1B"/>'
             f'<rect x="{lx - 9}" y="{ly - 8}" width="18" height="20" rx="3" fill="{c}"/>'
             f'<rect x="{lx - 5}" y="{ly - 6}" width="4" height="16" fill="#FFFFFF" opacity="0.32"/>'
@@ -807,12 +808,14 @@ def build_tech_stack() -> str:
     # 1. Languages (x=24, y=134, w=276, h=290) -> counter top y = 378
     lang_props = (
         f'<g shape-rendering="crispEdges">'
-        # Cute pixel shopkeeper
+        # Cute pixel shopkeeper (subtle eye blink)
         f'<rect x="74" y="346" width="34" height="32" fill="#60A5FA"/>'
         f'<rect x="80" y="324" width="22" height="22" fill="#E6B89C"/>'
         f'<rect x="78" y="318" width="26" height="9" fill="#1E102E"/>'
+        f'<g class="eye-blink-a">'
         f'<rect x="84" y="333" width="3" height="3" fill="#140D24"/>'
         f'<rect x="95" y="333" width="3" height="3" fill="#140D24"/>'
+        f'</g>'
         # Pastel stack of coding books
         f'<rect x="162" y="368" width="64" height="10" fill="#F9A8D4"/>'
         f'<rect x="168" y="358" width="56" height="10" fill="#FDE68A"/>'
@@ -824,22 +827,28 @@ def build_tech_stack() -> str:
     # 2. AI/ML (x=324, y=134, w=552, h=290) -> counter top y = 378
     ai_props = (
         f'<g shape-rendering="crispEdges">'
-        # Golden gear on left
+        # Slowly rotating golden precision gear on left (center 380, 358)
+        f'<g class="gear-spin">'
         f'<rect x="366" y="344" width="28" height="28" fill="#FBBF24"/>'
         f'<rect x="374" y="338" width="12" height="40" fill="#FBBF24"/>'
         f'<rect x="360" y="352" width="40" height="12" fill="#FBBF24"/>'
         f'<rect x="374" y="352" width="12" height="12" fill="#1E142E"/>'
+        f'</g>'
         f'<rect x="412" y="354" width="32" height="22" rx="2" fill="#34D399"/>'
         f'<rect x="418" y="360" width="20" height="10" fill="#1E142E"/>'
-        # Cute mini robot on right
+        f'<rect x="421" y="363" width="6" height="4" fill="#34D399" class="led-pulse"/>'
+        # Cute mini robot on right (breathing antenna LED & eyes)
         f'<rect x="812" y="314" width="4" height="10" fill="#94A3B8"/>'
-        f'<rect x="810" y="310" width="8" height="4" fill="#F472B6"/>'
+        f'<circle cx="814" cy="312" r="10" fill="#F472B6" class="ant-halo"/>'
+        f'<rect x="810" y="310" width="8" height="4" fill="#F472B6" class="led-pulse"/>'
         f'<rect x="794" y="324" width="40" height="26" fill="#E2E8F0"/>'
         f'<rect x="800" y="330" width="28" height="14" fill="#0F172A"/>'
+        f'<g class="robot-eyes">'
         f'<rect x="805" y="334" width="6" height="6" fill="#34D399"/>'
         f'<rect x="817" y="334" width="6" height="6" fill="#34D399"/>'
+        f'</g>'
         f'<rect x="798" y="352" width="32" height="26" fill="#CBD5E1"/>'
-        f'<rect x="806" y="358" width="16" height="8" fill="#8B5CF6"/>'
+        f'<rect x="806" y="358" width="16" height="8" fill="#8B5CF6" class="led-pulse"/>'
         f'<rect x="786" y="354" width="10" height="16" fill="#94A3B8"/>'
         f'<rect x="832" y="354" width="10" height="16" fill="#94A3B8"/>'
         f'</g>'
@@ -848,24 +857,30 @@ def build_tech_stack() -> str:
     # 3. Web & Frameworks (x=24, y=462, w=396, h=296) -> counter top y = 712
     web_props = (
         f'<g shape-rendering="crispEdges">'
-        # Glowing potion bottles
+        # Glowing potion bottles with subtle breathing aura
+        f'<circle cx="63" cy="698" r="18" fill="#86EFAC" class="potion-glow-a"/>'
         f'<rect x="54" y="688" width="18" height="24" fill="#86EFAC"/>'
         f'<rect x="58" y="678" width="10" height="10" fill="#E2E8F0"/>'
         f'<rect x="57" y="692" width="5" height="8" fill="#FFFFFF" opacity="0.5"/>'
+        f'<circle cx="98" cy="696" r="19" fill="#F9A8D4" class="potion-glow-b"/>'
         f'<rect x="88" y="684" width="20" height="28" fill="#F9A8D4"/>'
         f'<rect x="93" y="674" width="10" height="10" fill="#E2E8F0"/>'
         f'<rect x="92" y="689" width="5" height="9" fill="#FFFFFF" opacity="0.5"/>'
-        # Tiny purple wizard shopkeeper
+        # Tiny purple wizard shopkeeper (calm blink)
         f'<rect x="198" y="686" width="38" height="26" fill="#7C3AED"/>'
         f'<rect x="206" y="668" width="22" height="18" fill="#E6B89C"/>'
+        f'<g class="eye-blink-b">'
         f'<rect x="210" y="674" width="3" height="3" fill="#140D24"/>'
         f'<rect x="221" y="674" width="3" height="3" fill="#140D24"/>'
+        f'</g>'
         f'<rect x="198" y="662" width="38" height="6" fill="#5B21B6"/>'
         f'<rect x="206" y="654" width="22" height="8" fill="#6D28D9"/>'
         f'<rect x="213" y="650" width="8" height="4" fill="#FBBF24"/>'
-        # Right potion flasks
+        # Right potion flasks with subtle breathing aura
+        f'<circle cx="343" cy="696" r="18" fill="#C4B5FD" class="potion-glow-b"/>'
         f'<rect x="334" y="686" width="18" height="26" fill="#C4B5FD"/>'
         f'<rect x="338" y="676" width="10" height="10" fill="#E2E8F0"/>'
+        f'<circle cx="376" cy="698" r="18" fill="#7DD3FC" class="potion-glow-a"/>'
         f'<rect x="366" y="688" width="20" height="24" fill="#7DD3FC"/>'
         f'<rect x="371" y="678" width="10" height="10" fill="#E2E8F0"/>'
         f'</g>'
@@ -885,30 +900,75 @@ def build_tech_stack() -> str:
         f'<rect x="492" y="672" width="40" height="20" fill="#FBBF24"/>'
         f'<rect x="502" y="675" width="3" height="14" fill="#78350F" opacity="0.5"/>'
         f'<rect x="514" y="675" width="3" height="14" fill="#78350F" opacity="0.5"/>'
-        # Engineer vendor in center
+        # Engineer vendor in center (calm blink)
         f'<rect x="652" y="688" width="36" height="24" fill="#34D399"/>'
         f'<rect x="659" y="670" width="22" height="18" fill="#E6B89C"/>'
+        f'<g class="eye-blink-a">'
         f'<rect x="663" y="676" width="3" height="3" fill="#140D24"/>'
         f'<rect x="674" y="676" width="3" height="3" fill="#140D24"/>'
+        f'</g>'
         f'<rect x="652" y="664" width="36" height="6" fill="#92400E"/>'
         f'<rect x="659" y="657" width="22" height="7" fill="#D97706"/>'
-        # Right tiny violet container
+        # Right tiny violet container + subtle sync status dot
         f'<rect x="804" y="694" width="42" height="18" fill="#A78BFA"/>'
         f'<rect x="812" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
         f'<rect x="822" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
         f'<rect x="832" y="697" width="3" height="12" fill="#3B0764" opacity="0.5"/>'
+        f'<rect x="841" y="688" width="4" height="4" fill="#34D399" class="led-pulse"/>'
         f'</g>'
     )
 
     ts_css = COMMON_CSS + """
-    .lan-a { animation: sway-a 4.8s ease-in-out infinite alternate; transform-origin: center 68px; }
-    .lan-b { animation: sway-b 5.6s ease-in-out infinite alternate; transform-origin: center 68px; }
-    @keyframes sway-a { from { opacity: 0.9; } to { opacity: 1; } }
-    @keyframes sway-b { from { opacity: 1; } to { opacity: 0.86; } }
-    .ts-cloud { animation: ts-cd 28s ease-in-out infinite alternate; }
-    @keyframes ts-cd { from { transform: translateX(-12px); } to { transform: translateX(14px); } }
+    /* Gentle lantern sway and warm glow breathing */
+    .lan-a { animation: ts-sway-a 5.4s ease-in-out infinite alternate; }
+    .lan-b { animation: ts-sway-b 6.6s ease-in-out infinite alternate; }
+    @keyframes ts-sway-a { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+    @keyframes ts-sway-b { from { transform: rotate(2.0deg); } to { transform: rotate(-2.0deg); } }
+    .lan-glow-a { animation: ts-lglow 4.4s ease-in-out infinite alternate; }
+    .lan-glow-b { animation: ts-lglow 5.6s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-lglow { from { opacity: 0.11; } to { opacity: 0.26; } }
+
+    /* Sky atmosphere */
+    .ts-moon-halo { animation: ts-mh 6.5s ease-in-out infinite alternate; transform-origin: 320px 26px; }
+    @keyframes ts-mh { from { opacity: 0.08; transform: scale(0.95); } to { opacity: 0.18; transform: scale(1.07); } }
+    .ts-cloud-a { animation: ts-cd-a 26s ease-in-out infinite alternate; }
+    .ts-cloud-b { animation: ts-cd-b 34s ease-in-out infinite alternate; }
+    @keyframes ts-cd-a { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+    @keyframes ts-cd-b { from { transform: translateX(16px); } to { transform: translateX(-16px); } }
+    .win-a { animation: ts-wg 6.4s ease-in-out infinite alternate; }
+    .win-b { animation: ts-wg 8.8s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-wg { from { opacity: 0.24; } to { opacity: 0.92; } }
+    .beacon { animation: ts-bc 2.6s ease-in-out infinite; }
+    @keyframes ts-bc { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+    /* Subtle signboard halo breathing */
+    .sign-glow { animation: ts-sg 6.2s ease-in-out infinite alternate; }
+    @keyframes ts-sg { from { opacity: 0.14; } to { opacity: 0.30; } }
+
+    /* Precision rotating gear in AI/ML stall */
+    .gear-spin { transform-origin: 380px 358px; animation: ts-rot 18s linear infinite; }
+    @keyframes ts-rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Calm indicator LEDs, robot eyes, potion glows and natural shopkeeper blinks */
+    .led-pulse { animation: ts-led 2.8s ease-in-out infinite; }
+    @keyframes ts-led { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .ant-halo { animation: ts-ah 2.8s ease-in-out infinite; }
+    @keyframes ts-ah { 0%, 100% { opacity: 0.06; } 50% { opacity: 0.24; } }
+    .robot-eyes { animation: ts-re 4.2s ease-in-out infinite alternate; }
+    @keyframes ts-re { from { opacity: 0.72; } to { opacity: 1; } }
+    .potion-glow-a { animation: ts-pg 3.8s ease-in-out infinite alternate; }
+    .potion-glow-b { animation: ts-pg 4.9s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-pg { from { opacity: 0.08; } to { opacity: 0.22; } }
+    .eye-blink-a { animation: ts-blink 5.6s steps(1) infinite; }
+    .eye-blink-b { animation: ts-blink 6.8s steps(1) 1.5s infinite; }
+    @keyframes ts-blink { 0%, 95% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
     @media (prefers-reduced-motion: reduce) {
-      .lan-a, .lan-b, .ts-cloud { animation: none; }
+      .lan-a, .lan-b, .lan-glow-a, .lan-glow-b, .ts-moon-halo,
+      .ts-cloud-a, .ts-cloud-b, .win-a, .win-b, .beacon,
+      .sign-glow, .gear-spin, .led-pulse, .ant-halo,
+      .robot-eyes, .potion-glow-a, .potion-glow-b,
+      .eye-blink-a, .eye-blink-b { animation: none; }
     }
     """
 
@@ -927,13 +987,14 @@ def build_tech_stack() -> str:
   </defs>
   <style>{ts_css}</style>
   <g clip-path="url(#ts-clip)">
-    <!-- Night sky + city backdrop -->
+    <!-- Night sky + live city backdrop -->
     <rect width="{w}" height="160" fill="url(#ts-sky)"/>
     {stars_layer(w, 130, 40, 505, 118)}
-    <g class="ts-cloud">{pixel_cloud(54, 24, 1.35, "#3E2B69", 0.78)}</g>
-    <g class="ts-cloud">{pixel_cloud(596, 20, 1.15, "#35245C", 0.72)}</g>
+    <g class="ts-cloud-a">{pixel_cloud(54, 24, 1.35, "#3E2B69", 0.78)}</g>
+    <g class="ts-cloud-b">{pixel_cloud(596, 20, 1.15, "#35245C", 0.72)}</g>
+    <circle cx="320" cy="26" r="52" fill="#C4B5FD" class="ts-moon-halo"/>
     {pixel_moon(320, 26, 28, "ts-m")}
-    {skyline_layer(w, 138, 17, 66, "#160F2E", 33)}
+    {skyline_layer(w, 138, 17, 66, "#160F2E", 33, animate=True)}
 
     <!-- Brick-wall alley behind stalls -->
     <rect x="0" y="134" width="{w}" height="{h - 134}" fill="#18102C"/>
