@@ -153,7 +153,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </p>
 
 <p align="center">
-  <a href="https://futurelearn.com/certificates/24ww6uq"><img alt="Verify Accenture AI Certificate" src="https://img.shields.io/badge/Verify%20Accenture%20AI%20(86%25)-38BDF8?style=flat-square" /></a>
+  <a href="https://futurelearn.com/certificates/24ww6uq"><img alt="Verify Accenture AI Certificate" src="https://img.shields.io/badge/Verify%20Accenture%20AI%20(86%25)-38BDF8?style=flat-square" height="28" /></a>
 </p>
 
 <details>
