@@ -373,16 +373,66 @@ def build_about() -> str:
     last = line_timings[-1]
     end_x_offset = last[2] * char_w + 6
 
+    # Number of cycles the typing hands/head animate while profile.ts types (~9.2s)
+    type_cycles_head = max(2, int(total_dur / 1.9))
+    type_cycles_hand = max(4, int(total_dur / 0.42))
+
     about_css = COMMON_CSS + "\n" + "\n".join(type_css) + f"""
     @keyframes ln-in {{ from {{ opacity: 0.3; }} to {{ opacity: 1; }} }}
     @keyframes cur-vis {{ 0%, 99% {{ opacity: 1; }} 100% {{ opacity: 0; }} }}
     @keyframes cur-on {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+
+    /* Window live atmosphere */
+    .ab-moon-halo {{ animation: ab-mb 6.5s ease-in-out infinite alternate; transform-origin: 94px 122px; }}
+    @keyframes ab-mb {{ from {{ opacity: 0.08; transform: scale(0.95); }} to {{ opacity: 0.18; transform: scale(1.07); }} }}
+    .ab-cloud {{ animation: ab-cd 24s ease-in-out infinite alternate; }}
+    @keyframes ab-cd {{ from {{ transform: translateX(-16px); }} to {{ transform: translateX(18px); }} }}
+    .beacon {{ animation: ab-bc 2.6s ease-in-out infinite; }}
+    @keyframes ab-bc {{ 0%, 100% {{ opacity: 0.2; }} 50% {{ opacity: 1; }} }}
+    .win-a {{ animation: ab-wg 6.4s ease-in-out infinite alternate; }}
+    .win-b {{ animation: ab-wg 9.0s ease-in-out infinite alternate-reverse; }}
+    @keyframes ab-wg {{ from {{ opacity: 0.22; }} to {{ opacity: 0.92; }} }}
+
+    /* Coffee steam gentle curl */
+    .steam-1 {{ animation: stm 3.2s ease-in-out infinite; }}
+    .steam-2 {{ animation: stm 3.2s ease-in-out 1.1s infinite; }}
+    @keyframes stm {{
+      0%   {{ transform: translateY(4px); opacity: 0; }}
+      35%  {{ opacity: 0.45; }}
+      100% {{ transform: translateY(-10px); opacity: 0; }}
+    }}
+
+    /* Developer subtle typing motion synced to total typing duration */
+    .dev-head {{ animation: d-nod 1.9s ease-in-out 0.2s {type_cycles_head} alternate; }}
+    @keyframes d-nod {{
+      0%, 100% {{ transform: translateY(0px); }}
+      50%      {{ transform: translateY(1.6px); }}
+    }}
+    .hand-l {{ animation: h-tap 0.42s steps(2, end) 0.25s {type_cycles_hand} alternate; }}
+    .hand-r {{ animation: h-tap 0.42s steps(2, end) 0.46s {type_cycles_hand} alternate; }}
+    @keyframes h-tap {{
+      from {{ transform: translateY(0px); }}
+      to   {{ transform: translateY(-2.5px); }}
+    }}
+    .key-pulse-1 {{ animation: kp 0.55s steps(1) 0.25s {int(total_dur / 0.55)}; }}
+    .key-pulse-2 {{ animation: kp 0.72s steps(1) 0.4s {int(total_dur / 0.72)}; }}
+    @keyframes kp {{
+      0%, 49% {{ opacity: 0.9; }}
+      50%, 100% {{ opacity: 0.25; }}
+    }}
+    .screen-rim {{ animation: sr-glow 2.4s ease-in-out infinite alternate; }}
+    @keyframes sr-glow {{ from {{ opacity: 0.35; }} to {{ opacity: 0.75; }} }}
+
     @media (prefers-reduced-motion: reduce) {{
       [class^="ty-"] {{ animation: none; transform: scaleX(1); }}
       [class^="ln-"] {{ animation: none; opacity: 1; }}
       [class^="cur-"] {{ animation: none; opacity: 0; }}
       .cur-{len(line_timings)} {{ animation: none; opacity: 1; transform: translateX({end_x_offset:.1f}px); }}
       .cur-final-blink {{ animation: none; opacity: 1; }}
+      .ab-moon-halo, .ab-cloud, .beacon, .win-a, .win-b,
+      .steam-1, .steam-2, .dev-head, .hand-l, .hand-r,
+      .key-pulse-1, .key-pulse-2, .screen-rim {{ animation: none; }}
+      .steam-1, .steam-2 {{ opacity: 0.3; }}
     }}
     """
 
@@ -424,14 +474,15 @@ def build_about() -> str:
     <!-- Room wall -->
     <rect width="{w}" height="{h}" fill="url(#ab-wall)"/>
 
-    <!-- Window overlooking moonlit skyline -->
+    <!-- Window overlooking live animated moonlit skyline -->
     <g clip-path="url(#ab-win)">
       <rect x="22" y="34" width="204" height="334" fill="url(#ab-sky)"/>
       {stars_layer(226, 280, 22, 303, 215)}
+      <circle cx="94" cy="122" r="54" fill="#C4B5FD" class="ab-moon-halo"/>
       {pixel_moon(94, 122, 34, "ab-m")}
-      {pixel_cloud(118, 134, 0.85, "#402675", 0.7)}
+      <g class="ab-cloud">{pixel_cloud(112, 134, 0.85, "#402675", 0.7)}</g>
       <g transform="translate(22, 100)">
-        {skyline_layer(204, 268, 77, 94, "#160D30", 88)}
+        {skyline_layer(204, 268, 77, 94, "#160D30", 88, animate=True)}
       </g>
     </g>
     <!-- Window frame panes -->
@@ -440,22 +491,71 @@ def build_about() -> str:
     <line x1="22" y1="208" x2="226" y2="208" stroke="#4D3685" stroke-width="4"/>
     <rect x="14" y="366" width="220" height="10" rx="2" fill="#3B2969"/>
 
-    <!-- Desk surface -->
-    <rect x="0" y="454" width="718" height="118" fill="#2A1C3E"/>
-    <rect x="0" y="454" width="718" height="8" fill="#462F66"/>
-    <!-- Desk drawers -->
-    <rect x="22" y="478" width="166" height="72" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="88" y="510" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
-    <rect x="520" y="478" width="174" height="72" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="590" y="510" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <!-- Formal executive desk surface -->
+    <rect x="0" y="454" width="718" height="118" fill="#1F1532"/>
+    <rect x="0" y="454" width="718" height="8" fill="#4B346E"/>
+    <rect x="0" y="462" width="718" height="3" fill="#120B20" opacity="0.7"/>
 
-    <!-- Pixel coffee mug on desk -->
+    <!-- Left 3-drawer pedestal cabinet -->
+    <g>
+      <rect x="18" y="472" width="184" height="90" rx="3" fill="#2A1C42" stroke="#4D3673" stroke-width="1.6"/>
+      <rect x="23" y="476" width="174" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <rect x="23" y="505" width="174" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <rect x="23" y="534" width="174" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <!-- Slim brushed-gold handles -->
+      <rect x="92" y="486" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <rect x="92" y="515" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <rect x="92" y="544" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <!-- Subtle top lock keyhole -->
+      <circle cx="186" cy="488" r="2.2" fill="#140D24" stroke="{AMBER}" stroke-width="0.9" opacity="0.8"/>
+    </g>
+
+    <!-- Center recessed modesty panel + tidy shelf & notebooks -->
+    <g>
+      <rect x="218" y="472" width="276" height="90" rx="3" fill="#160E26" stroke="#362454" stroke-width="1.2"/>
+      <rect x="228" y="520" width="256" height="4" rx="1" fill="#3E2A61"/>
+      <!-- Small stack of formal reference books -->
+      <rect x="260" y="504" width="52" height="16" rx="1" fill="#3B2770" stroke="{LAVENDER}" stroke-width="0.8"/>
+      <rect x="266" y="492" width="44" height="12" rx="1" fill="#134E4A" stroke="{MINT}" stroke-width="0.8"/>
+      <rect x="272" y="509" width="28" height="2" fill="{LAVENDER}" opacity="0.5"/>
+      <!-- Tiny router / dock status LED -->
+      <rect x="424" y="508" width="44" height="12" rx="2" fill="#21163A" stroke="#4D3673" stroke-width="1"/>
+      <circle cx="434" cy="514" r="2" fill="{MINT}" class="beacon"/>
+      <circle cx="444" cy="514" r="2" fill="{CYAN}" opacity="0.7"/>
+      <circle cx="454" cy="514" r="2" fill="{AMBER}" opacity="0.5"/>
+    </g>
+
+    <!-- Right 3-drawer pedestal cabinet -->
+    <g>
+      <rect x="510" y="472" width="190" height="90" rx="3" fill="#2A1C42" stroke="#4D3673" stroke-width="1.6"/>
+      <rect x="515" y="476" width="180" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <rect x="515" y="505" width="180" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <rect x="515" y="534" width="180" height="24" rx="2" fill="#362454" stroke="#5A3F85" stroke-width="1"/>
+      <!-- Slim brushed-gold handles -->
+      <rect x="587" y="486" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <rect x="587" y="515" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <rect x="587" y="544" width="36" height="3.5" rx="1.7" fill="{AMBER}" opacity="0.82"/>
+      <circle cx="527" cy="488" r="2.2" fill="#140D24" stroke="{AMBER}" stroke-width="0.9" opacity="0.8"/>
+    </g>
+
+    <!-- Pixel coffee mug with rising live steam on desk -->
     <g shape-rendering="crispEdges">
       <rect x="34" y="428" width="24" height="26" fill="#E9D5FF"/>
       <rect x="58" y="434" width="6" height="11" fill="#E9D5FF"/>
       <rect x="37" y="431" width="18" height="5" fill="#78350F"/>
-      <rect x="40" y="415" width="3" height="10" fill="#FFFFFF" opacity="0.45"/>
-      <rect x="48" y="410" width="3" height="12" fill="#FFFFFF" opacity="0.35"/>
+      <rect x="40" y="416" width="3" height="9" fill="#FFFFFF" class="steam-1"/>
+      <rect x="49" y="414" width="3" height="10" fill="#FFFFFF" class="steam-2"/>
+    </g>
+
+    <!-- Desk keyboard (glowing keys as developer types) -->
+    <g shape-rendering="crispEdges">
+      <rect x="116" y="446" width="82" height="9" rx="1" fill="#17102E" stroke="#5A3F85" stroke-width="1"/>
+      <rect x="122" y="448" width="6" height="3" fill="{LAVENDER}" class="key-pulse-1"/>
+      <rect x="132" y="448" width="6" height="3" fill="{CYAN}" class="key-pulse-2"/>
+      <rect x="142" y="448" width="6" height="3" fill="{MINT}" class="key-pulse-1"/>
+      <rect x="152" y="448" width="18" height="3" fill="{LAVENDER}" opacity="0.55"/>
+      <rect x="174" y="448" width="6" height="3" fill="{CYAN}" class="key-pulse-1"/>
+      <rect x="184" y="448" width="6" height="3" fill="{MINT}" class="key-pulse-2"/>
     </g>
 
     <!-- Extra-large glowing code editor window -->
@@ -468,22 +568,43 @@ def build_about() -> str:
     <text x="478" y="59" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="14">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
 
-    <!-- Stylized pixel developer silhouette with headphones (left side, clear of code) -->
+    <!-- Stylized pixel developer silhouette actively typing at formal desk -->
     <g shape-rendering="crispEdges">
-      <rect x="92" y="458" width="128" height="114" rx="4" fill="#5B21B6"/>
-      <rect x="108" y="458" width="96" height="114" fill="#6D28D9"/>
-      <rect x="120" y="438" width="72" height="22" fill="#4C1D95"/>
-      <rect x="128" y="390" width="56" height="50" fill="#3B234A"/>
-      <rect x="124" y="376" width="64" height="24" fill="#1E102E"/>
-      <rect x="128" y="368" width="56" height="12" fill="#1E102E"/>
-      <rect x="180" y="396" width="4" height="36" fill="{LAVENDER}" opacity="0.5"/>
-      <rect x="128" y="396" width="3" height="36" fill="{MOON_GOLD}" opacity="0.3"/>
-      <!-- Headphones -->
-      <rect x="118" y="396" width="10" height="30" fill="{MINT}"/>
-      <rect x="184" y="396" width="10" height="30" fill="{MINT}"/>
-      <rect x="124" y="364" width="64" height="6" fill="{LAVENDER}"/>
-      <rect x="120" y="370" width="6" height="28" fill="{LAVENDER}"/>
-      <rect x="186" y="370" width="6" height="28" fill="{LAVENDER}"/>
+      <!-- Subtle ergonomic chair backrest behind hoodie -->
+      <rect x="106" y="478" width="100" height="82" rx="8" fill="#18112B" stroke="#3E2A61" stroke-width="2"/>
+      <!-- Soft ambient monitor light cast onto desk top -->
+      <rect x="78" y="454" width="156" height="4" fill="{LAVENDER}" class="screen-rim" opacity="0.45"/>
+      <!-- Shoulders / formal dark violet hoodie -->
+      <rect x="96" y="460" width="120" height="112" rx="4" fill="#4C1D95"/>
+      <rect x="110" y="460" width="92" height="112" fill="#5B21B6"/>
+      <rect x="110" y="460" width="14" height="112" fill="#6D28D9" opacity="0.45"/>
+      <rect x="188" y="460" width="14" height="112" fill="#7C3AED" opacity="0.45"/>
+      <!-- Natural resting forearms tapering inward onto desk keyboard -->
+      <g class="hand-l">
+        <rect x="90" y="456" width="22" height="26" rx="2" fill="#4C1D95"/>
+        <rect x="98" y="452" width="14" height="6" rx="1" fill="#D4A383" opacity="0.9"/>
+      </g>
+      <g class="hand-r">
+        <rect x="200" y="456" width="22" height="26" rx="2" fill="#4C1D95"/>
+        <rect x="200" y="452" width="14" height="6" rx="1" fill="#D4A383" opacity="0.9"/>
+      </g>
+      <!-- Collar / hood trim -->
+      <rect x="122" y="442" width="68" height="20" fill="#3B1578"/>
+      <!-- Head with gentle focused typing nod -->
+      <g class="dev-head">
+        <rect x="130" y="394" width="52" height="50" fill="#3B234A"/>
+        <rect x="126" y="380" width="60" height="24" fill="#1E102E"/>
+        <rect x="130" y="372" width="52" height="12" fill="#1E102E"/>
+        <!-- Animated monitor light rim on right edge -->
+        <rect x="178" y="400" width="4" height="36" fill="{LAVENDER}" class="screen-rim"/>
+        <rect x="130" y="400" width="3" height="36" fill="{MOON_GOLD}" opacity="0.3"/>
+        <!-- Headphones -->
+        <rect x="120" y="400" width="10" height="28" fill="{MINT}"/>
+        <rect x="182" y="400" width="10" height="28" fill="{MINT}"/>
+        <rect x="126" y="368" width="60" height="6" fill="{LAVENDER}"/>
+        <rect x="122" y="374" width="6" height="26" fill="{LAVENDER}"/>
+        <rect x="184" y="374" width="6" height="26" fill="{LAVENDER}"/>
+      </g>
     </g>
 
     <!-- Soft divider -->
