@@ -3,10 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="https://my-portfolio-coral-phi-71.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-8B5CF6?style=flat-square&logo=vercel&logoColor=white" /></a>
-  <a href="https://linkedin.com/in/sriramprasath-r-533477358"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-38BDF8?style=flat-square&logo=linkedin&logoColor=white" /></a>
-  <a href="mailto:sriramprasath1209@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-F472B6?style=flat-square&logo=gmail&logoColor=white" /></a>
-  <a href="https://github.com/sriramprasath1209"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-1E143B?style=flat-square&logo=github&logoColor=white" /></a>
+  <img alt="B.Tech IT — SRM IST" src="https://img.shields.io/badge/B.Tech%20IT-SRM%20IST-9368D6?style=flat-square&labelColor=1A0F2E" />
+  <img alt="Focus — Full-Stack and AI/ML" src="https://img.shields.io/badge/Focus-Full--Stack%20%26%20AI%2FML-9368D6?style=flat-square&labelColor=1A0F2E" />
+  <img alt="Status — Open to roles" src="https://img.shields.io/badge/Status-Open%20to%20roles-9368D6?style=flat-square&labelColor=1A0F2E" />
+</p>
+<p align="center">
+  <a href="https://my-portfolio-coral-phi-71.vercel.app"><img alt="Portfolio — Visit" src="https://img.shields.io/badge/Portfolio-Visit-9368D6?style=flat-square&labelColor=1A0F2E&logo=vercel&logoColor=white" /></a>
+  <a href="https://linkedin.com/in/sriramprasath-r-533477358"><img alt="LinkedIn — Connect" src="https://img.shields.io/badge/LinkedIn-Connect-9368D6?style=flat-square&labelColor=1A0F2E" /></a>
+  <a href="https://github.com/sriramprasath1209?tab=repositories"><img alt="GitHub — Repositories" src="https://img.shields.io/badge/GitHub-Repositories-9368D6?style=flat-square&labelColor=1A0F2E&logo=github&logoColor=white" /></a>
+  <a href="mailto:sriramprasath1209@gmail.com"><img alt="Email — Contact" src="https://img.shields.io/badge/Email-Contact-9368D6?style=flat-square&labelColor=1A0F2E&logo=gmail&logoColor=white" /></a>
 </p>
 
 ## About Me
@@ -179,8 +184,8 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </p>
 
 <p align="center">
-  <a href="https://my-portfolio-coral-phi-71.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-8B5CF6?style=flat-square&logo=vercel&logoColor=white" /></a>
-  <a href="https://linkedin.com/in/sriramprasath-r-533477358"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-38BDF8?style=flat-square&logo=linkedin&logoColor=white" /></a>
-  <a href="mailto:sriramprasath1209@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-sriramprasath1209%40gmail.com-F472B6?style=flat-square&logo=gmail&logoColor=white" /></a>
-  <a href="https://github.com/sriramprasath1209"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-1E143B?style=flat-square&logo=github&logoColor=white" /></a>
+  <a href="https://my-portfolio-coral-phi-71.vercel.app"><img alt="Portfolio — Visit" src="https://img.shields.io/badge/Portfolio-Visit-9368D6?style=flat-square&labelColor=1A0F2E&logo=vercel&logoColor=white" /></a>
+  <a href="https://linkedin.com/in/sriramprasath-r-533477358"><img alt="LinkedIn — Connect" src="https://img.shields.io/badge/LinkedIn-Connect-9368D6?style=flat-square&labelColor=1A0F2E" /></a>
+  <a href="https://github.com/sriramprasath1209?tab=repositories"><img alt="GitHub — Repositories" src="https://img.shields.io/badge/GitHub-Repositories-9368D6?style=flat-square&labelColor=1A0F2E&logo=github&logoColor=white" /></a>
+  <a href="mailto:sriramprasath1209@gmail.com"><img alt="Email — Contact" src="https://img.shields.io/badge/Email-Contact-9368D6?style=flat-square&labelColor=1A0F2E&logo=gmail&logoColor=white" /></a>
 </p>
