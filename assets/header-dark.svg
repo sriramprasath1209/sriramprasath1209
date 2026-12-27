@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180" role="img" aria-labelledby="header-title header-desc">
+  <title id="header-title">Sriramprasath R</title>
+  <desc id="header-desc">Sriramprasath R, B.Tech IT, Software Engineering, Full-Stack and AI/ML, with three transit lines for AI/ML, Python core and Web/Full-stack.</desc>
+  <style>
+    .train {
+      animation: train-glide 10s ease-in-out infinite alternate;
+    }
+    @keyframes train-glide {
+      0%, 10% { transform: translateX(442px); }
+      90%, 100% { transform: translateX(638px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .train {
+        animation: none;
+        transform: translateX(534px);
+      }
+    }
+  </style>
+
+  <!-- Flat transit nameplate canvas -->
+  <rect x="0.75" y="0.75" width="718.5" height="178.5" rx="12" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Left nameplate typography -->
+  <text x="36" y="78" fill="#E6EDF3" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="40" font-weight="800" letter-spacing="-0.8">Sriramprasath R</text>
+  <text x="36" y="116" fill="#9AA5B4" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="20" font-weight="500">B.Tech IT &#183; Full-Stack &amp; AI/ML</text>
+
+  <!-- Three octilinear (45&#176; / 90&#176;) transit lines leaving the name -->
+  <path d="M 412 62 L 456 62 L 484 34 L 688 34" fill="none" stroke="#E4572E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 412 90 L 688 90" fill="none" stroke="#E9A100" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 412 118 L 456 118 L 484 146 L 688 146" fill="none" stroke="#0F9D8A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Animated flat metro train on the Python core line -->
+  <g class="train" transform="translate(442, 0)">
+    <rect x="-20" y="78" width="40" height="24" rx="7" fill="#E6EDF3"/>
+    <rect x="-20" y="90" width="40" height="4" fill="#E9A100"/>
+    <rect x="-14" y="83" width="7" height="5" rx="1.5" fill="#0D1117"/>
+    <rect x="-3.5" y="83" width="7" height="5" rx="1.5" fill="#0D1117"/>
+    <rect x="7" y="83" width="7" height="5" rx="1.5" fill="#0D1117"/>
+  </g>
+
+  <!-- Origin station markers -->
+  <circle cx="412" cy="62" r="7" fill="#0D1117" stroke="#E6EDF3" stroke-width="3.5"/>
+  <circle cx="412" cy="90" r="7" fill="#0D1117" stroke="#E6EDF3" stroke-width="3.5"/>
+  <circle cx="412" cy="118" r="7" fill="#0D1117" stroke="#E6EDF3" stroke-width="3.5"/>
+</svg>
