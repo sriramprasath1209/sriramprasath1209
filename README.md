@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="Sriramprasath R — B.Tech IT, Full-Stack and AI/ML Developer" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/banner.svg?v=2" alt="Sriramprasath R — B.Tech IT, Full-Stack and AI/ML Developer" width="900" />
 </p>
 
 <p align="center">

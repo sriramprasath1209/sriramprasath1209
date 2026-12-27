@@ -34,7 +34,7 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
-def stars_layer(w: int, h: int, count: int, seed: int, max_y: int | None = None) -> str:
+def stars_layer(w: int, h: int, count: int, seed: int, max_y: int | None = None, avoid_rect: tuple[int, int, int, int] | None = None) -> str:
     rng = random.Random(seed)
     my = max_y if max_y is not None else int(h * 0.72)
     parts = []
@@ -42,17 +42,25 @@ def stars_layer(w: int, h: int, count: int, seed: int, max_y: int | None = None)
     for i in range(count):
         x = rng.randint(12, w - 12)
         y = rng.randint(10, my)
+        if avoid_rect:
+            ax, ay, aw, ah = avoid_rect
+            if ax <= x <= ax + aw and ay <= y <= ay + ah:
+                continue
         sz = rng.choice([2, 2, 2, 3, 4])
         op = rng.uniform(0.35, 0.95)
         col = rng.choice(colors)
-        cls = ' class="twinkle"' if i % 6 == 0 else (
-            ' class="twinkle-slow"' if i % 9 == 0 else ""
+        cls = ' class="twinkle"' if i % 5 == 0 else (
+            ' class="twinkle-slow"' if i % 7 == 0 else ""
         )
         parts.append(f'<rect x="{x}" y="{y}" width="{sz}" height="{sz}" fill="{col}" opacity="{op:.2f}"{cls}/>')
     # A couple crisp pixel cross-stars
-    for _ in range(max(2, count // 16)):
+    for _ in range(max(2, count // 14)):
         cx = rng.randint(40, w - 40)
         cy = rng.randint(20, max(30, my - 20))
+        if avoid_rect:
+            ax, ay, aw, ah = avoid_rect
+            if ax - 10 <= cx <= ax + aw + 10 and ay - 10 <= cy <= ay + ah + 10:
+                continue
         parts.append(
             f'<g opacity="0.85" class="twinkle-slow">'
             f'<rect x="{cx - 1}" y="{cy - 5}" width="2" height="10" fill="#FFFFFF"/>'
@@ -87,12 +95,13 @@ def pixel_moon(cx: int, cy: int, r: int = 28, prefix: str = "m") -> str:
     )
 
 
-def skyline_layer(w: int, base_y: int, seed: int, max_h: int = 68, fill: str = "#160E2E", win_seed: int = 7) -> str:
+def skyline_layer(w: int, base_y: int, seed: int, max_h: int = 68, fill: str = "#160E2E", win_seed: int = 7, animate: bool = False) -> str:
     rng = random.Random(seed)
     wrng = random.Random(win_seed)
     parts = [f'<g shape-rendering="crispEdges">']
     x = 0
     win_cols = [MOON_GOLD, LAVENDER, CYAN, PINK, "#FDE68A"]
+    win_idx = 0
     while x < w:
         bw = rng.choice([20, 26, 32, 38, 46, 54])
         bh = rng.randint(18, max_h)
@@ -103,14 +112,22 @@ def skyline_layer(w: int, base_y: int, seed: int, max_h: int = 68, fill: str = "
             sx = x + bw // 2 - 2
             parts.append(f'<rect x="{sx}" y="{by - 10}" width="4" height="10" fill="{fill}"/>')
             if rng.random() < 0.5:
-                parts.append(f'<rect x="{sx + 1}" y="{by - 12}" width="2" height="2" fill="{CORAL}" opacity="0.9"/>')
+                bcls = ' class="beacon"' if animate else ""
+                parts.append(f'<rect x="{sx + 1}" y="{by - 12}" width="2" height="2" fill="{CORAL}" opacity="0.9"{bcls}/>')
         # Tiny glowing windows
         for wy in range(by + 6, base_y - 6, 8):
             for wx in range(x + 4, x + bw - 6, 8):
                 if wrng.random() < 0.36:
                     c = wrng.choice(win_cols)
                     op = wrng.uniform(0.35, 0.92)
-                    parts.append(f'<rect x="{wx}" y="{wy}" width="4" height="4" fill="{c}" opacity="{op:.2f}"/>')
+                    wcls = ""
+                    if animate:
+                        if win_idx % 9 == 0:
+                            wcls = ' class="win-a"'
+                        elif win_idx % 13 == 0:
+                            wcls = ' class="win-b"'
+                    win_idx += 1
+                    parts.append(f'<rect x="{wx}" y="{wy}" width="4" height="4" fill="{c}" opacity="{op:.2f}"{wcls}/>')
         x += bw - rng.choice([0, 2])
     parts.append("</g>")
     return "".join(parts)
@@ -133,6 +150,66 @@ COMMON_CSS = """
 # ==============================================================================
 def build_banner() -> str:
     w, h = 900, 236
+    banner_css = COMMON_CSS + """
+    .cloud-a { animation: drift-a 26s ease-in-out infinite alternate; }
+    .cloud-b { animation: drift-b 34s ease-in-out infinite alternate; }
+    .cloud-c { animation: drift-c 42s ease-in-out infinite alternate; }
+    @keyframes drift-a { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
+    @keyframes drift-b { from { transform: translateX(16px); } to { transform: translateX(-20px); } }
+    @keyframes drift-c { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+
+    .moon-halo { animation: moon-breathe 6.5s ease-in-out infinite alternate; transform-origin: 794px 66px; }
+    @keyframes moon-breathe {
+      from { opacity: 0.07; transform: scale(0.96); }
+      to   { opacity: 0.16; transform: scale(1.06); }
+    }
+
+    .shoot-star {
+      animation: shoot 9.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+      opacity: 0;
+    }
+    @keyframes shoot {
+      0%, 72% { opacity: 0; transform: translate(-40px, -20px); }
+      75%     { opacity: 0.9; }
+      88%     { opacity: 0; transform: translate(230px, 76px); }
+      100%    { opacity: 0; transform: translate(230px, 76px); }
+    }
+
+    .beacon { animation: beacon-pulse 2.6s ease-in-out infinite; }
+    @keyframes beacon-pulse {
+      0%, 100% { opacity: 0.2; }
+      50%      { opacity: 1; }
+    }
+
+    .win-a { animation: win-glow 6.2s ease-in-out infinite alternate; }
+    .win-b { animation: win-glow 8.8s ease-in-out infinite alternate-reverse; }
+    @keyframes win-glow {
+      from { opacity: 0.22; }
+      to   { opacity: 0.92; }
+    }
+
+    .plate-border { animation: plate-sheen 6s ease-in-out infinite alternate; }
+    @keyframes plate-sheen {
+      from { stroke: #3B2B6E; opacity: 0.68; }
+      to   { stroke: #8B5CF6; opacity: 0.98; }
+    }
+
+    .scan-line { animation: sheen-sweep 8s linear infinite; }
+    @keyframes sheen-sweep {
+      0%, 62% { transform: translateX(-180px); opacity: 0; }
+      68%     { opacity: 0.22; }
+      90%     { transform: translateX(640px); opacity: 0; }
+      100%    { transform: translateX(640px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cloud-a, .cloud-b, .cloud-c, .moon-halo, .shoot-star,
+      .beacon, .win-a, .win-b, .plate-border, .scan-line {
+        animation: none;
+      }
+      .shoot-star, .scan-line { opacity: 0; }
+    }
+    """
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Sriramprasath R — B.Tech IT, Full-Stack and AI/ML Developer">
   <defs>
     <linearGradient id="bn-sky" x1="0" y1="0" x2="0" y2="1">
@@ -144,36 +221,61 @@ def build_banner() -> str:
       <stop offset="0%" stop-color="#FFFBEB"/>
       <stop offset="100%" stop-color="#FCD34D"/>
     </linearGradient>
+    <linearGradient id="bn-streak" x1="0" y1="0" x2="1" y2="0.33">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#E9D5FF" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="bn-sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0"/>
+    </linearGradient>
     <clipPath id="bn-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="bn-plate-clip"><rect x="148" y="62" width="564" height="86" rx="14"/></clipPath>
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{banner_css}</style>
   <g clip-path="url(#bn-clip)">
     <rect width="{w}" height="{h}" fill="url(#bn-sky)"/>
-    {stars_layer(w, h, 52, 101, 155)}
-    {pixel_cloud(54, 44, 1.25, "#321F64", 0.78)}
-    {pixel_cloud(270, 28, 0.9, "#2A1854", 0.65)}
-    {pixel_cloud(580, 52, 1.15, "#342066", 0.72)}
-    {pixel_moon(776, 68, 30, "bn")}
-    {pixel_cloud(720, 86, 1.0, "#462A80", 0.65)}
+    {stars_layer(w, h, 56, 101, 155, avoid_rect=(148, 62, 564, 86))}
 
-    <!-- Distant skyline silhouette -->
-    {skyline_layer(w, h - 18, 11, 88, "#1F1342", 22)}
-    <!-- Foreground crisp skyline -->
-    {skyline_layer(w, h + 4, 42, 54, "#0E081F", 99)}
+    <!-- Subtle calm shooting star in open upper-left sky -->
+    <g class="shoot-star">
+      <line x1="88" y1="30" x2="176" y2="59" stroke="url(#bn-streak)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="176" cy="59" r="2.2" fill="#FFFFFF"/>
+    </g>
 
-    <!-- Center glow band behind name -->
-    <rect x="120" y="64" width="660" height="84" rx="14" fill="#110A24" opacity="0.62"/>
-    <rect x="120" y="64" width="660" height="84" rx="14" fill="none" stroke="{BORDER}" stroke-width="1.5" opacity="0.8"/>
+    <!-- Drifting parallax pixel clouds -->
+    <g class="cloud-a">{pixel_cloud(54, 42, 1.2, "#321F64", 0.78)}</g>
+    <g class="cloud-b">{pixel_cloud(286, 26, 0.85, "#2A1854", 0.65)}</g>
+    <g class="cloud-c">{pixel_cloud(554, 38, 1.05, "#342066", 0.7)}</g>
 
-    <!-- Nameplate -->
-    <text x="450" y="109" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="38" font-weight="800" letter-spacing="4">SRIRAMPRASATH R</text>
-    <text x="450" y="135" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="14" font-weight="600" letter-spacing="1.8">B.TECH IT  &#183;  FULL-STACK  &#183;  AI / ML DEVELOPER</text>
+    <!-- Moon with softly breathing halo (fully clear of nameplate) -->
+    <circle cx="794" cy="66" r="56" fill="#C4B5FD" class="moon-halo"/>
+    {pixel_moon(794, 66, 29, "bn")}
+    <g class="cloud-b">{pixel_cloud(744, 88, 0.85, "#462A80", 0.62)}</g>
+
+    <!-- Distant & foreground animated skylines -->
+    {skyline_layer(w, h - 18, 11, 88, "#1F1342", 22, animate=True)}
+    {skyline_layer(w, h + 4, 42, 54, "#0E081F", 99, animate=True)}
+
+    <!-- Nameplate card with subtle sheen sweep & breathing border -->
+    <rect x="148" y="62" width="564" height="86" rx="14" fill="#110A24" opacity="0.72"/>
+    <g clip-path="url(#bn-plate-clip)">
+      <g class="scan-line">
+        <rect x="148" y="62" width="130" height="86" fill="url(#bn-sheen)" transform="skewX(-18)"/>
+      </g>
+    </g>
+    <rect x="148" y="62" width="564" height="86" rx="14" fill="none" stroke="{BORDER}" stroke-width="1.6" class="plate-border"/>
+
+    <!-- Steady, crisp typography -->
+    <text x="430" y="106" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="37" font-weight="800" letter-spacing="3.5">SRIRAMPRASATH R</text>
+    <text x="430" y="132" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="13.5" font-weight="600" letter-spacing="1.6">B.TECH IT  &#183;  FULL-STACK  &#183;  AI / ML DEVELOPER</text>
 
     <!-- Corner neon brackets -->
-    <path d="M 16 32 L 16 16 L 32 16" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.7"/>
-    <path d="M {w-32} 16 L {w-16} 16 L {w-16} 32" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.7"/>
-    <path d="M 16 {h-32} L 16 {h-16} L 32 {h-16}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.7"/>
-    <path d="M {w-32} {h-16} L {w-16} {h-16} L {w-16} {h-32}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.7"/>
+    <path d="M 16 32 L 16 16 L 32 16" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.78"/>
+    <path d="M {w-32} 16 L {w-16} 16 L {w-16} 32" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.78"/>
+    <path d="M 16 {h-32} L 16 {h-16} L 32 {h-16}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.88"/>
+    <path d="M {w-32} {h-16} L {w-16} {h-16} L {w-16} {h-32}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.88"/>
   </g>
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
 </svg>
