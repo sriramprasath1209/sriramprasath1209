@@ -1393,30 +1393,29 @@ def build_projects() -> dict[str, str]:
 # ==============================================================================
 def build_experience() -> str:
     w, h = 900, 396
-    card_w = 204
-    gap = 12
-    start_x = 24
+    card_w = 256
+    gap = 30
+    start_x = 36
     cards = [
         ("2024", VIOLET, "B.Tech IT (2024–28)", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
         ("COMPLETED", CYAN, "AI Virtual Internship", "CodSoft", "Completed", "applied AI projects"),
         ("ONGOING", MINT, "Developer Intern", "TVS Motor · IIoT Team", "Active", "offline · on-site"),
-        ("2028", AMBER, "Next Stop", "Graduation · 2028", "Open", "SWE · Full-Stack · AI/ML"),
     ]
     card_svg = []
     for i, (pill, col, role, org, big, sub) in enumerate(cards):
         cx = start_x + i * (card_w + gap)
         mid = cx + card_w / 2
         card_svg.append(
-            f'<rect x="{mid - 50:.1f}" y="218" width="100" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
+            f'<rect x="{mid - 56:.1f}" y="218" width="112" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
             f'<text x="{mid:.1f}" y="234.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">{esc(pill)}</text>'
             f'<rect x="{cx}" y="256" width="{card_w}" height="114" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5" opacity="0.96"/>'
-            f'<text x="{mid:.1f}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="700">{esc(role)}</text>'
-            f'<text x="{mid:.1f}" y="298" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11">{esc(org)}</text>'
-            f'<text x="{mid:.1f}" y="331" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="21.5" font-weight="800">{esc(big)}</text>'
-            f'<text x="{mid:.1f}" y="352" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.2">{esc(sub)}</text>'
+            f'<text x="{mid:.1f}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14" font-weight="700">{esc(role)}</text>'
+            f'<text x="{mid:.1f}" y="299" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(org)}</text>'
+            f'<text x="{mid:.1f}" y="332" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="22.5" font-weight="800">{esc(big)}</text>'
+            f'<text x="{mid:.1f}" y="353" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.5">{esc(sub)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, Ongoing offline Developer Internship at TVS Motor Company IIoT team, 2028 Graduation">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, Ongoing offline Developer Internship at TVS Motor Company IIoT team">
   <defs>
     <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
@@ -1433,88 +1432,70 @@ def build_experience() -> str:
   <g clip-path="url(#ex-clip)">
     <rect width="{w}" height="{h}" fill="url(#ex-sky)"/>
     {stars_layer(w, h, 38, 707, 175)}
-    {pixel_moon(236, 52, 23, "ex-m")}
-    {pixel_cloud(84, 42, 0.85, "#2E1D5C", 0.65)}
-    {pixel_cloud(634, 40, 0.9, "#2E1D5C", 0.65)}
+    {pixel_moon(306, 52, 23, "ex-m")}
+    {pixel_cloud(54, 42, 0.85, "#2E1D5C", 0.65)}
+    {pixel_cloud(562, 40, 0.9, "#2E1D5C", 0.65)}
 
-    <!-- Building 1: SRM IST Academic Campus -->
+    <!-- Building 1: SRM IST Academic Campus (center 164) -->
     <g shape-rendering="crispEdges">
-      <rect x="46" y="110" width="160" height="102" fill="#231747"/>
-      <rect x="38" y="100" width="176" height="12" fill="#3B2770"/>
-      <polygon points="38,100 126,68 214,100" fill="#2D1C5B"/>
-      <rect x="62" y="124" width="128" height="22" fill="#120B24"/>
-      <text x="126" y="139" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">SRM IST</text>
-      <rect x="64" y="158" width="16" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="94" y="158" width="16" height="20" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="142" y="158" width="16" height="20" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="172" y="158" width="16" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="116" y="166" width="20" height="46" fill="#4C2E85"/>
+      <rect x="76" y="110" width="176" height="102" fill="#231747"/>
+      <rect x="66" y="100" width="196" height="12" fill="#3B2770"/>
+      <polygon points="66,100 164,66 262,100" fill="#2D1C5B"/>
+      <rect x="96" y="124" width="136" height="22" fill="#120B24"/>
+      <text x="164" y="139" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">SRM IST</text>
+      <rect x="96" y="158" width="18" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="126" y="158" width="18" height="20" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="184" y="158" width="18" height="20" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="214" y="158" width="18" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="154" y="166" width="20" height="46" fill="#4C2E85"/>
     </g>
 
-    <!-- Building 2: CodSoft AI Lab (Completed) -->
+    <!-- Building 2: CodSoft AI Lab (Completed, center 450) -->
     <g shape-rendering="crispEdges">
-      <rect x="272" y="106" width="140" height="106" fill="#1F2448"/>
-      <rect x="264" y="96" width="156" height="12" fill="#31417A"/>
-      <rect x="288" y="120" width="108" height="22" fill="#10132B"/>
-      <text x="342" y="135" text-anchor="middle" fill="{CYAN}" font-family='{FONT_MONO}' font-size="11" font-weight="700">CODSOFT AI</text>
-      <rect x="290" y="154" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="318" y="154" width="16" height="16" fill="{LAVENDER}" opacity="0.75"/>
-      <rect x="348" y="154" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="376" y="154" width="16" height="16" fill="{LAVENDER}" opacity="0.75"/>
-      <rect x="290" y="180" width="16" height="16" fill="{VIOLET}" opacity="0.6"/>
-      <rect x="318" y="180" width="16" height="16" fill="{CYAN}" opacity="0.65"/>
-      <rect x="348" y="180" width="16" height="16" fill="{VIOLET}" opacity="0.6"/>
-      <rect x="376" y="180" width="16" height="16" fill="{CYAN}" opacity="0.65"/>
+      <rect x="368" y="106" width="164" height="106" fill="#1F2448"/>
+      <rect x="358" y="96" width="184" height="12" fill="#31417A"/>
+      <rect x="388" y="120" width="124" height="22" fill="#10132B"/>
+      <text x="450" y="135" text-anchor="middle" fill="{CYAN}" font-family='{FONT_MONO}' font-size="11" font-weight="700">CODSOFT AI</text>
+      <rect x="387" y="154" width="18" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="423" y="154" width="18" height="16" fill="{LAVENDER}" opacity="0.75"/>
+      <rect x="459" y="154" width="18" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="495" y="154" width="18" height="16" fill="{LAVENDER}" opacity="0.75"/>
+      <rect x="387" y="180" width="18" height="16" fill="{VIOLET}" opacity="0.6"/>
+      <rect x="423" y="180" width="18" height="16" fill="{CYAN}" opacity="0.65"/>
+      <rect x="459" y="180" width="18" height="16" fill="{VIOLET}" opacity="0.6"/>
+      <rect x="495" y="180" width="18" height="16" fill="{CYAN}" opacity="0.65"/>
     </g>
 
-    <!-- Building 3: TVS Motor Company · IIoT Factory/Plant + Crane (Ongoing) -->
+    <!-- Building 3: TVS Motor Company · IIoT Factory/Plant + Crane (Ongoing, center 736) -->
     <g shape-rendering="crispEdges">
       <!-- Industrial IIoT signal tower -->
-      <rect x="596" y="54" width="4" height="44" fill="{MINT}"/>
-      <rect x="592" y="50" width="12" height="6" fill="{AMBER}"/>
-      <circle cx="598" cy="52" r="14" fill="{MINT}" opacity="0.16"/>
+      <rect x="772" y="48" width="4" height="44" fill="{MINT}"/>
+      <rect x="768" y="44" width="12" height="6" fill="{AMBER}"/>
+      <circle cx="774" cy="46" r="14" fill="{MINT}" opacity="0.16"/>
       <!-- Factory saw-tooth roof -->
-      <polygon points="478,98 510,76 510,98 542,76 542,98 574,76 574,98" fill="#134E4A"/>
-      <rect x="478" y="96" width="160" height="116" fill="#183244"/>
-      <rect x="472" y="92" width="172" height="8" fill="#0F766E"/>
-      <rect x="492" y="114" width="132" height="24" fill="#0A1A26"/>
-      <text x="558" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11" font-weight="700">TVS MOTOR &#183; IIoT</text>
-      <rect x="494" y="152" width="18" height="18" fill="{MINT}" opacity="0.85"/>
-      <rect x="530" y="152" width="18" height="18" fill="{AMBER}" opacity="0.75"/>
-      <rect x="566" y="152" width="18" height="18" fill="{MINT}" opacity="0.85"/>
-      <rect x="602" y="152" width="18" height="18" fill="{CYAN}" opacity="0.75"/>
-      <rect x="494" y="180" width="18" height="18" fill="{CYAN}" opacity="0.6"/>
-      <rect x="530" y="180" width="18" height="18" fill="{MINT}" opacity="0.7"/>
-      <rect x="566" y="180" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
-      <rect x="602" y="180" width="18" height="18" fill="{MINT}" opacity="0.65"/>
-      <!-- Crane between TVS & Next Stop -->
-      <rect x="652" y="64" width="5" height="148" fill="{AMBER}"/>
-      <rect x="622" y="64" width="46" height="5" fill="{AMBER}"/>
-      <rect x="626" y="69" width="2" height="22" fill="{TEXT_MUTED}"/>
-      <rect x="620" y="91" width="14" height="9" fill="{MINT}"/>
-    </g>
-
-    <!-- Building 4: Next Stop / Future Tower -->
-    <g shape-rendering="crispEdges">
-      <rect x="702" y="84" width="144" height="128" fill="#2A1A4F"/>
-      <rect x="726" y="60" width="96" height="24" fill="#3B2470"/>
-      <rect x="772" y="42" width="4" height="18" fill="{LAVENDER}"/>
-      <rect x="770" y="38" width="8" height="6" fill="{AMBER}"/>
-      <rect x="716" y="100" width="116" height="22" fill="#120B24"/>
-      <text x="774" y="115" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">NEXT STOP</text>
-      <rect x="720" y="138" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
-      <rect x="750" y="138" width="18" height="18" fill="{PINK}" opacity="0.7"/>
-      <rect x="780" y="138" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
-      <rect x="810" y="138" width="18" height="18" fill="{PINK}" opacity="0.7"/>
-      <rect x="720" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
-      <rect x="750" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
-      <rect x="780" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
-      <rect x="810" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+      <polygon points="644,98 690,74 690,98 736,74 736,98 782,74 782,98 828,74 828,98" fill="#134E4A"/>
+      <rect x="644" y="96" width="184" height="116" fill="#183244"/>
+      <rect x="636" y="92" width="200" height="8" fill="#0F766E"/>
+      <rect x="664" y="114" width="144" height="24" fill="#0A1A26"/>
+      <text x="736" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11" font-weight="700">TVS MOTOR &#183; IIoT</text>
+      <rect x="666" y="152" width="20" height="18" fill="{MINT}" opacity="0.85"/>
+      <rect x="706" y="152" width="20" height="18" fill="{AMBER}" opacity="0.75"/>
+      <rect x="746" y="152" width="20" height="18" fill="{MINT}" opacity="0.85"/>
+      <rect x="786" y="152" width="20" height="18" fill="{CYAN}" opacity="0.75"/>
+      <rect x="666" y="180" width="20" height="18" fill="{CYAN}" opacity="0.6"/>
+      <rect x="706" y="180" width="20" height="18" fill="{MINT}" opacity="0.7"/>
+      <rect x="746" y="180" width="20" height="18" fill="{AMBER}" opacity="0.7"/>
+      <rect x="786" y="180" width="20" height="18" fill="{MINT}" opacity="0.65"/>
+      <!-- Industrial crane beside TVS plant -->
+      <rect x="844" y="54" width="5" height="158" fill="{AMBER}"/>
+      <rect x="814" y="54" width="42" height="5" fill="{AMBER}"/>
+      <rect x="818" y="59" width="2" height="16" fill="{TEXT_MUTED}"/>
+      <rect x="812" y="75" width="14" height="9" fill="{MINT}"/>
     </g>
 
     <!-- Connecting horizontal timeline -->
     <rect x="0" y="210" width="{w}" height="186" fill="#110B22"/>
-    <line x1="42" y1="230" x2="858" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
+    <line x1="48" y1="230" x2="852" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
 
     {''.join(card_svg)}
   </g>
