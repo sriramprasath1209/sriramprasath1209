@@ -4,6 +4,7 @@
 import html
 import os
 import random
+import re
 import xml.etree.ElementTree as ET
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
@@ -288,71 +289,102 @@ def build_banner() -> str:
 def build_about() -> str:
     w, h = 900, 492
     code_lines = [
-        ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1, 16),
-        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2, 31),
-        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3, 19),
-        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4, 37),
-        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5, 31),
-        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6, 8),
-        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7, 22),
-        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8, 27),
-        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9, 22),
-        ('],', 10, 2),
-        ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11, 35),
-        ('};', 12, 2),
+        ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
+        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2),
+        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3),
+        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4),
+        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
+        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6),
+        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
+        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
+        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
+        ('],', 10),
+        ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
+        ('};', 12),
     ]
-    # Build sequential 16s typing timeline (types 0..56%, holds fully readable 56..91%, clears 91..100%)
-    total_chars = sum(c for _, _, c in code_lines)
-    typing_end_pct = 58.0
-    hold_end_pct = 92.0
-    cursor_pct = 0.0
+    # Realistic one-shot computer typing (plays ONCE on page load, never erases or loops!)
+    char_w = 8.13  # monospace advance width at 13.5px (Menlo / SFMono)
+    sec_per_char = 0.029
+    enter_pause = 0.14
+    start_delay = 0.25
+
+    t_cur = start_delay
+    line_timings = []
+    for txt, idx in code_lines:
+        plain = html.unescape(re.sub(r"<[^>]+>", "", txt))
+        nchars = len(plain)
+        indent = 32 if idx in (7, 8, 9) else (16 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        x_start = 324 + indent
+        ly = 104 + (idx - 1) * 24.0
+        dur = max(0.08, nchars * sec_per_char)
+        t_start = t_cur
+        t_end = t_start + dur
+        line_timings.append((txt, idx, nchars, x_start, ly, t_start, t_end, dur))
+        t_cur = t_end + (enter_pause if idx < len(code_lines) else 0.0)
+
+    total_dur = t_cur
     type_clips = []
     type_css = []
     code_svg = []
-    for txt, idx, nchars in code_lines:
-        ly = 104 + (idx - 1) * 24.0
-        indent = 32 if idx in (7, 8, 9) else (16 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
-        x_start = 324 + indent
-        line_w = max(28, int(nchars * 8.6 + 24))
-        dur_pct = (nchars / total_chars) * typing_end_pct
-        t0 = cursor_pct
-        t1 = cursor_pct + dur_pct
-        cursor_pct = t1
 
+    for i_list, (txt, idx, nchars, x_start, ly, t_start, t_end, dur) in enumerate(line_timings):
+        exact_w = nchars * char_w
+        clip_w = exact_w + 18
+        is_last = i_list == len(line_timings) - 1
+        cy = ly - 13.5
         type_clips.append(
-            f'<clipPath id="ab-tc-{idx}"><rect x="{x_start - 2}" y="{ly - 17:.1f}" width="{line_w}" height="24" class="ty-{idx}"/></clipPath>'
+            f'<clipPath id="ab-tc-{idx}"><rect x="{x_start - 1}" y="{ly - 16:.1f}" width="{clip_w:.1f}" height="24" class="ty-{idx}"/></clipPath>'
         )
-        # Smooth character-stepped reveal using absolute SVG transform-origin (safe in Chrome/Safari/Firefox)
-        kf_lines = []
-        if t0 > 0:
-            kf_lines.append(f"0%, {t0:.2f}% {{ transform: scaleX(0); }}")
-        else:
-            kf_lines.append("0% { transform: scaleX(0); }")
-        steps = max(2, min(nchars, 28))
-        for s in range(1, steps + 1):
-            frac = s / steps
-            pct = t0 + (t1 - t0) * frac
-            kf_lines.append(f"{pct:.2f}% {{ transform: scaleX({frac:.3f}); }}")
-        kf_lines.append(f"{hold_end_pct:.2f}% {{ transform: scaleX(1); opacity: 1; }}")
-        kf_lines.append("97%, 100% { transform: scaleX(0); opacity: 0; }")
+        # Discrete character-by-character typing (plays once, forwards, never erases!)
         type_css.append(
-            f".ty-{idx} {{ transform-origin: {x_start - 2}px 0px; animation: ty-k-{idx} 15s linear infinite; }}\n"
-            f"@keyframes ty-k-{idx} {{ {' '.join(kf_lines)} }}"
+            f".ty-{idx} {{ transform-origin: {x_start - 1}px 0px; transform: scaleX(0); animation: ty-k-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards; }}\n"
+            f"@keyframes ty-k-{idx} {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}\n"
+            f".ln-{idx} {{ opacity: 0.3; animation: ln-in 0.08s linear {t_start:.3f}s 1 forwards; }}"
         )
+
+        # Per-line synchronized cursor: hops char-by-char in exact lockstep with the line being typed
+        cur_x_end = exact_w + (6 if is_last else 2)
+        if not is_last:
+            vis_dur = dur + enter_pause
+            type_css.append(
+                f".cur-{idx} {{ opacity: 0; animation: cur-x-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards, cur-vis {vis_dur:.3f}s linear {t_start:.3f}s 1 forwards; }}\n"
+                f"@keyframes cur-x-{idx} {{ from {{ transform: translateX(0px); }} to {{ transform: translateX({cur_x_end:.1f}px); }} }}"
+            )
+            cursor_el = f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="8" height="17" fill="{MINT}" class="cur-{idx}"/>'
+        else:
+            type_css.append(
+                f".cur-{idx} {{ opacity: 0; animation: cur-x-{idx} {dur:.3f}s steps({nchars}, end) {t_start:.3f}s 1 forwards, cur-on 0.01s linear {t_start:.3f}s 1 forwards; }}\n"
+                f"@keyframes cur-x-{idx} {{ from {{ transform: translateX(0px); }} to {{ transform: translateX({cur_x_end:.1f}px); }} }}\n"
+                f".cur-final-blink {{ animation: bl 0.85s steps(1) {t_end:.3f}s infinite; }}"
+            )
+            cursor_el = (
+                f'<g class="cur-{idx}">'
+                f'<rect x="{x_start:.1f}" y="{cy:.1f}" width="8" height="17" fill="{MINT}" class="cur-final-blink"/>'
+                f'</g>'
+            )
 
         code_svg.append(
-            f'<text x="296" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="12.5">{idx:02d}</text>'
+            f'<text x="296" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="12.5" class="ln-{idx}">{idx:02d}</text>'
             f'<g clip-path="url(#ab-tc-{idx})">'
             f'<text x="{x_start}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="13.5">{txt}</text>'
             f'</g>'
+            f'{cursor_el}'
         )
 
-    about_css = COMMON_CSS + "\n" + "\n".join(type_css) + """
-    .about-cursor { animation: bl 0.9s steps(1) infinite; }
-    @media (prefers-reduced-motion: reduce) {
-      [class^="ty-"] { animation: none; transform: scaleX(1); opacity: 1; }
-      .about-cursor { animation: none; }
-    }
+    last = line_timings[-1]
+    end_x_offset = last[2] * char_w + 6
+
+    about_css = COMMON_CSS + "\n" + "\n".join(type_css) + f"""
+    @keyframes ln-in {{ from {{ opacity: 0.3; }} to {{ opacity: 1; }} }}
+    @keyframes cur-vis {{ 0%, 99% {{ opacity: 1; }} 100% {{ opacity: 0; }} }}
+    @keyframes cur-on {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      [class^="ty-"] {{ animation: none; transform: scaleX(1); }}
+      [class^="ln-"] {{ animation: none; opacity: 1; }}
+      [class^="cur-"] {{ animation: none; opacity: 0; }}
+      .cur-{len(line_timings)} {{ animation: none; opacity: 1; transform: translateX({end_x_offset:.1f}px); }}
+      .cur-final-blink {{ animation: none; opacity: 1; }}
+    }}
     """
 
     stats = [
@@ -436,7 +468,6 @@ def build_about() -> str:
     <circle cx="338" cy="52" r="6" fill="{MINT}"/>
     <text x="493" y="56.5" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="13">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
-    <rect x="352" y="355" width="8" height="16" fill="{MINT}" class="about-cursor"/>
 
     <!-- Stylized pixel developer silhouette with headphones (left side, never covering code) -->
     <g shape-rendering="crispEdges">
