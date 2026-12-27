@@ -2352,12 +2352,93 @@ def build_achievements() -> str:
 # ==============================================================================
 def build_exploring() -> str:
     w, h = 900, 248
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML Pipelines">
+    sp_css = COMMON_CSS + """
+    /* Gentle staggered floating planets */
+    .sp-p1 { animation: sp-bob 4.4s ease-in-out infinite alternate; }
+    .sp-p2 { animation: sp-bob 4.8s ease-in-out -1.6s infinite alternate; }
+    .sp-p3 { animation: sp-bob 5.2s ease-in-out -3.0s infinite alternate; }
+    @keyframes sp-bob {
+      from { transform: translateY(-5px); }
+      to   { transform: translateY(5px); }
+    }
+
+    /* Breathing planet atmosphere halos */
+    .sp-h1 { transform-origin: 158px 100px; animation: sp-halo 4.4s ease-in-out infinite alternate; }
+    .sp-h2 { transform-origin: 450px 100px; animation: sp-halo 4.8s ease-in-out -1.6s infinite alternate; }
+    .sp-h3 { transform-origin: 742px 100px; animation: sp-halo 5.2s ease-in-out -3.0s infinite alternate; }
+    @keyframes sp-halo {
+      from { opacity: 0.10; transform: scale(0.92); }
+      to   { opacity: 0.24; transform: scale(1.10); }
+    }
+
+    /* Flowing shimmer sweeping around Planet 1 ring */
+    .sp-ring-flow { animation: sp-rdash 3.8s linear infinite; }
+    @keyframes sp-rdash { to { stroke-dashoffset: -380; } }
+
+    /* Full 360-degree orbiting satellite around Planet 2 (450, 100) */
+    .sp-sat-orb { transform-origin: 450px 100px; animation: sp-orb 9.5s linear infinite; }
+    /* Counter-rotate satellite body stays upright? Actually tilted orbit looks sleek and authentic! */
+    @keyframes sp-orb {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .sp-sat-ping { animation: sp-pg 1.4s ease-in-out infinite alternate; }
+    @keyframes sp-pg { from { opacity: 0.35; } to { opacity: 1; } }
+
+    /* Orbiting golden moon around Planet 3 (742, 100) */
+    .sp-m3-orb { transform-origin: 742px 100px; animation: sp-orb-rev 12s linear infinite; }
+    @keyframes sp-orb-rev {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(-360deg); }
+    }
+
+    /* Orbiting tiny violet moonlet around Planet 1 (158, 100) */
+    .sp-m1-orb { transform-origin: 158px 100px; animation: sp-orb 13s linear -4s infinite; }
+
+    /* Gentle drifting cloud bands inside Planet 3 sphere */
+    .sp-band-a { animation: sp-bnd 6.5s ease-in-out infinite alternate; }
+    .sp-band-b { animation: sp-bnd 8.0s ease-in-out infinite alternate-reverse; }
+    @keyframes sp-bnd {
+      from { transform: translateX(-8px); }
+      to   { transform: translateX(8px); }
+    }
+
+    /* Subtle periodic shooting stars in open gaps */
+    .sp-shoot-1 { opacity: 0; animation: sp-sh1 7.8s cubic-bezier(0.2, 0.6, 0.3, 1) -1.5s infinite; }
+    @keyframes sp-sh1 {
+      0%, 72% { opacity: 0; transform: translate(-20px, -10px); }
+      76%     { opacity: 0.9; }
+      88%     { opacity: 0; transform: translate(110px, 46px); }
+      100%    { opacity: 0; transform: translate(110px, 46px); }
+    }
+    .sp-shoot-2 { opacity: 0; animation: sp-sh2 9.2s cubic-bezier(0.2, 0.6, 0.3, 1) -5.2s infinite; }
+    @keyframes sp-sh2 {
+      0%, 74% { opacity: 0; transform: translate(-18px, -8px); }
+      78%     { opacity: 0.85; }
+      90%     { opacity: 0; transform: translate(100px, 42px); }
+      100%    { opacity: 0; transform: translate(100px, 42px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sp-p1, .sp-p2, .sp-p3, .sp-h1, .sp-h2, .sp-h3, .sp-ring-flow,
+      .sp-sat-orb, .sp-sat-ping, .sp-m3-orb, .sp-m1-orb,
+      .sp-band-a, .sp-band-b, .sp-shoot-1, .sp-shoot-2 {
+        animation: none;
+      }
+      .sp-shoot-1, .sp-shoot-2 { opacity: 0; }
+    }
+    """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Animated Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML Pipelines">
   <defs>
     <linearGradient id="sp-sky" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#090616"/>
       <stop offset="50%" stop-color="#170E33"/>
       <stop offset="100%" stop-color="#0B0719"/>
+    </linearGradient>
+    <linearGradient id="sp-streak" x1="0" y1="0" x2="1" y2="0.42">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#E9D5FF" stop-opacity="0.95"/>
     </linearGradient>
     <radialGradient id="pl-1" cx="35%" cy="32%" r="65%">
       <stop offset="0%" stop-color="#D8B4FE"/>
@@ -2375,43 +2456,76 @@ def build_exploring() -> str:
       <stop offset="100%" stop-color="#78350F"/>
     </radialGradient>
     <clipPath id="sp-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="sp-p3-clip"><circle cx="742" cy="100" r="40"/></clipPath>
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{sp_css}</style>
   <g clip-path="url(#sp-clip)">
     <rect width="{w}" height="{h}" fill="url(#sp-sky)"/>
-    {stars_layer(w, h, 56, 404, h - 16)}
+    {stars_layer(w, h, 58, 404, h - 16)}
+
+    <!-- Subtle calm shooting stars in open gaps -->
+    <g class="sp-shoot-1">
+      <line x1="254" y1="28" x2="314" y2="53" stroke="url(#sp-streak)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="314" cy="53" r="2" fill="#FFFFFF"/>
+    </g>
+    <g class="sp-shoot-2">
+      <line x1="564" y1="22" x2="620" y2="46" stroke="url(#sp-streak)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="620" cy="46" r="1.8" fill="#FEF3C7"/>
+    </g>
 
     <!-- Planet 1: Local LLMs -->
-    <g>
-      <circle cx="158" cy="100" r="64" fill="{VIOLET}" opacity="0.14"/>
-      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="{LAVENDER}" stroke-width="5" opacity="0.5" transform="rotate(-14 158 104)"/>
+    <g class="sp-p1">
+      <circle cx="158" cy="100" r="64" fill="{VIOLET}" opacity="0.16" class="sp-h1"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="{LAVENDER}" stroke-width="5" opacity="0.46" transform="rotate(-14 158 104)"/>
       <circle cx="158" cy="100" r="40" fill="url(#pl-1)"/>
-      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="#E9D5FF" stroke-width="3" opacity="0.7" stroke-dasharray="120 260" transform="rotate(-14 158 104)"/>
-      <rect x="64" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{VIOLET}" stroke-width="1.4" opacity="0.95"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="#F3E8FF" stroke-width="3" opacity="0.85" stroke-dasharray="110 270" transform="rotate(-14 158 104)" class="sp-ring-flow"/>
+      <g class="sp-m1-orb">
+        <circle cx="206" cy="74" r="4.5" fill="#E9D5FF"/>
+        <circle cx="204.5" cy="72.5" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+      </g>
+    </g>
+    <g>
+      <rect x="64" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{VIOLET}" stroke-width="1.4" opacity="0.96"/>
       <text x="158" y="189" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 01</text>
       <text x="158" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Local LLMs</text>
     </g>
 
-    <!-- Planet 2: Full-Stack APIs -->
-    <g>
-      <circle cx="450" cy="100" r="64" fill="{MINT}" opacity="0.14"/>
+    <!-- Planet 2: Full-Stack APIs (with full 360 orbiting satellite!) -->
+    <g class="sp-p2">
+      <circle cx="450" cy="100" r="64" fill="{MINT}" opacity="0.16" class="sp-h2"/>
+      <circle cx="450" cy="100" r="57" fill="none" stroke="{CYAN}" stroke-width="1.1" stroke-dasharray="4 6" opacity="0.32"/>
       <circle cx="450" cy="100" r="40" fill="url(#pl-2)"/>
-      <!-- Tiny orbiting satellite -->
-      <rect x="498" y="64" width="12" height="8" rx="2" fill="#E2E8F0"/>
-      <rect x="490" y="66" width="7" height="4" fill="{CYAN}"/>
-      <rect x="511" y="66" width="7" height="4" fill="{CYAN}"/>
-      <rect x="356" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{MINT}" stroke-width="1.4" opacity="0.95"/>
+      <g class="sp-sat-orb">
+        <g transform="translate(495, 58)">
+          <rect x="0" y="0" width="12" height="8" rx="2" fill="#E2E8F0"/>
+          <rect x="-8" y="2" width="7" height="4" fill="{CYAN}"/>
+          <rect x="13" y="2" width="7" height="4" fill="{CYAN}"/>
+          <circle cx="6" cy="-3" r="2.2" fill="{MINT}" class="sp-sat-ping"/>
+        </g>
+      </g>
+    </g>
+    <g>
+      <rect x="356" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{MINT}" stroke-width="1.4" opacity="0.96"/>
       <text x="450" y="189" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 02</text>
       <text x="450" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Full-Stack APIs</text>
     </g>
 
-    <!-- Planet 3: Applied ML -->
-    <g>
-      <circle cx="742" cy="100" r="64" fill="{AMBER}" opacity="0.14"/>
+    <!-- Planet 3: Applied ML and NLP (drifting gas bands + orbiting golden moon) -->
+    <g class="sp-p3">
+      <circle cx="742" cy="100" r="64" fill="{AMBER}" opacity="0.16" class="sp-h3"/>
+      <circle cx="742" cy="100" r="55" fill="none" stroke="{AMBER}" stroke-width="1.0" stroke-dasharray="3 7" opacity="0.28"/>
       <circle cx="742" cy="100" r="40" fill="url(#pl-3)"/>
-      <path d="M 705 90 Q 742 102 779 90" fill="none" stroke="#92400E" stroke-width="5" opacity="0.45"/>
-      <path d="M 707 108 Q 742 118 777 108" fill="none" stroke="#FFFBEB" stroke-width="3" opacity="0.35"/>
-      <rect x="648" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{AMBER}" stroke-width="1.4" opacity="0.95"/>
+      <g clip-path="url(#sp-p3-clip)">
+        <path d="M 692 90 Q 742 103 792 90" fill="none" stroke="#92400E" stroke-width="5" opacity="0.45" class="sp-band-a"/>
+        <path d="M 692 109 Q 742 120 792 109" fill="none" stroke="#FFFBEB" stroke-width="3" opacity="0.38" class="sp-band-b"/>
+        <path d="M 696 76 Q 742 84 788 76" fill="none" stroke="#B45309" stroke-width="2.5" opacity="0.30" class="sp-band-b"/>
+      </g>
+      <g class="sp-m3-orb">
+        <circle cx="797" cy="100" r="4" fill="#FDE68A"/>
+      </g>
+    </g>
+    <g>
+      <rect x="648" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{AMBER}" stroke-width="1.4" opacity="0.96"/>
       <text x="742" y="189" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 03</text>
       <text x="742" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Applied ML &amp; NLP</text>
     </g>
