@@ -184,29 +184,28 @@ def build_banner() -> str:
 # 2. ABOUT ME (Cozy night coding desk + right stat tiles)
 # ==============================================================================
 def build_about() -> str:
-    w, h = 900, 412
+    w, h = 900, 492
     code_lines = [
         ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
-        ('  <tspan fill="#7DD3FC">degree</tspan>: <tspan fill="#86EFAC">"B.Tech IT (2024–2028)"</tspan>,', 2),
-        ('  <tspan fill="#7DD3FC">college</tspan>: <tspan fill="#86EFAC">"SRM IST, Tiruchirappalli"</tspan>,', 3),
-        ('  <tspan fill="#7DD3FC">cgpa</tspan>: <tspan fill="#FCD34D">8.09</tspan>,', 4),
-        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 5),
-        ('  <tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 6),
-        ('  <tspan fill="#7DD3FC">focus</tspan>: [', 7),
-        ('    <tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 8),
-        ('    <tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 9),
-        ('    <tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 10),
-        ('  ],', 11),
-        ('  <tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 12),
-        ('};', 13),
+        ('<tspan fill="#7DD3FC">education</tspan>: <tspan fill="#86EFAC">"B.Tech IT @ SRM IST"</tspan>,', 2),
+        ('<tspan fill="#7DD3FC">years</tspan>: <tspan fill="#86EFAC">"2024–2028"</tspan>,', 3),
+        ('<tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 4),
+        ('<tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
+        ('<tspan fill="#7DD3FC">focus</tspan>: [', 6),
+        ('<tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
+        ('<tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
+        ('<tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
+        ('],', 10),
+        ('<tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
+        ('};', 12),
     ]
     code_svg = []
     for txt, idx in code_lines:
-        ly = 96 + (idx - 1) * 18.2
-        indent = 20 if idx in (8, 9, 10) else (12 if idx in (2, 3, 4, 5, 6, 7, 11, 12) else 0)
+        ly = 104 + (idx - 1) * 24.0
+        indent = 32 if idx in (7, 8, 9) else (16 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
         code_svg.append(
-            f'<text x="330" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11.5">{idx:02d}</text>'
-            f'<text x="{354 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="11.8">{txt}</text>'
+            f'<text x="296" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="12.5">{idx:02d}</text>'
+            f'<text x="{324 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="13.5">{txt}</text>'
         )
 
     stats = [
@@ -217,14 +216,14 @@ def build_about() -> str:
     ]
     stat_svg = []
     for i, (val, unit, label, col) in enumerate(stats):
-        sy = 31 + i * 92
+        sy = 34 + i * 110
         stat_svg.append(
-            f'<rect x="742" y="{sy}" width="136" height="74" rx="10" fill="#17102E" stroke="{col}" stroke-width="1.6" opacity="0.95"/>'
-            f'<text x="810" y="{sy + 37}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="25" font-weight="800">{esc(val)}<tspan font-size="13.5" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
-            f'<text x="810" y="{sy + 58}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="600">{esc(label)}</text>'
+            f'<rect x="732" y="{sy}" width="146" height="92" rx="12" fill="#17102E" stroke="{col}" stroke-width="1.8" opacity="0.95"/>'
+            f'<text x="805" y="{sy + 46}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="29" font-weight="800">{esc(val)}<tspan font-size="15" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
+            f'<text x="805" y="{sy + 72}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="600">{esc(label)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST (2024–2028), CGPA 8.09/10, 6 built projects, 2 internships, graduating 2028">
   <defs>
     <linearGradient id="ab-wall" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#191136"/>
@@ -239,7 +238,7 @@ def build_about() -> str:
       <stop offset="100%" stop-color="#FCD34D"/>
     </linearGradient>
     <clipPath id="ab-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
-    <clipPath id="ab-win"><rect x="34" y="42" width="232" height="226" rx="6"/></clipPath>
+    <clipPath id="ab-win"><rect x="26" y="36" width="228" height="278" rx="6"/></clipPath>
   </defs>
   <style>{COMMON_CSS}</style>
   <g clip-path="url(#ab-clip)">
@@ -248,82 +247,71 @@ def build_about() -> str:
 
     <!-- Window overlooking moonlit skyline -->
     <g clip-path="url(#ab-win)">
-      <rect x="34" y="42" width="232" height="226" fill="url(#ab-sky)"/>
-      {stars_layer(266, 200, 18, 303, 165)}
-      {pixel_moon(112, 108, 30, "ab-m")}
-      {pixel_cloud(145, 118, 0.85, "#402675", 0.7)}
-      <g transform="translate(34, 0)">
-        {skyline_layer(232, 268, 77, 74, "#160D30", 88)}
+      <rect x="26" y="36" width="228" height="278" fill="url(#ab-sky)"/>
+      {stars_layer(254, 240, 20, 303, 195)}
+      {pixel_moon(106, 114, 32, "ab-m")}
+      {pixel_cloud(136, 126, 0.85, "#402675", 0.7)}
+      <g transform="translate(26, 46)">
+        {skyline_layer(228, 268, 77, 82, "#160D30", 88)}
       </g>
     </g>
     <!-- Window frame panes -->
-    <rect x="34" y="42" width="232" height="226" rx="6" fill="none" stroke="#4D3685" stroke-width="5"/>
-    <line x1="150" y1="42" x2="150" y2="268" stroke="#4D3685" stroke-width="4"/>
-    <line x1="34" y1="164" x2="266" y2="164" stroke="#4D3685" stroke-width="4"/>
-    <rect x="24" y="266" width="252" height="10" rx="2" fill="#3B2969"/>
+    <rect x="26" y="36" width="228" height="278" rx="6" fill="none" stroke="#4D3685" stroke-width="5"/>
+    <line x1="140" y1="36" x2="140" y2="314" stroke="#4D3685" stroke-width="4"/>
+    <line x1="26" y1="184" x2="254" y2="184" stroke="#4D3685" stroke-width="4"/>
+    <rect x="18" y="312" width="244" height="10" rx="2" fill="#3B2969"/>
 
     <!-- Desk surface -->
-    <rect x="0" y="316" width="724" height="96" fill="#2A1C3E"/>
-    <rect x="0" y="316" width="724" height="8" fill="#462F66"/>
+    <rect x="0" y="388" width="718" height="104" fill="#2A1C3E"/>
+    <rect x="0" y="388" width="718" height="8" fill="#462F66"/>
     <!-- Desk drawers -->
-    <rect x="34" y="336" width="160" height="60" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="98" y="362" width="32" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
-    <rect x="528" y="336" width="160" height="60" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
-    <rect x="592" y="362" width="32" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <rect x="26" y="410" width="166" height="64" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="92" y="438" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <rect x="524" y="410" width="166" height="64" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="590" y="438" width="34" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
 
-    <!-- Pixel coffee mug & mini plant on desk -->
+    <!-- Pixel coffee mug on desk -->
     <g shape-rendering="crispEdges">
-      <rect x="82" y="294" width="20" height="22" fill="#E9D5FF"/>
-      <rect x="102" y="300" width="6" height="10" fill="#E9D5FF"/>
-      <rect x="85" y="297" width="14" height="5" fill="#78350F"/>
-      <rect x="88" y="284" width="3" height="8" fill="#FFFFFF" opacity="0.45"/>
-      <rect x="94" y="280" width="3" height="10" fill="#FFFFFF" opacity="0.35"/>
-
-      <!-- Small potted plant -->
-      <rect x="616" y="294" width="24" height="22" fill="#C2410C"/>
-      <rect x="613" y="290" width="30" height="5" fill="#EA580C"/>
-      <rect x="622" y="276" width="12" height="14" fill="#10B981"/>
-      <rect x="616" y="280" width="6" height="8" fill="#34D399"/>
-      <rect x="634" y="278" width="6" height="9" fill="#34D399"/>
+      <rect x="54" y="364" width="22" height="24" fill="#E9D5FF"/>
+      <rect x="76" y="370" width="6" height="10" fill="#E9D5FF"/>
+      <rect x="57" y="367" width="16" height="5" fill="#78350F"/>
+      <rect x="60" y="352" width="3" height="9" fill="#FFFFFF" opacity="0.45"/>
+      <rect x="67" y="348" width="3" height="11" fill="#FFFFFF" opacity="0.35"/>
     </g>
 
-    <!-- Glowing floating code editor window -->
-    <rect x="316" y="42" width="398" height="292" rx="10" fill="#0F0B1F" stroke="{VIOLET}" stroke-width="2"/>
-    <rect x="316" y="42" width="398" height="30" rx="10" fill="#1E153B"/>
-    <rect x="316" y="60" width="398" height="12" fill="#1E153B"/>
-    <circle cx="336" cy="57" r="5" fill="{CORAL}"/>
-    <circle cx="352" cy="57" r="5" fill="{AMBER}"/>
-    <circle cx="368" cy="57" r="5" fill="{MINT}"/>
-    <text x="515" y="61" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="11.5">profile.ts &#8212; sriramprasath1209</text>
+    <!-- Larger glowing code editor window -->
+    <rect x="278" y="34" width="430" height="368" rx="12" fill="#0F0B1F" stroke="{VIOLET}" stroke-width="2.2"/>
+    <rect x="278" y="34" width="430" height="36" rx="12" fill="#1E153B"/>
+    <rect x="278" y="54" width="430" height="16" fill="#1E153B"/>
+    <circle cx="300" cy="52" r="6" fill="{CORAL}"/>
+    <circle cx="319" cy="52" r="6" fill="{AMBER}"/>
+    <circle cx="338" cy="52" r="6" fill="{MINT}"/>
+    <text x="493" y="56.5" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="13">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
-    <rect x="378" y="303" width="7" height="13" fill="{MINT}" class="blink"/>
+    <rect x="352" y="355" width="8" height="16" fill="{MINT}" class="blink"/>
 
-    <!-- Pixel developer silhouette with headphones (left side by the window, never covering code) -->
+    <!-- Stylized pixel developer silhouette with headphones (left side, never covering code) -->
     <g shape-rendering="crispEdges">
-      <!-- Hoodie shoulders -->
-      <rect x="136" y="328" width="112" height="84" rx="4" fill="#5B21B6"/>
-      <rect x="150" y="328" width="84" height="84" fill="#6D28D9"/>
-      <!-- Hood rim -->
-      <rect x="160" y="312" width="64" height="18" fill="#4C1D95"/>
-      <!-- Head -->
-      <rect x="168" y="268" width="48" height="46" fill="#3B234A"/>
-      <rect x="164" y="256" width="56" height="22" fill="#1E102E"/>
-      <rect x="168" y="250" width="48" height="10" fill="#1E102E"/>
-      <!-- Rim light from monitor (right) and moon (left) -->
-      <rect x="212" y="274" width="4" height="32" fill="{LAVENDER}" opacity="0.5"/>
-      <rect x="168" y="274" width="3" height="32" fill="{MOON_GOLD}" opacity="0.3"/>
+      <rect x="116" y="394" width="120" height="98" rx="4" fill="#5B21B6"/>
+      <rect x="130" y="394" width="92" height="98" fill="#6D28D9"/>
+      <rect x="142" y="376" width="68" height="20" fill="#4C1D95"/>
+      <rect x="150" y="330" width="52" height="48" fill="#3B234A"/>
+      <rect x="146" y="316" width="60" height="24" fill="#1E102E"/>
+      <rect x="150" y="310" width="52" height="10" fill="#1E102E"/>
+      <rect x="198" y="336" width="4" height="34" fill="{LAVENDER}" opacity="0.5"/>
+      <rect x="150" y="336" width="3" height="34" fill="{MOON_GOLD}" opacity="0.3"/>
       <!-- Headphones -->
-      <rect x="158" y="274" width="10" height="26" fill="{MINT}"/>
-      <rect x="216" y="274" width="10" height="26" fill="{MINT}"/>
-      <rect x="164" y="246" width="56" height="6" fill="{LAVENDER}"/>
-      <rect x="160" y="252" width="6" height="24" fill="{LAVENDER}"/>
-      <rect x="218" y="252" width="6" height="24" fill="{LAVENDER}"/>
+      <rect x="140" y="336" width="10" height="28" fill="{MINT}"/>
+      <rect x="202" y="336" width="10" height="28" fill="{MINT}"/>
+      <rect x="146" y="306" width="60" height="6" fill="{LAVENDER}"/>
+      <rect x="142" y="312" width="6" height="26" fill="{LAVENDER}"/>
+      <rect x="204" y="312" width="6" height="26" fill="{LAVENDER}"/>
     </g>
 
-    <!-- Soft ambient monitor light divider -->
-    <line x1="726" y1="18" x2="726" y2="394" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <!-- Soft divider -->
+    <line x1="720" y1="20" x2="720" y2="472" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
 
-    <!-- Right-side stat tiles -->
+    <!-- Right-side larger stat tiles -->
     {''.join(stat_svg)}
   </g>
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
