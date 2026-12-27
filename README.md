@@ -24,13 +24,14 @@
   <img src="./assets/about.svg" alt="About Sriramprasath R: B.Tech Information Technology at SRM IST Tiruchirappalli (2024–2028), CGPA 8.09/10, 7 public repos, 6 built projects, 5 certifications, graduating 2028" width="900" />
 </p>
 
-I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Institute of Science and Technology, Tiruchirappalli** (2024–2028, CGPA **8.09/10**), having completed an **Artificial Intelligence Virtual Internship at CodSoft**. I build practical software across local LLMs, ML classifiers, and full-stack web applications — open to **Software Engineering, Full-Stack, and AI/ML internships**.
+I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Institute of Science and Technology, Tiruchirappalli** (2024–2028, CGPA **8.09/10**). I am currently working offline as a **Developer Intern on the IIoT team at TVS Motor Company**, after completing an **Artificial Intelligence Virtual Internship at CodSoft**. I build practical software across local LLMs, ML classifiers, and full-stack web applications — open to **Software Engineering, Full-Stack, and AI/ML opportunities**.
 
 <details>
   <summary>Quick Profile Summary</summary>
   <ul>
     <li><strong>Degree:</strong> B.Tech Information Technology, SRM IST Tiruchirappalli (2024–2028 · CGPA 8.09/10)</li>
-    <li><strong>Internship:</strong> Artificial Intelligence Virtual Internship, CodSoft (completed)</li>
+    <li><strong>Current Internship:</strong> Developer Intern (Offline), TVS Motor Company — IIoT Team (ongoing)</li>
+    <li><strong>Previous Internship:</strong> Artificial Intelligence Virtual Internship, CodSoft (completed)</li>
     <li><strong>Open To:</strong> Software Engineering, Full-Stack &amp; AI/ML Internships</li>
     <li><strong>Contact:</strong> <a href="mailto:sriramprasath1209@gmail.com">sriramprasath1209@gmail.com</a></li>
   </ul>
@@ -111,12 +112,17 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Experience & Journey
 
 <p align="center">
-  <img src="./assets/experience.svg" alt="Journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Completed AI Virtual Internship at CodSoft, 2028 Graduation and Internship target" width="900" />
+  <img src="./assets/experience.svg" alt="Journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Completed AI Virtual Internship at CodSoft, Ongoing offline Developer Internship at TVS Motor Company IIoT team, 2028 Graduation" width="900" />
 </p>
 
 <details>
   <summary>SRM IST Tiruchirappalli · B.Tech IT (2024–2028)</summary>
   <p>Pursuing Bachelor of Technology in Information Technology with a CGPA of <strong>8.09/10</strong>, building projects across Python, full-stack web engineering, and applied AI/ML.</p>
+</details>
+
+<details>
+  <summary>TVS Motor Company · Developer Intern, IIoT Team (Ongoing · Offline)</summary>
+  <p>Currently working offline (on-site) as a Developer Intern with the Industrial IoT (IIoT) team at TVS Motor Company.</p>
 </details>
 
 <details>

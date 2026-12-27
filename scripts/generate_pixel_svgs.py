@@ -190,22 +190,23 @@ def build_about() -> str:
         ('  <tspan fill="#7DD3FC">degree</tspan>: <tspan fill="#86EFAC">"B.Tech IT (2024–2028)"</tspan>,', 2),
         ('  <tspan fill="#7DD3FC">college</tspan>: <tspan fill="#86EFAC">"SRM IST, Tiruchirappalli"</tspan>,', 3),
         ('  <tspan fill="#7DD3FC">cgpa</tspan>: <tspan fill="#FCD34D">8.09</tspan>,', 4),
-        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 5),
-        ('  <tspan fill="#7DD3FC">focus</tspan>: [', 6),
-        ('    <tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
-        ('    <tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
-        ('    <tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
-        ('  ],', 10),
-        ('  <tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
-        ('};', 12),
+        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"TVS Motor · IIoT (ongoing)"</tspan>,', 5),
+        ('  <tspan fill="#7DD3FC">prev</tspan>: <tspan fill="#86EFAC">"CodSoft AI (completed)"</tspan>,', 6),
+        ('  <tspan fill="#7DD3FC">focus</tspan>: [', 7),
+        ('    <tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 8),
+        ('    <tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 9),
+        ('    <tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 10),
+        ('  ],', 11),
+        ('  <tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 12),
+        ('};', 13),
     ]
     code_svg = []
     for txt, idx in code_lines:
-        ly = 88 + idx * 19.5
-        indent = 20 if idx in (7, 8, 9) else (12 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        ly = 96 + (idx - 1) * 18.2
+        indent = 20 if idx in (8, 9, 10) else (12 if idx in (2, 3, 4, 5, 6, 7, 11, 12) else 0)
         code_svg.append(
             f'<text x="330" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11.5">{idx:02d}</text>'
-            f'<text x="{354 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="12">{txt}</text>'
+            f'<text x="{354 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="11.8">{txt}</text>'
         )
 
     stats = [
@@ -296,7 +297,7 @@ def build_about() -> str:
     <circle cx="368" cy="57" r="5" fill="{MINT}"/>
     <text x="515" y="61" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="11.5">profile.ts &#8212; sriramprasath1209</text>
     {''.join(code_svg)}
-    <rect x="378" y="311" width="7" height="13" fill="{MINT}" class="blink"/>
+    <rect x="378" y="303" width="7" height="13" fill="{MINT}" class="blink"/>
 
     <!-- Pixel developer silhouette with headphones (left side by the window, never covering code) -->
     <g shape-rendering="crispEdges">
@@ -687,27 +688,31 @@ def build_projects() -> dict[str, str]:
 # 5. EXPERIENCE & JOURNEY (Pixel Buildings + Crane + Year Pills + Cards)
 # ==============================================================================
 def build_experience() -> str:
-    w, h = 900, 392
+    w, h = 900, 396
+    card_w = 204
+    gap = 12
+    start_x = 24
     cards = [
-        (32, "2024", VIOLET, "B.Tech Information Technology", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
-        (316, "COMPLETED", MINT, "AI Virtual Internship", "CodSoft", "Completed", "applied AI projects"),
-        (600, "2028", AMBER, "Next Stop: Internship", "Target · Graduation 2028", "Open", "SWE · Full-Stack · AI/ML"),
+        ("2024", VIOLET, "B.Tech IT (2024–28)", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
+        ("COMPLETED", CYAN, "AI Virtual Internship", "CodSoft", "Completed", "applied AI projects"),
+        ("ONGOING", MINT, "Developer Intern", "TVS Motor · IIoT Team", "Active", "offline · on-site"),
+        ("2028", AMBER, "Next Stop", "Graduation · 2028", "Open", "SWE · Full-Stack · AI/ML"),
     ]
     card_svg = []
-    for cx, year, col, role, org, big, sub in cards:
-        # Year pill above card on timeline line
+    for i, (pill, col, role, org, big, sub) in enumerate(cards):
+        cx = start_x + i * (card_w + gap)
+        mid = cx + card_w / 2
         card_svg.append(
-            f'<rect x="{cx + 80}" y="218" width="108" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
-            f'<text x="{cx + 134}" y="234.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11.5" font-weight="800">{esc(year)}</text>'
-            # Milestone card
-            f'<rect x="{cx}" y="256" width="268" height="110" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5" opacity="0.96"/>'
-            f'<text x="{cx + 134}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13.5" font-weight="700">{esc(role)}</text>'
-            f'<text x="{cx + 134}" y="298" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(org)}</text>'
-            f'<text x="{cx + 134}" y="330" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="24" font-weight="800">{esc(big)}</text>'
-            f'<text x="{cx + 134}" y="350" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11">{esc(sub)}</text>'
+            f'<rect x="{mid - 50:.1f}" y="218" width="100" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
+            f'<text x="{mid:.1f}" y="234.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">{esc(pill)}</text>'
+            f'<rect x="{cx}" y="256" width="{card_w}" height="114" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5" opacity="0.96"/>'
+            f'<text x="{mid:.1f}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="700">{esc(role)}</text>'
+            f'<text x="{mid:.1f}" y="298" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11">{esc(org)}</text>'
+            f'<text x="{mid:.1f}" y="331" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="21.5" font-weight="800">{esc(big)}</text>'
+            f'<text x="{mid:.1f}" y="352" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.2">{esc(sub)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, 2028 Graduation and Internship target">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, Ongoing offline Developer Internship at TVS Motor Company IIoT team, 2028 Graduation">
   <defs>
     <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
@@ -724,68 +729,88 @@ def build_experience() -> str:
   <g clip-path="url(#ex-clip)">
     <rect width="{w}" height="{h}" fill="url(#ex-sky)"/>
     {stars_layer(w, h, 38, 707, 175)}
-    {pixel_moon(308, 56, 25, "ex-m")}
-    {pixel_cloud(110, 48, 0.9, "#2E1D5C", 0.65)}
-    {pixel_cloud(600, 42, 0.95, "#2E1D5C", 0.65)}
+    {pixel_moon(236, 52, 23, "ex-m")}
+    {pixel_cloud(84, 42, 0.85, "#2E1D5C", 0.65)}
+    {pixel_cloud(634, 40, 0.9, "#2E1D5C", 0.65)}
 
     <!-- Building 1: SRM IST Academic Campus -->
     <g shape-rendering="crispEdges">
-      <rect x="76" y="106" width="180" height="106" fill="#231747"/>
-      <rect x="66" y="96" width="200" height="12" fill="#3B2770"/>
-      <polygon points="66,96 166,64 266,96" fill="#2D1C5B"/>
-      <rect x="92" y="122" width="148" height="22" fill="#120B24"/>
-      <text x="166" y="137" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">SRM IST</text>
-      <!-- glowing windows -->
-      <rect x="94" y="158" width="18" height="22" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="128" y="158" width="18" height="22" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="186" y="158" width="18" height="22" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="220" y="158" width="18" height="22" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="156" y="166" width="20" height="46" fill="#4C2E85"/>
+      <rect x="46" y="110" width="160" height="102" fill="#231747"/>
+      <rect x="38" y="100" width="176" height="12" fill="#3B2770"/>
+      <polygon points="38,100 126,68 214,100" fill="#2D1C5B"/>
+      <rect x="62" y="124" width="128" height="22" fill="#120B24"/>
+      <text x="126" y="139" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">SRM IST</text>
+      <rect x="64" y="158" width="16" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="94" y="158" width="16" height="20" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="142" y="158" width="16" height="20" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="172" y="158" width="16" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="116" y="166" width="20" height="46" fill="#4C2E85"/>
     </g>
 
-    <!-- Building 2: CodSoft AI Lab + Crane -->
+    <!-- Building 2: CodSoft AI Lab (Completed) -->
     <g shape-rendering="crispEdges">
-      <!-- Pixel crane neatly positioned between CodSoft and Next Stop -->
-      <rect x="572" y="64" width="6" height="148" fill="{AMBER}"/>
-      <rect x="524" y="64" width="64" height="6" fill="{AMBER}"/>
-      <rect x="528" y="70" width="2" height="24" fill="{TEXT_MUTED}"/>
-      <rect x="522" y="94" width="14" height="10" fill="{MINT}"/>
-
-      <rect x="372" y="94" width="150" height="118" fill="#1F2448"/>
-      <rect x="364" y="84" width="166" height="12" fill="#31417A"/>
-      <rect x="392" y="114" width="110" height="24" fill="#10132B"/>
-      <text x="447" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">CODSOFT AI</text>
-      <rect x="392" y="152" width="16" height="16" fill="{MINT}" opacity="0.75"/>
-      <rect x="422" y="152" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="452" y="152" width="16" height="16" fill="{MINT}" opacity="0.75"/>
-      <rect x="482" y="152" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="392" y="180" width="16" height="16" fill="{CYAN}" opacity="0.6"/>
-      <rect x="422" y="180" width="16" height="16" fill="{LAVENDER}" opacity="0.7"/>
-      <rect x="452" y="180" width="16" height="16" fill="{CYAN}" opacity="0.6"/>
-      <rect x="482" y="180" width="16" height="16" fill="{LAVENDER}" opacity="0.7"/>
+      <rect x="272" y="106" width="140" height="106" fill="#1F2448"/>
+      <rect x="264" y="96" width="156" height="12" fill="#31417A"/>
+      <rect x="288" y="120" width="108" height="22" fill="#10132B"/>
+      <text x="342" y="135" text-anchor="middle" fill="{CYAN}" font-family='{FONT_MONO}' font-size="11" font-weight="700">CODSOFT AI</text>
+      <rect x="290" y="154" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="318" y="154" width="16" height="16" fill="{LAVENDER}" opacity="0.75"/>
+      <rect x="348" y="154" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="376" y="154" width="16" height="16" fill="{LAVENDER}" opacity="0.75"/>
+      <rect x="290" y="180" width="16" height="16" fill="{VIOLET}" opacity="0.6"/>
+      <rect x="318" y="180" width="16" height="16" fill="{CYAN}" opacity="0.65"/>
+      <rect x="348" y="180" width="16" height="16" fill="{VIOLET}" opacity="0.6"/>
+      <rect x="376" y="180" width="16" height="16" fill="{CYAN}" opacity="0.65"/>
     </g>
 
-    <!-- Building 3: Future Software Tower -->
+    <!-- Building 3: TVS Motor Company · IIoT Factory/Plant + Crane (Ongoing) -->
     <g shape-rendering="crispEdges">
-      <rect x="650" y="78" width="168" height="134" fill="#2A1A4F"/>
-      <rect x="676" y="54" width="116" height="24" fill="#3B2470"/>
-      <rect x="732" y="34" width="4" height="20" fill="{LAVENDER}"/>
-      <rect x="730" y="30" width="8" height="6" fill="{AMBER}"/>
-      <rect x="668" y="96" width="132" height="24" fill="#120B24"/>
-      <text x="734" y="112" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">NEXT STOP</text>
-      <rect x="672" y="136" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
-      <rect x="708" y="136" width="18" height="18" fill="{PINK}" opacity="0.7"/>
-      <rect x="744" y="136" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
-      <rect x="780" y="136" width="18" height="18" fill="{PINK}" opacity="0.7"/>
-      <rect x="672" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
-      <rect x="708" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
-      <rect x="744" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
-      <rect x="780" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+      <!-- Industrial IIoT signal tower -->
+      <rect x="596" y="54" width="4" height="44" fill="{MINT}"/>
+      <rect x="592" y="50" width="12" height="6" fill="{AMBER}"/>
+      <circle cx="598" cy="52" r="14" fill="{MINT}" opacity="0.16"/>
+      <!-- Factory saw-tooth roof -->
+      <polygon points="478,98 510,76 510,98 542,76 542,98 574,76 574,98" fill="#134E4A"/>
+      <rect x="478" y="96" width="160" height="116" fill="#183244"/>
+      <rect x="472" y="92" width="172" height="8" fill="#0F766E"/>
+      <rect x="492" y="114" width="132" height="24" fill="#0A1A26"/>
+      <text x="558" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11" font-weight="700">TVS MOTOR &#183; IIoT</text>
+      <rect x="494" y="152" width="18" height="18" fill="{MINT}" opacity="0.85"/>
+      <rect x="530" y="152" width="18" height="18" fill="{AMBER}" opacity="0.75"/>
+      <rect x="566" y="152" width="18" height="18" fill="{MINT}" opacity="0.85"/>
+      <rect x="602" y="152" width="18" height="18" fill="{CYAN}" opacity="0.75"/>
+      <rect x="494" y="180" width="18" height="18" fill="{CYAN}" opacity="0.6"/>
+      <rect x="530" y="180" width="18" height="18" fill="{MINT}" opacity="0.7"/>
+      <rect x="566" y="180" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+      <rect x="602" y="180" width="18" height="18" fill="{MINT}" opacity="0.65"/>
+      <!-- Crane between TVS & Next Stop -->
+      <rect x="652" y="64" width="5" height="148" fill="{AMBER}"/>
+      <rect x="622" y="64" width="46" height="5" fill="{AMBER}"/>
+      <rect x="626" y="69" width="2" height="22" fill="{TEXT_MUTED}"/>
+      <rect x="620" y="91" width="14" height="9" fill="{MINT}"/>
+    </g>
+
+    <!-- Building 4: Next Stop / Future Tower -->
+    <g shape-rendering="crispEdges">
+      <rect x="702" y="84" width="144" height="128" fill="#2A1A4F"/>
+      <rect x="726" y="60" width="96" height="24" fill="#3B2470"/>
+      <rect x="772" y="42" width="4" height="18" fill="{LAVENDER}"/>
+      <rect x="770" y="38" width="8" height="6" fill="{AMBER}"/>
+      <rect x="716" y="100" width="116" height="22" fill="#120B24"/>
+      <text x="774" y="115" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">NEXT STOP</text>
+      <rect x="720" y="138" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
+      <rect x="750" y="138" width="18" height="18" fill="{PINK}" opacity="0.7"/>
+      <rect x="780" y="138" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
+      <rect x="810" y="138" width="18" height="18" fill="{PINK}" opacity="0.7"/>
+      <rect x="720" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
+      <rect x="750" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+      <rect x="780" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
+      <rect x="810" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
     </g>
 
     <!-- Connecting horizontal timeline -->
-    <rect x="0" y="210" width="{w}" height="182" fill="#110B22"/>
-    <line x1="60" y1="230" x2="840" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
+    <rect x="0" y="210" width="{w}" height="186" fill="#110B22"/>
+    <line x1="42" y1="230" x2="858" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
 
     {''.join(card_svg)}
   </g>
