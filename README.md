@@ -178,7 +178,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Currently Exploring
 
 <p align="center">
-  <img src="./assets/exploring.svg" alt="Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML & NLP" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/5a5f0a56ad08f1c994b3beea7ab4b78a49942fd8/assets/exploring.svg" alt="Animated Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML & NLP" width="900" />
 </p>
 
 ## GitHub Activity
