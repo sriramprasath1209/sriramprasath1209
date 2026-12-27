@@ -1392,111 +1392,374 @@ def build_projects() -> dict[str, str]:
 # 5. EXPERIENCE & JOURNEY (Pixel Buildings + Crane + Year Pills + Cards)
 # ==============================================================================
 def build_experience() -> str:
-    w, h = 900, 396
+    w, h = 900, 430
     card_w = 256
     gap = 30
     start_x = 36
     cards = [
-        ("2024", VIOLET, "B.Tech IT (2024–28)", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
-        ("COMPLETED", CYAN, "AI Virtual Internship", "CodSoft", "Completed", "applied AI projects"),
-        ("ONGOING", MINT, "Developer Intern", "TVS Motor · IIoT Team", "Active", "offline · on-site"),
+        ("2024", VIOLET, "SRM IST, TIRUCHIRAPPALLI", "B.Tech IT (2024–28)", "8.09 /10", "current CGPA"),
+        ("COMPLETED", CYAN, "CODSOFT", "AI Virtual Internship", "Completed", "applied AI projects"),
+        ("ONGOING", MINT, "TVS MOTOR · IIoT TEAM", "Developer Intern", "Active", "offline · on-site"),
     ]
     card_svg = []
-    for i, (pill, col, role, org, big, sub) in enumerate(cards):
+    for i, (pill, col, org, role, big, sub) in enumerate(cards):
         cx = start_x + i * (card_w + gap)
         mid = cx + card_w / 2
         card_svg.append(
-            f'<rect x="{mid - 56:.1f}" y="218" width="112" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
-            f'<text x="{mid:.1f}" y="234.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">{esc(pill)}</text>'
-            f'<rect x="{cx}" y="256" width="{card_w}" height="114" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5" opacity="0.96"/>'
-            f'<text x="{mid:.1f}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14" font-weight="700">{esc(role)}</text>'
-            f'<text x="{mid:.1f}" y="299" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(org)}</text>'
-            f'<text x="{mid:.1f}" y="332" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="22.5" font-weight="800">{esc(big)}</text>'
-            f'<text x="{mid:.1f}" y="353" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.5">{esc(sub)}</text>'
+            f'<line x1="{mid:.1f}" y1="290" x2="{mid:.1f}" y2="304" stroke="{col}" stroke-width="2.5"/>'
+            f'<rect x="{mid - 56:.1f}" y="266" width="112" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
+            f'<text x="{mid:.1f}" y="282.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">{esc(pill)}</text>'
+            f'<rect x="{cx}" y="304" width="{card_w}" height="108" rx="11" fill="#150F2B" stroke="{col}" stroke-width="1.6" opacity="0.97"/>'
+            f'<text x="{mid:.1f}" y="325" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="10.2" font-weight="700" letter-spacing="0.4">{esc(org)}</text>'
+            f'<text x="{mid:.1f}" y="346" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14.5" font-weight="700">{esc(role)}</text>'
+            f'<text x="{mid:.1f}" y="378" text-anchor="middle" fill="{AMBER if i == 0 else col}" font-family=\'{FONT_SANS}\' font-size="22.5" font-weight="800">{esc(big)}</text>'
+            f'<text x="{mid:.1f}" y="398" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.5">{esc(sub)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, Ongoing offline Developer Internship at TVS Motor Company IIoT team">
+    # Neural-network mini graph nodes inside CodSoft AI facade (box x=394..478, y=118..162)
+    nn_cols = [
+        [(406, 128), (406, 140), (406, 152)],
+        [(436, 124), (436, 135), (436, 146), (436, 157)],
+        [(466, 128), (466, 140), (466, 152)],
+    ]
+    nn_edges = []
+    for x1, y1 in nn_cols[0]:
+        for x2, y2 in nn_cols[1]:
+            nn_edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#7C5CFF" stroke-width="0.9" opacity="0.5"/>')
+    for x1, y1 in nn_cols[1]:
+        for x2, y2 in nn_cols[2]:
+            nn_edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#38BDF8" stroke-width="0.9" opacity="0.5"/>')
+    nn_nodes = []
+    for ci, col_pts in enumerate(nn_cols):
+        for ri, (nx, ny) in enumerate(col_pts):
+            ncol = AMBER if ci == 0 else (PINK if ci == 1 else CYAN)
+            delay = f"{(ci * 0.45 + ri * 0.25):.2f}s"
+            nn_nodes.append(
+                f'<rect x="{nx - 2.5:.1f}" y="{ny - 2.5:.1f}" width="5" height="5" fill="{ncol}" opacity="0.85" class="ex-nn" style="animation-delay: {delay};"/>'
+            )
+
+    # Warm glowing streetlights along sidewalk (y=220)
+    lamps = []
+    for lx in (42, 306, 622, 862):
+        lamps.append(
+            f'<g shape-rendering="crispEdges">'
+            f'<polygon points="{lx - 2},180 {lx + 2},180 {lx + 18},220 {lx - 18},220" fill="{MOON_GOLD}" opacity="0.09"/>'
+            f'<rect x="{lx - 1.5:.1f}" y="180" width="3" height="40" fill="#6D5A9A"/>'
+            f'<rect x="{lx - 5}" y="176" width="10" height="4" fill="{MOON_GOLD}" opacity="0.92" class="ex-lamp"/>'
+            f'<rect x="{lx - 4}" y="218" width="8" height="3" fill="#46356B"/>'
+            f'</g>'
+        )
+
+    ex_css = COMMON_CSS + """
+    .ex-cloud-a { animation: ex-ca 22s ease-in-out infinite alternate; }
+    .ex-cloud-b { animation: ex-cb 28s ease-in-out infinite alternate; }
+    .ex-cloud-c { animation: ex-cc 32s ease-in-out infinite alternate; }
+    @keyframes ex-ca { from { transform: translateX(-20px); } to { transform: translateX(34px); } }
+    @keyframes ex-cb { from { transform: translateX(26px); } to { transform: translateX(-26px); } }
+    @keyframes ex-cc { from { transform: translateX(-16px); } to { transform: translateX(24px); } }
+
+    .ex-moon-halo { animation: ex-mh 5.5s ease-in-out infinite alternate; transform-origin: 256px 56px; }
+    @keyframes ex-mh { from { opacity: 0.08; transform: scale(0.95); } to { opacity: 0.19; transform: scale(1.08); } }
+
+    .win-a { animation: ex-wg 4.2s ease-in-out infinite alternate; }
+    .win-b { animation: ex-wg 6.0s ease-in-out infinite alternate-reverse; }
+    @keyframes ex-wg { from { opacity: 0.25; } to { opacity: 0.96; } }
+    .beacon { animation: ex-bc 2.0s ease-in-out infinite; }
+    @keyframes ex-bc { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+    /* Driving pixel car along road (starts visible on-screen via negative delay) */
+    .ex-car { animation: ex-drive 11s linear -3.4s infinite; }
+    @keyframes ex-drive {
+      0%   { transform: translateX(-95px); }
+      100% { transform: translateX(990px); }
+    }
+
+    /* Tower crane sliding trolley and hoisting container */
+    .ex-trolley { animation: ex-trol 7.2s ease-in-out infinite alternate; }
+    @keyframes ex-trol {
+      0%   { transform: translateX(0px); }
+      100% { transform: translateX(-34px); }
+    }
+    .ex-hoist { animation: ex-updown 3.6s ease-in-out infinite alternate; }
+    @keyframes ex-updown {
+      0%   { transform: translateY(0px); }
+      100% { transform: translateY(18px); }
+    }
+
+    /* Rising smoke puffs from TVS Motor factory chimneys */
+    .ex-smk-1 { opacity: 0.0; transform-box: fill-box; transform-origin: center; animation: ex-smoke 3.6s ease-out -0.6s infinite; }
+    .ex-smk-2 { opacity: 0.0; transform-box: fill-box; transform-origin: center; animation: ex-smoke 3.6s ease-out -1.8s infinite; }
+    .ex-smk-3 { opacity: 0.0; transform-box: fill-box; transform-origin: center; animation: ex-smoke 3.6s ease-out -2.8s infinite; }
+    @keyframes ex-smoke {
+      0%   { transform: translate(0px, 0px) scale(0.75); opacity: 0; }
+      18%  { opacity: 0.62; }
+      100% { transform: translate(22px, -38px) scale(1.6); opacity: 0; }
+    }
+
+    /* Expanding IIoT radar rings radiating from TVS signal tower */
+    .ex-rad-1 { transform-origin: 794px 48px; opacity: 0; animation: ex-radar 3.2s ease-out -0.4s infinite; }
+    .ex-rad-2 { transform-origin: 794px 48px; opacity: 0; animation: ex-radar 3.2s ease-out -1.46s infinite; }
+    .ex-rad-3 { transform-origin: 794px 48px; opacity: 0; animation: ex-radar 3.2s ease-out -2.52s infinite; }
+    @keyframes ex-radar {
+      0%   { transform: scale(0.28); opacity: 0.88; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Animated neural network nodes in CodSoft AI facade */
+    .ex-nn { opacity: 0.45; animation: ex-nnp 2.2s ease-in-out infinite alternate both; }
+    @keyframes ex-nnp { from { opacity: 0.28; } to { opacity: 1; } }
+
+    /* Rooftop neon code sign gentle pulse */
+    .ex-code-glow { animation: ex-cg 3.6s ease-in-out infinite alternate; }
+    @keyframes ex-cg { from { opacity: 0.72; } to { opacity: 1; } }
+
+    /* Factory overhead hoist subtle lateral slide inside bay */
+    .ex-gantry { animation: ex-gnt 4.6s ease-in-out infinite alternate; }
+    @keyframes ex-gnt { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+
+    /* Streetlamp subtle warm flicker */
+    .ex-lamp { animation: ex-lmp 4.5s ease-in-out infinite alternate; }
+    @keyframes ex-lmp { from { opacity: 0.78; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ex-cloud-a, .ex-cloud-b, .ex-cloud-c, .ex-moon-halo, .win-a, .win-b,
+      .beacon, .ex-car, .ex-trolley, .ex-hoist, .ex-smk-1, .ex-smk-2, .ex-smk-3,
+      .ex-rad-1, .ex-rad-2, .ex-rad-3, .ex-nn, .ex-code-glow, .ex-gantry, .ex-lamp {
+        animation: none;
+      }
+      .ex-car { transform: translateX(180px); }
+      .ex-smk-1, .ex-smk-2, .ex-smk-3 { opacity: 0; }
+      .ex-rad-1 { opacity: 0.4; transform: scale(0.75); }
+      .ex-rad-2 { opacity: 0.25; transform: scale(1.25); }
+      .ex-rad-3 { opacity: 0; }
+    }
+    """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Animated journey timeline: 2024 SRM IST B.Tech IT, Completed CodSoft AI Virtual Internship, Ongoing offline Developer Internship at TVS Motor Company IIoT team">
   <defs>
     <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
-      <stop offset="70%" stop-color="#1E1340"/>
-      <stop offset="100%" stop-color="#2D1B5A"/>
+      <stop offset="62%" stop-color="#1E1340"/>
+      <stop offset="100%" stop-color="#2E1C5E"/>
     </linearGradient>
     <linearGradient id="ex-m-moon" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#FFFBEB"/>
       <stop offset="100%" stop-color="#FCD34D"/>
     </linearGradient>
+    <linearGradient id="ex-beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#FEF3C7" stop-opacity="0"/>
+    </linearGradient>
     <clipPath id="ex-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="ex-road-clip"><rect x="0" y="218" width="{w}" height="46"/></clipPath>
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{ex_css}</style>
   <g clip-path="url(#ex-clip)">
-    <rect width="{w}" height="{h}" fill="url(#ex-sky)"/>
-    {stars_layer(w, h, 38, 707, 175)}
-    {pixel_moon(306, 52, 23, "ex-m")}
-    {pixel_cloud(54, 42, 0.85, "#2E1D5C", 0.65)}
-    {pixel_cloud(562, 40, 0.9, "#2E1D5C", 0.65)}
+    <!-- Night sky -->
+    <rect width="{w}" height="226" fill="url(#ex-sky)"/>
+    {stars_layer(w, 185, 48, 707, 170)}
 
-    <!-- Building 1: SRM IST Academic Campus (center 164) -->
+    <!-- Drifting parallax clouds & moon with breathing halo -->
+    <circle cx="256" cy="56" r="52" fill="#C4B5FD" opacity="0.11" class="ex-moon-halo"/>
+    {pixel_moon(256, 56, 25, "ex-m")}
+    <g class="ex-cloud-a">{pixel_cloud(64, 38, 0.95, "#36226A", 0.72)}</g>
+    <g class="ex-cloud-b">{pixel_cloud(208, 28, 0.8, "#3F2978", 0.68)}</g>
+    <g class="ex-cloud-c">{pixel_cloud(468, 34, 0.9, "#342166", 0.65)}</g>
+    <g class="ex-cloud-b">{pixel_cloud(662, 42, 0.85, "#321F62", 0.62)}</g>
+
+    <!-- Distant city skyline silhouette -->
+    {skyline_layer(w, 224, 49, 70, "#1A1038", 15, animate=True)}
+
+    <!-- Sidewalk curb behind road -->
+    <rect x="0" y="218" width="{w}" height="10" fill="#503E78"/>
+    <rect x="0" y="218" width="{w}" height="2.5" fill="#8B75B8" opacity="0.65"/>
+
+    <!-- ==================== BUILDING 1: SRM IST (center 164) ==================== -->
     <g shape-rendering="crispEdges">
-      <rect x="76" y="110" width="176" height="102" fill="#231747"/>
-      <rect x="66" y="100" width="196" height="12" fill="#3B2770"/>
-      <polygon points="66,100 164,66 262,100" fill="#2D1C5B"/>
-      <rect x="96" y="124" width="136" height="22" fill="#120B24"/>
-      <text x="164" y="139" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700">SRM IST</text>
-      <rect x="96" y="158" width="18" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="126" y="158" width="18" height="20" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="184" y="158" width="18" height="20" fill="{VIOLET}" opacity="0.7"/>
-      <rect x="214" y="158" width="18" height="20" fill="{MOON_GOLD}" opacity="0.7"/>
-      <rect x="154" y="166" width="20" height="46" fill="#4C2E85"/>
+      <!-- Subtle cupola clock tower -->
+      <rect x="148" y="64" width="32" height="26" fill="#2F1E5E"/>
+      <rect x="144" y="60" width="40" height="5" fill="#4C348F"/>
+      <circle cx="164" cy="76" r="7" fill="#120B24" stroke="{MOON_GOLD}" stroke-width="1.4"/>
+      <line x1="164" y1="76" x2="164" y2="71.5" stroke="{MOON_GOLD}" stroke-width="1.3"/>
+      <line x1="164" y1="76" x2="168" y2="76" stroke="{AMBER}" stroke-width="1.3"/>
+      <!-- Pitched campus roof + main body -->
+      <polygon points="58,126 164,84 270,126" fill="#321F66"/>
+      <rect x="60" y="122" width="208" height="8" fill="#4F3591"/>
+      <rect x="68" y="130" width="192" height="90" fill="#25184B"/>
+      <!-- Neon framed signboard -->
+      <rect x="92" y="140" width="144" height="24" rx="5" fill="#120B24" stroke="{LAVENDER}" stroke-width="1.8"/>
+      <text x="164" y="156" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700" letter-spacing="1.2">SRM IST</text>
+      <!-- Illuminated windows + double entrance -->
+      <rect x="82" y="176" width="18" height="20" fill="{MOON_GOLD}" opacity="0.82" class="win-a"/>
+      <rect x="108" y="176" width="18" height="20" fill="{VIOLET}" opacity="0.72" class="win-b"/>
+      <rect x="134" y="176" width="14" height="20" fill="{MOON_GOLD}" opacity="0.78" class="win-b"/>
+      <rect x="180" y="176" width="14" height="20" fill="{VIOLET}" opacity="0.78" class="win-a"/>
+      <rect x="202" y="176" width="18" height="20" fill="{MOON_GOLD}" opacity="0.82" class="win-b"/>
+      <rect x="228" y="176" width="18" height="20" fill="{LAVENDER}" opacity="0.72" class="win-a"/>
+      <rect x="152" y="182" width="24" height="38" fill="#3E2878"/>
+      <rect x="155" y="186" width="8" height="34" fill="#D8B4FE" opacity="0.75"/>
+      <rect x="165" y="186" width="8" height="34" fill="#D8B4FE" opacity="0.75"/>
+      <rect x="78" y="203" width="18" height="12" fill="{AMBER}" opacity="0.6" class="win-b"/>
+      <rect x="232" y="203" width="18" height="12" fill="{AMBER}" opacity="0.6" class="win-a"/>
     </g>
 
-    <!-- Building 2: CodSoft AI Lab (Completed, center 450) -->
+    <!-- ==================== BUILDING 2: CODSOFT AI (center 436) ==================== -->
     <g shape-rendering="crispEdges">
-      <rect x="368" y="106" width="164" height="106" fill="#1F2448"/>
-      <rect x="358" y="96" width="184" height="12" fill="#31417A"/>
-      <rect x="388" y="120" width="124" height="22" fill="#10132B"/>
-      <text x="450" y="135" text-anchor="middle" fill="{CYAN}" font-family='{FONT_MONO}' font-size="11" font-weight="700">CODSOFT AI</text>
-      <rect x="387" y="154" width="18" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="423" y="154" width="18" height="16" fill="{LAVENDER}" opacity="0.75"/>
-      <rect x="459" y="154" width="18" height="16" fill="{CYAN}" opacity="0.75"/>
-      <rect x="495" y="154" width="18" height="16" fill="{LAVENDER}" opacity="0.75"/>
-      <rect x="387" y="180" width="18" height="16" fill="{VIOLET}" opacity="0.6"/>
-      <rect x="423" y="180" width="18" height="16" fill="{CYAN}" opacity="0.65"/>
-      <rect x="459" y="180" width="18" height="16" fill="{VIOLET}" opacity="0.6"/>
-      <rect x="495" y="180" width="18" height="16" fill="{CYAN}" opacity="0.65"/>
+      <!-- Rooftop glowing </> neon sign -->
+      <rect x="394" y="72" width="84" height="34" rx="5" fill="#171230" stroke="{LAVENDER}" stroke-width="1.8"/>
+      <text x="436" y="96" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="21" font-weight="800" class="ex-code-glow">&lt;/&gt;</text>
+      <!-- Building body -->
+      <rect x="360" y="106" width="152" height="114" fill="#202148"/>
+      <rect x="354" y="104" width="164" height="6" fill="#3D4C8A"/>
+      <!-- Live neural-network display panel -->
+      <rect x="394" y="118" width="84" height="44" rx="3" fill="#110D28" stroke="#5A459E" stroke-width="1.2"/>
+      {''.join(nn_edges)}
+      {''.join(nn_nodes)}
+      <!-- Accent LED strips beside NN panel -->
+      <rect x="372" y="124" width="6" height="8" fill="{MINT}" opacity="0.85" class="win-a"/>
+      <rect x="372" y="140" width="6" height="8" fill="{AMBER}" opacity="0.75" class="win-b"/>
+      <rect x="372" y="156" width="6" height="8" fill="{CYAN}" opacity="0.8" class="win-a"/>
+      <rect x="494" y="124" width="6" height="8" fill="{CYAN}" opacity="0.85" class="win-b"/>
+      <rect x="494" y="140" width="6" height="8" fill="{MINT}" opacity="0.8" class="win-a"/>
+      <rect x="494" y="156" width="6" height="8" fill="{PINK}" opacity="0.75" class="win-b"/>
+      <!-- Neon framed signboard -->
+      <rect x="374" y="170" width="124" height="22" rx="5" fill="#10132B" stroke="{CYAN}" stroke-width="1.8"/>
+      <text x="436" y="185" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_MONO}' font-size="11" font-weight="700" letter-spacing="0.8">CODSOFT AI</text>
+      <!-- Entrance & bottom windows -->
+      <rect x="422" y="196" width="28" height="24" fill="#3A3168"/>
+      <rect x="425" y="199" width="10" height="21" fill="#BAE6FD" opacity="0.72"/>
+      <rect x="437" y="199" width="10" height="21" fill="#BAE6FD" opacity="0.72"/>
+      <rect x="376" y="200" width="14" height="14" fill="{AMBER}" opacity="0.78" class="win-a"/>
+      <rect x="396" y="200" width="14" height="14" fill="{CYAN}" opacity="0.72" class="win-b"/>
+      <rect x="462" y="200" width="14" height="14" fill="{CYAN}" opacity="0.75" class="win-a"/>
+      <rect x="482" y="200" width="14" height="14" fill="{AMBER}" opacity="0.78" class="win-b"/>
     </g>
 
-    <!-- Building 3: TVS Motor Company · IIoT Factory/Plant + Crane (Ongoing, center 736) -->
+    <!-- ==================== TOWER CRANE & CONTAINERS (gap 512..648) ==================== -->
     <g shape-rendering="crispEdges">
-      <!-- Industrial IIoT signal tower -->
-      <rect x="772" y="48" width="4" height="44" fill="{MINT}"/>
-      <rect x="768" y="44" width="12" height="6" fill="{AMBER}"/>
-      <circle cx="774" cy="46" r="14" fill="{MINT}" opacity="0.16"/>
-      <!-- Factory saw-tooth roof -->
-      <polygon points="644,98 690,74 690,98 736,74 736,98 782,74 782,98 828,74 828,98" fill="#134E4A"/>
-      <rect x="644" y="96" width="184" height="116" fill="#183244"/>
-      <rect x="636" y="92" width="200" height="8" fill="#0F766E"/>
-      <rect x="664" y="114" width="144" height="24" fill="#0A1A26"/>
-      <text x="736" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11" font-weight="700">TVS MOTOR &#183; IIoT</text>
-      <rect x="666" y="152" width="20" height="18" fill="{MINT}" opacity="0.85"/>
-      <rect x="706" y="152" width="20" height="18" fill="{AMBER}" opacity="0.75"/>
-      <rect x="746" y="152" width="20" height="18" fill="{MINT}" opacity="0.85"/>
-      <rect x="786" y="152" width="20" height="18" fill="{CYAN}" opacity="0.75"/>
-      <rect x="666" y="180" width="20" height="18" fill="{CYAN}" opacity="0.6"/>
-      <rect x="706" y="180" width="20" height="18" fill="{MINT}" opacity="0.7"/>
-      <rect x="746" y="180" width="20" height="18" fill="{AMBER}" opacity="0.7"/>
-      <rect x="786" y="180" width="20" height="18" fill="{MINT}" opacity="0.65"/>
-      <!-- Industrial crane beside TVS plant -->
-      <rect x="844" y="54" width="5" height="158" fill="{AMBER}"/>
-      <rect x="814" y="54" width="42" height="5" fill="{AMBER}"/>
-      <rect x="818" y="59" width="2" height="16" fill="{TEXT_MUTED}"/>
-      <rect x="812" y="75" width="14" height="9" fill="{MINT}"/>
+      <!-- Shipping containers stacked on curb -->
+      <rect x="524" y="196" width="32" height="24" fill="#FBBF24"/>
+      <rect x="530" y="200" width="2" height="16" fill="#92400E" opacity="0.5"/>
+      <rect x="538" y="200" width="2" height="16" fill="#92400E" opacity="0.5"/>
+      <rect x="546" y="200" width="2" height="16" fill="#92400E" opacity="0.5"/>
+      <rect x="558" y="196" width="32" height="24" fill="#34D399"/>
+      <rect x="564" y="200" width="2" height="16" fill="#065F46" opacity="0.5"/>
+      <rect x="572" y="200" width="2" height="16" fill="#065F46" opacity="0.5"/>
+      <rect x="580" y="200" width="2" height="16" fill="#065F46" opacity="0.5"/>
+      <rect x="540" y="172" width="34" height="24" fill="#8B5CF6"/>
+      <rect x="547" y="176" width="2" height="16" fill="#3B0764" opacity="0.5"/>
+      <rect x="555" y="176" width="2" height="16" fill="#3B0764" opacity="0.5"/>
+      <rect x="563" y="176" width="2" height="16" fill="#3B0764" opacity="0.5"/>
+      <!-- Yellow tower crane mast & boom -->
+      <rect x="598" y="66" width="8" height="154" fill="{AMBER}"/>
+      <rect x="600" y="70" width="4" height="148" fill="#B45309" opacity="0.45"/>
+      <rect x="526" y="66" width="90" height="7" fill="{AMBER}"/>
+      <polygon points="598,66 602,52 606,66" fill="#FDE68A"/>
+      <line x1="534" y1="66" x2="602" y2="54" stroke="#FDE68A" stroke-width="1.3"/>
+      <line x1="614" y1="66" x2="602" y2="54" stroke="#FDE68A" stroke-width="1.3"/>
+      <!-- Sliding trolley & hoisting container -->
+      <g class="ex-trolley">
+        <rect x="566" y="73" width="12" height="5" fill="#E2E8F0"/>
+        <g class="ex-hoist">
+          <line x1="572" y1="78" x2="572" y2="112" stroke="{TEXT_WHITE}" stroke-width="1.5"/>
+          <rect x="567" y="110" width="10" height="4" fill="#CBD5E1"/>
+          <rect x="556" y="114" width="32" height="20" fill="#FB923C"/>
+          <rect x="562" y="118" width="2" height="12" fill="#7C2D12" opacity="0.5"/>
+          <rect x="570" y="118" width="2" height="12" fill="#7C2D12" opacity="0.5"/>
+          <rect x="578" y="118" width="2" height="12" fill="#7C2D12" opacity="0.5"/>
+        </g>
+      </g>
     </g>
 
-    <!-- Connecting horizontal timeline -->
-    <rect x="0" y="210" width="{w}" height="186" fill="#110B22"/>
-    <line x1="48" y1="230" x2="852" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
+    <!-- ==================== BUILDING 3: TVS MOTOR · IIoT (center 748) ==================== -->
+    <g shape-rendering="crispEdges">
+      <!-- Expanding IIoT radar rings radiating from antenna tip (794, 48) -->
+      <circle cx="794" cy="48" r="34" fill="none" stroke="{MINT}" stroke-width="1.6" class="ex-rad-1"/>
+      <circle cx="794" cy="48" r="34" fill="none" stroke="{CYAN}" stroke-width="1.4" class="ex-rad-2"/>
+      <circle cx="794" cy="48" r="34" fill="none" stroke="{LAVENDER}" stroke-width="1.3" class="ex-rad-3"/>
 
+      <!-- Rising animated factory smoke puffs -->
+      <g fill="#CBD5E1">
+        <rect x="656" y="72" width="14" height="7" rx="3" class="ex-smk-1"/>
+        <rect x="676" y="68" width="12" height="6" rx="3" class="ex-smk-2"/>
+        <rect x="658" y="76" width="16" height="7" rx="3" class="ex-smk-3"/>
+      </g>
+
+      <!-- Twin industrial chimneys -->
+      <rect x="656" y="80" width="12" height="36" fill="#475569"/>
+      <rect x="656" y="88" width="12" height="4" fill="{AMBER}"/>
+      <rect x="676" y="88" width="10" height="28" fill="#475569"/>
+      <rect x="676" y="95" width="10" height="3" fill="{MINT}"/>
+
+      <!-- IIoT telemetry mast & glowing beacon -->
+      <rect x="792" y="48" width="4" height="66" fill="#E2E8F0"/>
+      <rect x="786" y="62" width="16" height="3" fill="{CYAN}"/>
+      <rect x="788" y="70" width="12" height="2.5" fill="{MINT}"/>
+      <circle cx="794" cy="48" r="4" fill="{MINT}" class="beacon"/>
+
+      <!-- Saw-tooth factory roof -->
+      <polygon points="648,116 698,92 698,116 748,92 748,116 798,92 798,116 848,92 848,116" fill="#134E4A"/>
+      <polygon points="682,112 696,96 696,112" fill="{AMBER}" opacity="0.65"/>
+      <polygon points="732,112 746,96 746,112" fill="{AMBER}" opacity="0.65"/>
+      <polygon points="782,112 796,96 796,112" fill="{AMBER}" opacity="0.65"/>
+      <polygon points="832,112 846,96 846,112" fill="{AMBER}" opacity="0.65"/>
+      <!-- Factory main body -->
+      <rect x="648" y="116" width="200" height="104" fill="#163042"/>
+      <rect x="642" y="112" width="212" height="6" fill="#0F766E"/>
+      <!-- Neon framed signboard -->
+      <rect x="664" y="128" width="168" height="24" rx="5" fill="#0A1A26" stroke="{MINT}" stroke-width="1.9"/>
+      <text x="748" y="144" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700" letter-spacing="0.8">TVS MOTOR &#183; IIoT</text>
+      <!-- Left industrial windows -->
+      <rect x="662" y="166" width="16" height="16" fill="{MINT}" opacity="0.85" class="win-a"/>
+      <rect x="684" y="166" width="16" height="16" fill="{AMBER}" opacity="0.78" class="win-b"/>
+      <rect x="662" y="190" width="16" height="16" fill="{CYAN}" opacity="0.72" class="win-b"/>
+      <rect x="684" y="190" width="16" height="16" fill="{MINT}" opacity="0.85" class="win-a"/>
+      <!-- Open illuminated assembly bay with live sliding gantry hoist -->
+      <rect x="712" y="162" width="122" height="58" fill="#0B1622" stroke="#14B8A6" stroke-width="1.5"/>
+      <g class="ex-gantry">
+        <rect x="769" y="164" width="6" height="10" fill="{MINT}"/>
+        <rect x="758" y="174" width="28" height="4" fill="{MINT}"/>
+      </g>
+      <rect x="722" y="190" width="16" height="20" fill="{AMBER}" opacity="0.82"/>
+      <rect x="746" y="190" width="16" height="20" fill="{CYAN}" opacity="0.78"/>
+      <rect x="770" y="190" width="16" height="20" fill="{MINT}" opacity="0.82"/>
+      <rect x="794" y="190" width="16" height="20" fill="{AMBER}" opacity="0.78"/>
+      <rect x="818" y="190" width="10" height="20" fill="{LAVENDER}" opacity="0.72"/>
+    </g>
+
+    <!-- Warm streetlamps along curb -->
+    {''.join(lamps)}
+
+    <!-- Dark asphalt road & dashed center line -->
+    <rect x="0" y="228" width="{w}" height="36" fill="#130D24"/>
+    <line x1="0" y1="246" x2="{w}" y2="246" stroke="#3F2E68" stroke-width="2" stroke-dasharray="14 14" opacity="0.6"/>
+
+    <!-- Animated driving pixel car with warm headlight cone -->
+    <g clip-path="url(#ex-road-clip)">
+      <g class="ex-car">
+        <!-- Headlight beam cone -->
+        <polygon points="62,240 124,228 124,254 62,248" fill="url(#ex-beam)"/>
+        <!-- Pixel car chassis -->
+        <g shape-rendering="crispEdges">
+          <rect x="14" y="229" width="32" height="11" rx="2" fill="#DDD6FE"/>
+          <rect x="18" y="232" width="10" height="6" fill="#3B1D6E"/>
+          <rect x="31" y="232" width="11" height="6" fill="#3B1D6E"/>
+          <rect x="2" y="238" width="60" height="11" rx="2" fill="#C4B5FD"/>
+          <rect x="2" y="245" width="60" height="4" fill="#8B5CF6"/>
+          <rect x="57" y="240" width="5" height="4" fill="#FEF08A"/>
+          <rect x="2" y="240" width="4" height="4" fill="{CORAL}"/>
+          <!-- Wheels -->
+          <rect x="11" y="245" width="11" height="10" rx="2" fill="#0F0A1C"/>
+          <rect x="14" y="248" width="5" height="4" fill="#94A3B8"/>
+          <rect x="42" y="245" width="11" height="10" rx="2" fill="#0F0A1C"/>
+          <rect x="45" y="248" width="5" height="4" fill="#94A3B8"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Bottom timeline zone & cards -->
+    <rect x="0" y="264" width="{w}" height="166" fill="#0F0A1F"/>
+    <line x1="48" y1="278" x2="852" y2="278" stroke="{AMBER}" stroke-width="2.5" stroke-dasharray="9 7" opacity="0.68"/>
     {''.join(card_svg)}
   </g>
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
