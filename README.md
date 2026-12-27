@@ -128,7 +128,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## Experience & Journey
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/acaf1b8950f460e5fb9bb4a5f187e06b4926dc75/assets/experience.svg" alt="Journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Completed AI Virtual Internship at CodSoft, Ongoing offline Developer Internship at TVS Motor Company IIoT team" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/ef7805509f35aa50811774f05d904cf93d221f2a/assets/experience.svg" alt="Animated journey timeline: 2024 B.Tech IT at SRM IST (8.09/10 CGPA), Completed AI Virtual Internship at CodSoft, Ongoing offline Developer Internship at TVS Motor Company IIoT team" width="900" />
 </p>
 
 <details>
