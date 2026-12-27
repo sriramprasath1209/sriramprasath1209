@@ -35,15 +35,34 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 </p>
 
 <details>
-  <summary>View Full Tech Stack Table</summary>
+  <summary>Tech stack — Full list</summary>
   <br />
 
-| Area | Technologies |
-| :--- | :--- |
-| **Languages** | Python, C/C++, JavaScript, HTML |
-| **AI / ML** | scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama (local LLMs) |
-| **Web & APIs** | FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS |
-| **Data, Auth & Tools** | SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub |
+**Languages**
+
+<img src="https://skillicons.dev/icons?i=py,c,cpp,js,html&theme=dark" alt="Python, C, C++, JavaScript, HTML" height="44" />
+
+`Python` · `C` · `C++` · `JavaScript` · `HTML`
+
+**AI / ML & Data Science**
+
+<img src="https://skillicons.dev/icons?i=sklearn&theme=dark" alt="scikit-learn" height="44" />
+
+`scikit-learn` · `TF-IDF` · `Pandas` · `NumPy` · `NLTK` · `Ollama (local LLMs)`
+
+**Web & Frameworks**
+
+<img src="https://skillicons.dev/icons?i=fastapi,flask,django,nodejs,express,react,tailwind&theme=dark" alt="FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS" height="44" />
+
+`FastAPI` · `Flask` · `Django` · `Node.js` · `Express.js` · `React` · `Tailwind CSS`
+
+**Data, Auth & Tools**
+
+<img src="https://skillicons.dev/icons?i=sqlite,mysql,mongodb,git,github&theme=dark" alt="SQLite, MySQL, MongoDB, Git, GitHub" height="44" />
+
+`SQLite` · `MySQL` · `MongoDB` · `SQLAlchemy` · `Node-RED` · `JWT` · `PBKDF2` · `Git` · `GitHub`
+
+**Focus:** `AI Systems` · `Full-Stack` · `Python & IIoT`
 
 </details>
 
