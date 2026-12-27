@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 248" width="900" height="248" role="img" aria-label="Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML Pipelines">
+  <defs>
+    <linearGradient id="sp-sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090616"/>
+      <stop offset="50%" stop-color="#170E33"/>
+      <stop offset="100%" stop-color="#0B0719"/>
+    </linearGradient>
+    <radialGradient id="pl-1" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="60%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#2E1065"/>
+    </radialGradient>
+    <radialGradient id="pl-2" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#99F6E4"/>
+      <stop offset="60%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </radialGradient>
+    <radialGradient id="pl-3" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="60%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </radialGradient>
+    <clipPath id="sp-clip"><rect x="1" y="1" width="898" height="246" rx="12"/></clipPath>
+  </defs>
+  <style>
+    .twinkle { animation: tw 3.4s ease-in-out infinite alternate; }
+    .twinkle-slow { animation: tw 5.2s ease-in-out infinite alternate; }
+    @keyframes tw { from { opacity: 0.25; } to { opacity: 0.98; } }
+    .blink { animation: bl 1.2s steps(1) infinite; }
+    @keyframes bl { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle, .twinkle-slow, .blink { animation: none; }
+    }
+</style>
+  <g clip-path="url(#sp-clip)">
+    <rect width="900" height="248" fill="url(#sp-sky)"/>
+    <rect x="101" y="113" width="2" height="2" fill="#BAE6FD" opacity="0.66" class="twinkle"/><rect x="109" y="95" width="2" height="2" fill="#FFFFFF" opacity="0.59"/><rect x="33" y="177" width="3" height="3" fill="#FFFFFF" opacity="0.40"/><rect x="195" y="178" width="4" height="4" fill="#E9D5FF" opacity="0.95"/><rect x="207" y="46" width="4" height="4" fill="#C4B5FD" opacity="0.79"/><rect x="430" y="200" width="2" height="2" fill="#C4B5FD" opacity="0.68"/><rect x="359" y="218" width="4" height="4" fill="#FFFFFF" opacity="0.70" class="twinkle"/><rect x="65" y="79" width="2" height="2" fill="#FDE68A" opacity="0.61"/><rect x="792" y="119" width="4" height="4" fill="#FDE68A" opacity="0.45"/><rect x="124" y="139" width="2" height="2" fill="#C4B5FD" opacity="0.85" class="twinkle-slow"/><rect x="42" y="197" width="4" height="4" fill="#C4B5FD" opacity="0.54"/><rect x="714" y="60" width="3" height="3" fill="#E9D5FF" opacity="0.94"/><rect x="487" y="71" width="3" height="3" fill="#BAE6FD" opacity="0.50" class="twinkle"/><rect x="326" y="60" width="4" height="4" fill="#C4B5FD" opacity="0.38"/><rect x="87" y="127" width="2" height="2" fill="#FDE68A" opacity="0.64"/><rect x="128" y="36" width="4" height="4" fill="#BAE6FD" opacity="0.56"/><rect x="823" y="20" width="2" height="2" fill="#BAE6FD" opacity="0.68"/><rect x="459" y="82" width="2" height="2" fill="#E9D5FF" opacity="0.63"/><rect x="596" y="31" width="4" height="4" fill="#C4B5FD" opacity="0.68" class="twinkle"/><rect x="451" y="34" width="2" height="2" fill="#E9D5FF" opacity="0.42"/><rect x="244" y="51" width="3" height="3" fill="#E9D5FF" opacity="0.82"/><rect x="269" y="130" width="2" height="2" fill="#FFFFFF" opacity="0.60"/><rect x="110" y="33" width="2" height="2" fill="#E9D5FF" opacity="0.77"/><rect x="790" y="145" width="4" height="4" fill="#FFFFFF" opacity="0.61"/><rect x="478" y="141" width="2" height="2" fill="#FDE68A" opacity="0.80" class="twinkle"/><rect x="713" y="183" width="3" height="3" fill="#FDE68A" opacity="0.64"/><rect x="224" y="144" width="3" height="3" fill="#C4B5FD" opacity="0.60"/><rect x="384" y="30" width="3" height="3" fill="#BAE6FD" opacity="0.57" class="twinkle-slow"/><rect x="123" y="21" width="3" height="3" fill="#C4B5FD" opacity="0.85"/><rect x="821" y="141" width="2" height="2" fill="#FFFFFF" opacity="0.44"/><rect x="728" y="135" width="2" height="2" fill="#BAE6FD" opacity="0.46" class="twinkle"/><rect x="611" y="12" width="2" height="2" fill="#BAE6FD" opacity="0.88"/><rect x="47" y="46" width="2" height="2" fill="#E9D5FF" opacity="0.50"/><rect x="354" y="19" width="2" height="2" fill="#FDE68A" opacity="0.73"/><rect x="757" y="136" width="2" height="2" fill="#FFFFFF" opacity="0.35"/><rect x="800" y="137" width="2" height="2" fill="#E9D5FF" opacity="0.63"/><rect x="243" y="128" width="4" height="4" fill="#FFFFFF" opacity="0.59" class="twinkle"/><rect x="281" y="46" width="4" height="4" fill="#FDE68A" opacity="0.93"/><rect x="751" y="228" width="2" height="2" fill="#FDE68A" opacity="0.40"/><rect x="560" y="157" width="2" height="2" fill="#FDE68A" opacity="0.57"/><rect x="704" y="193" width="3" height="3" fill="#FDE68A" opacity="0.65"/><rect x="50" y="114" width="2" height="2" fill="#E9D5FF" opacity="0.62"/><rect x="648" y="101" width="3" height="3" fill="#E9D5FF" opacity="0.83" class="twinkle"/><rect x="725" y="201" width="3" height="3" fill="#FDE68A" opacity="0.71"/><rect x="178" y="209" width="3" height="3" fill="#BAE6FD" opacity="0.94"/><rect x="647" y="80" width="2" height="2" fill="#FFFFFF" opacity="0.65" class="twinkle-slow"/><rect x="237" y="112" width="4" height="4" fill="#C4B5FD" opacity="0.93"/><rect x="32" y="49" width="3" height="3" fill="#BAE6FD" opacity="0.47"/><rect x="169" y="195" width="2" height="2" fill="#BAE6FD" opacity="0.36" class="twinkle"/><rect x="509" y="42" width="4" height="4" fill="#E9D5FF" opacity="0.54"/><rect x="117" y="172" width="4" height="4" fill="#FDE68A" opacity="0.67"/><rect x="285" y="173" width="2" height="2" fill="#FDE68A" opacity="0.91"/><rect x="225" y="187" width="4" height="4" fill="#BAE6FD" opacity="0.54"/><rect x="225" y="147" width="2" height="2" fill="#FDE68A" opacity="0.78"/><rect x="712" y="153" width="3" height="3" fill="#C4B5FD" opacity="0.84" class="twinkle"/><rect x="601" y="85" width="3" height="3" fill="#C4B5FD" opacity="0.60"/><g opacity="0.85" class="twinkle-slow"><rect x="122" y="51" width="2" height="10" fill="#FFFFFF"/><rect x="118" y="55" width="10" height="2" fill="#FFFFFF"/></g><g opacity="0.85" class="twinkle-slow"><rect x="842" y="156" width="2" height="10" fill="#FFFFFF"/><rect x="838" y="160" width="10" height="2" fill="#FFFFFF"/></g><g opacity="0.85" class="twinkle-slow"><rect x="678" y="94" width="2" height="10" fill="#FFFFFF"/><rect x="674" y="98" width="10" height="2" fill="#FFFFFF"/></g>
+
+    <!-- Planet 1: Local LLMs -->
+    <g>
+      <circle cx="158" cy="100" r="64" fill="#8B5CF6" opacity="0.14"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="#C4B5FD" stroke-width="5" opacity="0.5" transform="rotate(-14 158 104)"/>
+      <circle cx="158" cy="100" r="40" fill="url(#pl-1)"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="#E9D5FF" stroke-width="3" opacity="0.7" stroke-dasharray="120 260" transform="rotate(-14 158 104)"/>
+      <rect x="64" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="#8B5CF6" stroke-width="1.4" opacity="0.95"/>
+      <text x="158" y="189" text-anchor="middle" fill="#C4B5FD" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="700">EXPLORING // 01</text>
+      <text x="158" y="211" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="16" font-weight="800">Local LLMs</text>
+    </g>
+
+    <!-- Planet 2: Full-Stack APIs -->
+    <g>
+      <circle cx="450" cy="100" r="64" fill="#34D399" opacity="0.14"/>
+      <circle cx="450" cy="100" r="40" fill="url(#pl-2)"/>
+      <!-- Tiny orbiting satellite -->
+      <rect x="498" y="64" width="12" height="8" rx="2" fill="#E2E8F0"/>
+      <rect x="490" y="66" width="7" height="4" fill="#38BDF8"/>
+      <rect x="511" y="66" width="7" height="4" fill="#38BDF8"/>
+      <rect x="356" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="#34D399" stroke-width="1.4" opacity="0.95"/>
+      <text x="450" y="189" text-anchor="middle" fill="#34D399" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="700">EXPLORING // 02</text>
+      <text x="450" y="211" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="16" font-weight="800">Full-Stack APIs</text>
+    </g>
+
+    <!-- Planet 3: Applied ML -->
+    <g>
+      <circle cx="742" cy="100" r="64" fill="#FBBF24" opacity="0.14"/>
+      <circle cx="742" cy="100" r="40" fill="url(#pl-3)"/>
+      <path d="M 705 90 Q 742 102 779 90" fill="none" stroke="#92400E" stroke-width="5" opacity="0.45"/>
+      <path d="M 707 108 Q 742 118 777 108" fill="none" stroke="#FFFBEB" stroke-width="3" opacity="0.35"/>
+      <rect x="648" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="#FBBF24" stroke-width="1.4" opacity="0.95"/>
+      <text x="742" y="189" text-anchor="middle" fill="#FBBF24" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="700">EXPLORING // 03</text>
+      <text x="742" y="211" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="16" font-weight="800">Applied ML &amp; NLP</text>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="898.5" height="246.5" rx="12" fill="none" stroke="#3B2B6E" stroke-width="1.5"/>
+</svg>

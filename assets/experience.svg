@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 392" width="900" height="392" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Ongoing CodSoft AI Virtual Internship, 2028 Graduation and Internship target">
+  <defs>
+    <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="70%" stop-color="#1E1340"/>
+      <stop offset="100%" stop-color="#2D1B5A"/>
+    </linearGradient>
+    <linearGradient id="ex-m-moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FCD34D"/>
+    </linearGradient>
+    <clipPath id="ex-clip"><rect x="1" y="1" width="898" height="390" rx="12"/></clipPath>
+  </defs>
+  <style>
+    .twinkle { animation: tw 3.4s ease-in-out infinite alternate; }
+    .twinkle-slow { animation: tw 5.2s ease-in-out infinite alternate; }
+    @keyframes tw { from { opacity: 0.25; } to { opacity: 0.98; } }
+    .blink { animation: bl 1.2s steps(1) infinite; }
+    @keyframes bl { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle, .twinkle-slow, .blink { animation: none; }
+    }
+</style>
+  <g clip-path="url(#ex-clip)">
+    <rect width="900" height="392" fill="url(#ex-sky)"/>
+    <rect x="30" y="165" width="2" height="2" fill="#BAE6FD" opacity="0.66" class="twinkle"/><rect x="486" y="10" width="4" height="4" fill="#BAE6FD" opacity="0.88"/><rect x="582" y="88" width="2" height="2" fill="#FFFFFF" opacity="0.64"/><rect x="661" y="27" width="2" height="2" fill="#FFFFFF" opacity="0.81"/><rect x="624" y="80" width="3" height="3" fill="#FDE68A" opacity="0.51"/><rect x="466" y="71" width="4" height="4" fill="#C4B5FD" opacity="0.93"/><rect x="639" y="81" width="3" height="3" fill="#FDE68A" opacity="0.62" class="twinkle"/><rect x="646" y="126" width="2" height="2" fill="#FDE68A" opacity="0.63"/><rect x="638" y="138" width="2" height="2" fill="#C4B5FD" opacity="0.36"/><rect x="322" y="163" width="2" height="2" fill="#BAE6FD" opacity="0.35" class="twinkle-slow"/><rect x="303" y="128" width="3" height="3" fill="#C4B5FD" opacity="0.39"/><rect x="141" y="50" width="2" height="2" fill="#BAE6FD" opacity="0.90"/><rect x="835" y="60" width="4" height="4" fill="#BAE6FD" opacity="0.93" class="twinkle"/><rect x="457" y="122" width="2" height="2" fill="#BAE6FD" opacity="0.82"/><rect x="788" y="11" width="2" height="2" fill="#C4B5FD" opacity="0.87"/><rect x="49" y="147" width="2" height="2" fill="#C4B5FD" opacity="0.75"/><rect x="621" y="34" width="2" height="2" fill="#E9D5FF" opacity="0.54"/><rect x="387" y="56" width="4" height="4" fill="#C4B5FD" opacity="0.56"/><rect x="627" y="159" width="3" height="3" fill="#FFFFFF" opacity="0.47" class="twinkle"/><rect x="312" y="94" width="4" height="4" fill="#C4B5FD" opacity="0.86"/><rect x="638" y="31" width="2" height="2" fill="#FFFFFF" opacity="0.39"/><rect x="53" y="167" width="2" height="2" fill="#FFFFFF" opacity="0.93"/><rect x="472" y="36" width="2" height="2" fill="#FDE68A" opacity="0.44"/><rect x="39" y="149" width="2" height="2" fill="#C4B5FD" opacity="0.53"/><rect x="96" y="147" width="2" height="2" fill="#C4B5FD" opacity="0.69" class="twinkle"/><rect x="245" y="36" width="2" height="2" fill="#BAE6FD" opacity="0.84"/><rect x="307" y="138" width="2" height="2" fill="#FDE68A" opacity="0.53"/><rect x="225" y="86" width="4" height="4" fill="#C4B5FD" opacity="0.49" class="twinkle-slow"/><rect x="347" y="110" width="3" height="3" fill="#FFFFFF" opacity="0.82"/><rect x="26" y="44" width="2" height="2" fill="#E9D5FF" opacity="0.60"/><rect x="702" y="166" width="2" height="2" fill="#BAE6FD" opacity="0.83" class="twinkle"/><rect x="561" y="14" width="3" height="3" fill="#C4B5FD" opacity="0.64"/><rect x="230" y="128" width="2" height="2" fill="#FDE68A" opacity="0.67"/><rect x="769" y="163" width="2" height="2" fill="#E9D5FF" opacity="0.50"/><rect x="618" y="148" width="2" height="2" fill="#FFFFFF" opacity="0.63"/><rect x="383" y="16" width="4" height="4" fill="#FFFFFF" opacity="0.55"/><rect x="69" y="133" width="2" height="2" fill="#E9D5FF" opacity="0.44" class="twinkle"/><rect x="768" y="35" width="3" height="3" fill="#BAE6FD" opacity="0.85"/><g opacity="0.85" class="twinkle-slow"><rect x="716" y="139" width="2" height="10" fill="#FFFFFF"/><rect x="712" y="143" width="10" height="2" fill="#FFFFFF"/></g><g opacity="0.85" class="twinkle-slow"><rect x="599" y="37" width="2" height="10" fill="#FFFFFF"/><rect x="595" y="41" width="10" height="2" fill="#FFFFFF"/></g>
+    <circle cx="308" cy="56" r="49" fill="#C4B5FD" opacity="0.08"/><circle cx="308" cy="56" r="37" fill="#FEF3C7" opacity="0.14"/><circle cx="308" cy="56" r="25" fill="url(#ex-m-moon)"/><g shape-rendering="crispEdges" opacity="0.22" fill="#B45309"><rect x="300" y="50" width="5" height="5"/><rect x="313" y="60" width="4" height="4"/><rect x="304" y="64" width="3" height="3"/></g>
+    <g fill="#2E1D5C" opacity="0.65" shape-rendering="crispEdges"><rect x="117" y="48" width="28" height="7"/><rect x="110" y="55" width="49" height="7"/><rect x="124" y="41" width="14" height="7"/><rect x="145" y="48" width="7" height="7"/></g>
+    <g fill="#2E1D5C" opacity="0.65" shape-rendering="crispEdges"><rect x="607" y="42" width="28" height="7"/><rect x="600" y="49" width="49" height="7"/><rect x="614" y="35" width="14" height="7"/><rect x="635" y="42" width="7" height="7"/></g>
+
+    <!-- Building 1: SRM IST Academic Campus -->
+    <g shape-rendering="crispEdges">
+      <rect x="76" y="106" width="180" height="106" fill="#231747"/>
+      <rect x="66" y="96" width="200" height="12" fill="#3B2770"/>
+      <polygon points="66,96 166,64 266,96" fill="#2D1C5B"/>
+      <rect x="92" y="122" width="148" height="22" fill="#120B24"/>
+      <text x="166" y="137" text-anchor="middle" fill="#C4B5FD" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="700">SRM IST</text>
+      <!-- glowing windows -->
+      <rect x="94" y="158" width="18" height="22" fill="#FEF3C7" opacity="0.7"/>
+      <rect x="128" y="158" width="18" height="22" fill="#8B5CF6" opacity="0.7"/>
+      <rect x="186" y="158" width="18" height="22" fill="#8B5CF6" opacity="0.7"/>
+      <rect x="220" y="158" width="18" height="22" fill="#FEF3C7" opacity="0.7"/>
+      <rect x="156" y="166" width="20" height="46" fill="#4C2E85"/>
+    </g>
+
+    <!-- Building 2: CodSoft AI Lab + Crane -->
+    <g shape-rendering="crispEdges">
+      <!-- Pixel crane neatly positioned between CodSoft and Next Stop -->
+      <rect x="572" y="64" width="6" height="148" fill="#FBBF24"/>
+      <rect x="524" y="64" width="64" height="6" fill="#FBBF24"/>
+      <rect x="528" y="70" width="2" height="24" fill="#B8AED8"/>
+      <rect x="522" y="94" width="14" height="10" fill="#34D399"/>
+
+      <rect x="372" y="94" width="150" height="118" fill="#1F2448"/>
+      <rect x="364" y="84" width="166" height="12" fill="#31417A"/>
+      <rect x="392" y="114" width="110" height="24" fill="#10132B"/>
+      <text x="447" y="130" text-anchor="middle" fill="#34D399" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="700">CODSOFT AI</text>
+      <rect x="392" y="152" width="16" height="16" fill="#34D399" opacity="0.75"/>
+      <rect x="422" y="152" width="16" height="16" fill="#38BDF8" opacity="0.75"/>
+      <rect x="452" y="152" width="16" height="16" fill="#34D399" opacity="0.75"/>
+      <rect x="482" y="152" width="16" height="16" fill="#38BDF8" opacity="0.75"/>
+      <rect x="392" y="180" width="16" height="16" fill="#38BDF8" opacity="0.6"/>
+      <rect x="422" y="180" width="16" height="16" fill="#C4B5FD" opacity="0.7"/>
+      <rect x="452" y="180" width="16" height="16" fill="#38BDF8" opacity="0.6"/>
+      <rect x="482" y="180" width="16" height="16" fill="#C4B5FD" opacity="0.7"/>
+    </g>
+
+    <!-- Building 3: Future Software Tower -->
+    <g shape-rendering="crispEdges">
+      <rect x="650" y="78" width="168" height="134" fill="#2A1A4F"/>
+      <rect x="676" y="54" width="116" height="24" fill="#3B2470"/>
+      <rect x="732" y="34" width="4" height="20" fill="#C4B5FD"/>
+      <rect x="730" y="30" width="8" height="6" fill="#FBBF24"/>
+      <rect x="668" y="96" width="132" height="24" fill="#120B24"/>
+      <text x="734" y="112" text-anchor="middle" fill="#FBBF24" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="700">NEXT STOP</text>
+      <rect x="672" y="136" width="18" height="18" fill="#FBBF24" opacity="0.8"/>
+      <rect x="708" y="136" width="18" height="18" fill="#F472B6" opacity="0.7"/>
+      <rect x="744" y="136" width="18" height="18" fill="#FBBF24" opacity="0.8"/>
+      <rect x="780" y="136" width="18" height="18" fill="#F472B6" opacity="0.7"/>
+      <rect x="672" y="170" width="18" height="18" fill="#C4B5FD" opacity="0.65"/>
+      <rect x="708" y="170" width="18" height="18" fill="#FBBF24" opacity="0.7"/>
+      <rect x="744" y="170" width="18" height="18" fill="#C4B5FD" opacity="0.65"/>
+      <rect x="780" y="170" width="18" height="18" fill="#FBBF24" opacity="0.7"/>
+    </g>
+
+    <!-- Connecting horizontal timeline -->
+    <rect x="0" y="210" width="900" height="182" fill="#110B22"/>
+    <line x1="60" y1="230" x2="840" y2="230" stroke="#3B2B6E" stroke-width="3" stroke-dasharray="8 6"/>
+
+    <rect x="112" y="218" width="108" height="24" rx="12" fill="#17102E" stroke="#8B5CF6" stroke-width="2"/><text x="166" y="234.5" text-anchor="middle" fill="#8B5CF6" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="800">2024</text><rect x="32" y="256" width="268" height="110" rx="10" fill="#150F2B" stroke="#8B5CF6" stroke-width="1.5" opacity="0.96"/><text x="166" y="280" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="13.5" font-weight="700">B.Tech Information Technology</text><text x="166" y="298" text-anchor="middle" fill="#B8AED8" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="11.5">SRM IST, Tiruchirappalli</text><text x="166" y="330" text-anchor="middle" fill="#8B5CF6" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="24" font-weight="800">8.09 /10</text><text x="166" y="350" text-anchor="middle" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11">current CGPA</text><rect x="396" y="218" width="108" height="24" rx="12" fill="#17102E" stroke="#34D399" stroke-width="2"/><text x="450" y="234.5" text-anchor="middle" fill="#34D399" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="800">ONGOING</text><rect x="316" y="256" width="268" height="110" rx="10" fill="#150F2B" stroke="#34D399" stroke-width="1.5" opacity="0.96"/><text x="450" y="280" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="13.5" font-weight="700">AI Virtual Internship</text><text x="450" y="298" text-anchor="middle" fill="#B8AED8" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="11.5">CodSoft</text><text x="450" y="330" text-anchor="middle" fill="#34D399" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="24" font-weight="800">Active</text><text x="450" y="350" text-anchor="middle" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11">applied AI projects</text><rect x="680" y="218" width="108" height="24" rx="12" fill="#17102E" stroke="#FBBF24" stroke-width="2"/><text x="734" y="234.5" text-anchor="middle" fill="#FBBF24" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="800">2028</text><rect x="600" y="256" width="268" height="110" rx="10" fill="#150F2B" stroke="#FBBF24" stroke-width="1.5" opacity="0.96"/><text x="734" y="280" text-anchor="middle" fill="#F5F3FF" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="13.5" font-weight="700">Next Stop: Internship</text><text x="734" y="298" text-anchor="middle" fill="#B8AED8" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="11.5">Target · Graduation 2028</text><text x="734" y="330" text-anchor="middle" fill="#FBBF24" font-family='system-ui, -apple-system, "Segoe UI", Arial, sans-serif' font-size="24" font-weight="800">Open</text><text x="734" y="350" text-anchor="middle" fill="#8E80B8" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11">SWE · Full-Stack · AI/ML</text>
+  </g>
+  <rect x="0.75" y="0.75" width="898.5" height="390.5" rx="12" fill="none" stroke="#3B2B6E" stroke-width="1.5"/>
+</svg>

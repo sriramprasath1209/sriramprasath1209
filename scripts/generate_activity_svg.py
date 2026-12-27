@@ -1,63 +1,56 @@
 #!/usr/bin/env python3
-"""Generate light & dark language-breakdown and recent-activity SVGs.
+"""Generate dark-purple pixel-art activity train SVG and isometric 3D contribution skyline SVG.
 
 Uses only the Python standard library and the built-in GITHUB_TOKEN (optional
-for local runs). Keeps existing SVGs untouched if any API call fails.
+for local runs). Keeps existing SVGs untouched if any fetch fails.
 """
 
 import argparse
 import html
 import json
 import os
+import random
+import re
 import sys
 import tempfile
-import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT_DIR, "assets")
-FONT = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif'
+FONT_SANS = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif'
+FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 
-THEMES = {
-    "light": {
-        "bg": "#F7F8FA",
-        "ink": "#14213D",
-        "muted": "#4A5878",
-        "subtle": "#D6DCE6",
-        "station_fill": "#FFFFFF",
-        "langs": {
-            "Python": "#E9A100",
-            "TypeScript": "#0F9D8A",
-            "JavaScript": "#E4572E",
-            "CSS": "#4A5878",
-            "HTML": "#7E8BA3",
-            "Other": "#C3CCD9",
-        },
-    },
-    "dark": {
-        "bg": "#0D1117",
-        "ink": "#E6EDF3",
-        "muted": "#9AA5B4",
-        "subtle": "#30363D",
-        "station_fill": "#0D1117",
-        "langs": {
-            "Python": "#E9A100",
-            "TypeScript": "#0F9D8A",
-            "JavaScript": "#E4572E",
-            "CSS": "#8B949E",
-            "HTML": "#58A6FF",
-            "Other": "#3B434E",
-        },
-    },
+BORDER = "#3B2B6E"
+TEXT_WHITE = "#F5F3FF"
+TEXT_MUTED = "#B8AED8"
+TEXT_DIM = "#8E80B8"
+VIOLET = "#8B5CF6"
+LAVENDER = "#C4B5FD"
+MINT = "#34D399"
+CYAN = "#38BDF8"
+AMBER = "#FBBF24"
+PINK = "#F472B6"
+CORAL = "#FB7185"
+
+LANG_COLORS = {
+    "Python": "#FBBF24",
+    "TypeScript": "#38BDF8",
+    "JavaScript": "#F472B6",
+    "CSS": "#A78BFA",
+    "HTML": "#FB7185",
+    "Other": "#64748B",
 }
-
 KNOWN_ORDER = ["Python", "TypeScript", "JavaScript", "CSS", "HTML"]
+
+
+def esc(s: str) -> str:
+    return html.escape(s, quote=True)
 
 
 def gh_get(url: str, token: str | None) -> object:
     headers = {
-        "User-Agent": "sriramprasath1209-profile-activity/1.0",
+        "User-Agent": "sriramprasath1209-profile-activity/2.0",
         "Accept": "application/vnd.github+json",
     }
     if token:
@@ -67,20 +60,90 @@ def gh_get(url: str, token: str | None) -> object:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def load_live_data(username: str, token: str | None) -> tuple[dict[str, int], list[dict[str, str]]]:
-    repos = gh_get(
-        f"https://api.github.com/users/{username}/repos?per_page=100&sort=pushed",
-        token,
+def fetch_contributions_graphql(username: str, token: str) -> tuple[int, list[dict]]:
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    level_map = {
+        "NONE": 0,
+        "FIRST_QUARTILE": 1,
+        "SECOND_QUARTILE": 2,
+        "THIRD_QUARTILE": 3,
+        "FOURTH_QUARTILE": 4,
+    }
+    body = json.dumps({"query": query, "variables": {"login": username}}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=body,
+        headers={
+            "User-Agent": "sriramprasath1209-profile-activity/2.0",
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
     )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    cal = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    total = int(cal["totalContributions"])
+    days = []
+    for week in cal["weeks"]:
+        for d in week["contributionDays"]:
+            days.append(
+                {
+                    "date": d["date"],
+                    "count": int(d["contributionCount"]),
+                    "level": level_map.get(d["contributionLevel"], 0),
+                }
+            )
+    days.sort(key=lambda x: x["date"])
+    return total, days
+
+
+def fetch_contributions_public(username: str) -> tuple[int, list[dict]]:
+    req = urllib.request.Request(
+        f"https://github.com/users/{username}/contributions",
+        headers={"User-Agent": "Mozilla/5.0"},
+    )
+    raw = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="replace")
+    m_tot = re.search(r"([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year", raw, re.I)
+    total = int(m_tot.group(1).replace(",", "")) if m_tot else 0
+    found = re.findall(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"', raw)
+    days = sorted(
+        [{"date": d, "level": int(lvl), "count": None} for d, lvl in found],
+        key=lambda x: x["date"],
+    )
+    return total, days
+
+
+def load_live_data(username: str, token: str | None) -> tuple[dict[str, int], list[dict[str, str]], int, int, list[dict]]:
+    repos = gh_get(f"https://api.github.com/users/{username}/repos?per_page=100&sort=pushed", token)
     if not isinstance(repos, list):
         raise ValueError("Unexpected repos response from GitHub API")
 
+    public_repo_count = 0
     lang_totals: dict[str, int] = {}
     recent: list[dict[str, str]] = []
 
     for repo in repos:
         if repo.get("fork") or repo.get("private"):
             continue
+        public_repo_count += 1
         name = repo.get("name", "")
         if not name or name.lower() == username.lower():
             continue
@@ -93,160 +156,317 @@ def load_live_data(username: str, token: str | None) -> tuple[dict[str, int], li
                     lang_totals[lang] = lang_totals.get(lang, 0) + int(nbytes)
 
         pushed_at = repo.get("pushed_at") or repo.get("updated_at") or ""
-        date_str = pushed_at[:10] if len(pushed_at) >= 10 else ""
-        primary_lang = repo.get("language") or "Other"
-        recent.append(
-            {
-                "name": name,
-                "date": date_str,
-                "language": primary_lang,
-            }
-        )
+        recent.append({"name": name, "date": pushed_at[:10], "language": repo.get("language") or "Other"})
 
     recent.sort(key=lambda r: r["date"], reverse=True)
-    return lang_totals, recent[:6]
+
+    total_contrib = 0
+    days: list[dict] = []
+    if token:
+        try:
+            total_contrib, days = fetch_contributions_graphql(username, token)
+        except Exception:
+            total_contrib, days = fetch_contributions_public(username)
+    else:
+        total_contrib, days = fetch_contributions_public(username)
+
+    return lang_totals, recent[:4], public_repo_count, total_contrib, days
 
 
-def load_cached_data(cache_dir: str, username: str) -> tuple[dict[str, int], list[dict[str, str]]]:
+def load_cached_data(cache_dir: str, username: str) -> tuple[dict[str, int], list[dict[str, str]], int, int, list[dict]]:
     with open(os.path.join(cache_dir, "repo_details.json"), "r", encoding="utf-8") as f:
         details = json.load(f)
 
     lang_totals: dict[str, int] = {}
     recent: list[dict[str, str]] = []
-
+    public_repo_count = 0
     for name, info in details.items():
         if info.get("repo_status") != 200 or info.get("fork") or info.get("private"):
             continue
+        public_repo_count += 1
         if name.lower() == username.lower():
             continue
         for lang, nbytes in (info.get("languages") or {}).items():
             lang_totals[lang] = lang_totals.get(lang, 0) + int(nbytes)
         pushed_at = info.get("pushed_at") or ""
-        date_str = pushed_at[:10] if len(pushed_at) >= 10 else ""
-        recent.append(
-            {
-                "name": name,
-                "date": date_str,
-                "language": info.get("language") or "Other",
-            }
-        )
+        recent.append({"name": name, "date": pushed_at[:10], "language": info.get("language") or "Other"})
 
     recent.sort(key=lambda r: r["date"], reverse=True)
-    return lang_totals, recent[:6]
+
+    total_contrib = 0
+    days: list[dict] = []
+    contrib_path = os.path.join(cache_dir, "contributions.json")
+    if os.path.isfile(contrib_path):
+        with open(contrib_path, "r", encoding="utf-8") as f:
+            cdata = json.load(f)
+        total_contrib = int(cdata.get("total_contributions", 0))
+        days = list(cdata.get("days", []))
+
+    return lang_totals, recent[:4], public_repo_count, total_contrib, days
 
 
 def summarize_languages(lang_totals: dict[str, int]) -> list[tuple[str, float]]:
     total = sum(lang_totals.values())
     if total <= 0:
         return [("Other", 100.0)]
-
     items: list[tuple[str, float]] = []
-    other_bytes = 0
+    other = 0
     for lang, nbytes in lang_totals.items():
         if lang in KNOWN_ORDER:
             items.append((lang, (nbytes / total) * 100.0))
         else:
-            other_bytes += nbytes
-
+            other += nbytes
     items.sort(key=lambda x: -x[1])
-    if other_bytes > 0:
-        items.append(("Other", (other_bytes / total) * 100.0))
+    if other > 0:
+        items.append(("Other", (other / total) * 100.0))
     return items
 
 
-def build_activity_svg(
-    theme_name: str,
+def stars_layer(w: int, h: int, count: int, seed: int, max_y: int) -> str:
+    rng = random.Random(seed)
+    cols = ["#FFFFFF", "#E9D5FF", "#C4B5FD", "#FDE68A"]
+    out = []
+    for _ in range(count):
+        x = rng.randint(14, w - 14)
+        y = rng.randint(12, max_y)
+        s = rng.choice([2, 2, 3])
+        out.append(f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{rng.choice(cols)}" opacity="{rng.uniform(0.35, 0.9):.2f}"/>')
+    return "".join(out)
+
+
+def build_activity_train_svg(
     lang_summary: list[tuple[str, float]],
     recent: list[dict[str, str]],
+    public_repos: int,
+    total_contrib: int,
+    days: list[dict],
 ) -> str:
-    t = THEMES[theme_name]
-    w = 540
-    row_h = 44
-    list_top = 282
-    list_end = list_top + max(len(recent) - 1, 0) * row_h
-    h = list_end + 52 if recent else 292
+    w, h = 900, 368
+    top_lang = lang_summary[0][0] if lang_summary else "Python"
+    top_pct = lang_summary[0][1] if lang_summary else 0.0
+    active_days = sum(1 for d in days if d.get("level", 0) > 0)
 
-    # Segmented transit line strip for language byte share (flat, crisp, no gradients)
-    bar_x = 32
-    bar_y = 82
-    bar_w = 476
-    bar_h = 16
-    segments = []
-    cursor = float(bar_x)
-    for i, (lang, pct) in enumerate(lang_summary):
-        seg_w = (bar_w - (cursor - bar_x)) if i == len(lang_summary) - 1 else max(2.0, bar_w * pct / 100.0)
-        color = t["langs"].get(lang, t["langs"]["Other"])
-        segments.append(
-            f'<rect x="{cursor:.1f}" y="{bar_y}" width="{seg_w:.1f}" height="{bar_h}" fill="{color}"/>'
-        )
-        cursor += seg_w
-
-    # 2-column spacious legend (zero crowding at desktop or 360px mobile)
-    legend_parts = []
-    col_x = [32, 286]
-    col_w = 222
-    for idx, (lang, pct) in enumerate(lang_summary[:6]):
-        cx = col_x[idx % 2]
-        cy = 128 + (idx // 2) * 32
-        color = t["langs"].get(lang, t["langs"]["Other"])
-        safe_lang = html.escape(lang)
-        legend_parts.append(
-            f'<circle cx="{cx + 6}" cy="{cy - 5}" r="6" fill="{color}"/>'
-            f'<text x="{cx + 22}" y="{cy}" fill="{t["ink"]}" font-family=\'{FONT}\' font-size="15.5" font-weight="600">{safe_lang}</text>'
-            f'<text x="{cx + col_w}" y="{cy}" text-anchor="end" fill="{t["muted"]}" font-family=\'{FONT}\' font-size="15.5" font-weight="500">{pct:.1f}%</text>'
+    # Top 3 stat cards
+    cards = [
+        (36, f"{total_contrib}", "contributions (12 mo)", AMBER),
+        (322, f"{public_repos}", f"public repos · {active_days} active days", PINK),
+        (608, f"{top_lang}", f"top language ({top_pct:.1f}%)", MINT),
+    ]
+    stat_svg = []
+    for cx, big, sub, col in cards:
+        stat_svg.append(
+            f'<rect x="{cx}" y="22" width="256" height="72" rx="10" fill="#160F2D" stroke="{col}" stroke-width="1.6"/>'
+            f'<text x="{cx + 128}" y="58" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="27" font-weight="800">{esc(big)}</text>'
+            f'<text x="{cx + 128}" y="80" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_MONO}\' font-size="11.5">{esc(sub)}</text>'
         )
 
-    latest_date = recent[0]["date"] if recent else "n/a"
-
-    # Recent activity vertical mini-line
-    activity_parts = []
-    if recent:
-        activity_parts.append(
-            f'<line x1="48" y1="{list_top}" x2="48" y2="{list_end}" stroke="{t["subtle"]}" stroke-width="5" stroke-linecap="round"/>'
+    # Pixel freight train cars (one car per top language!)
+    cars = lang_summary[:5]
+    car_parts = []
+    car_x = 186
+    car_y = 148
+    car_w = 122
+    car_h = 54
+    for i, (lang, pct) in enumerate(cars):
+        col = LANG_COLORS.get(lang, LANG_COLORS["Other"])
+        # Coupler bar
+        car_parts.append(f'<rect x="{car_x - 14}" y="{car_y + 38}" width="14" height="5" fill="#94A3B8"/>')
+        # Container body
+        car_parts.append(
+            f'<rect x="{car_x}" y="{car_y}" width="{car_w}" height="{car_h}" rx="3" fill="{col}" opacity="0.92"/>'
+            f'<rect x="{car_x}" y="{car_y}" width="{car_w}" height="10" rx="2" fill="#FFFFFF" opacity="0.22"/>'
+            f'<rect x="{car_x + 8}" y="{car_y + 14}" width="{car_w - 16}" height="32" rx="3" fill="#0F0A21" opacity="0.72"/>'
+            f'<text x="{car_x + car_w / 2:.1f}" y="{car_y + 29}" text-anchor="middle" fill="#FFFFFF" font-family=\'{FONT_MONO}\' font-size="12" font-weight="700">{esc(lang)}</text>'
+            f'<text x="{car_x + car_w / 2:.1f}" y="{car_y + 42}" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="700">{pct:.1f}%</text>'
         )
-    for i, item in enumerate(recent):
-        ry = list_top + i * row_h
-        dot_color = t["langs"].get(item["language"], t["langs"]["Other"])
-        safe_name = html.escape(item["name"])
-        safe_date = html.escape(item["date"])
-        activity_parts.append(
-            f'<circle cx="48" cy="{ry}" r="7.5" fill="{t["station_fill"]}" stroke="{dot_color}" stroke-width="3.5"/>'
-            f'<text x="72" y="{ry + 5}" fill="{t["ink"]}" font-family=\'{FONT}\' font-size="16" font-weight="600">{safe_name}</text>'
-            f'<text x="508" y="{ry + 5}" text-anchor="end" fill="{t["muted"]}" font-family=\'{FONT}\' font-size="15" font-weight="500">{safe_date}</text>'
+        # Wheels
+        car_parts.append(
+            f'<circle cx="{car_x + 22}" cy="{car_y + car_h + 6}" r="7" fill="#1E1538" stroke="#CBD5E1" stroke-width="2"/>'
+            f'<circle cx="{car_x + car_w - 22}" cy="{car_y + car_h + 6}" r="7" fill="#1E1538" stroke="#CBD5E1" stroke-width="2"/>'
         )
+        car_x += car_w + 14
 
-    lang_desc = ", ".join(f"{l} {p:.1f}%" for l, p in lang_summary)
-    act_desc = ", ".join(f"{r['name']} ({r['date']})" for r in recent)
-    clip_id = f"bar-clip-{theme_name}"
+    # Arched stone viaduct + recent push badges cleanly inside the 4 arches
+    arches = []
+    short_names = {
+        "movie-recommendation-system": "movie-rec-system",
+        "college-assistant-chatbot": "CampusQuery",
+        "phishing-email-detection": "PhishGuard",
+        "trust-management-portal": "trust-portal",
+    }
+    for i in range(4):
+        ax = 38 + i * 212
+        arches.append(
+            f'<path d="M {ax} 368 L {ax} 298 A 86 36 0 0 1 {ax + 172} 298 L {ax + 172} 368 Z" fill="#0B0718" stroke="#3E2E6E" stroke-width="2"/>'
+        )
+        if i < len(recent):
+            r = recent[i]
+            dot_c = LANG_COLORS.get(r["language"], LAVENDER)
+            rname = short_names.get(r["name"], r["name"])
+            if len(rname) > 20:
+                rname = rname[:18] + ".."
+            arches.append(
+                f'<circle cx="{ax + 86}" cy="304" r="5" fill="{dot_c}"/>'
+                f'<text x="{ax + 86}" y="326" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="11.5" font-weight="700">{esc(rname)}</text>'
+                f'<text x="{ax + 86}" y="346" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.5">{esc(r["date"])}</text>'
+            )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="act-title-{theme_name} act-desc-{theme_name}">
-  <title id="act-title-{theme_name}">Language Breakdown and Recent Activity</title>
-  <desc id="act-desc-{theme_name}">Repository language breakdown by byte share: {html.escape(lang_desc)}. Recently pushed repositories: {html.escape(act_desc)}.</desc>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="GitHub Activity: {total_contrib} contributions in the last year, {public_repos} public repos, top language {esc(top_lang)} ({top_pct:.1f}%)">
   <defs>
-    <clipPath id="{clip_id}">
-      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="8"/>
-    </clipPath>
+    <linearGradient id="act-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="65%" stop-color="#1E1340"/>
+      <stop offset="100%" stop-color="#311D61"/>
+    </linearGradient>
+    <clipPath id="act-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
   </defs>
+  <g clip-path="url(#act-clip)">
+    <rect width="{w}" height="{h}" fill="url(#act-sky)"/>
+    {stars_layer(w, h, 36, 616, 175)}
 
-  <rect x="0.75" y="0.75" width="{w - 1.5}" height="{h - 1.5}" rx="12" fill="{t['bg']}" stroke="{t['subtle']}" stroke-width="1.5"/>
+    {''.join(stat_svg)}
 
-  <!-- Section 1: Languages -->
-  <text x="32" y="44" fill="{t['ink']}" font-family='{FONT}' font-size="21" font-weight="800" letter-spacing="-0.3">Languages</text>
-  <text x="508" y="44" text-anchor="end" fill="{t['muted']}" font-family='{FONT}' font-size="14.5" font-weight="500">By repo byte share</text>
+    <!-- Steam puffs from locomotive -->
+    <g fill="#E9D5FF" opacity="0.28" shape-rendering="crispEdges">
+      <rect x="64" y="114" width="16" height="12"/>
+      <rect x="86" y="106" width="22" height="14"/>
+      <rect x="116" y="100" width="28" height="16"/>
+    </g>
 
-  <g clip-path="url(#{clip_id})">
-    {''.join(segments)}
+    <!-- Pixel Locomotive -->
+    <g shape-rendering="crispEdges">
+      <rect x="48" y="152" width="110" height="50" fill="#5B21B6"/>
+      <rect x="108" y="132" width="48" height="22" fill="#7C3AED"/>
+      <rect x="116" y="138" width="16" height="12" fill="{AMBER}"/>
+      <rect x="136" y="138" width="14" height="12" fill="{CYAN}" opacity="0.8"/>
+      <rect x="62" y="130" width="14" height="22" fill="#312E81"/>
+      <rect x="58" y="126" width="22" height="6" fill="#C4B5FD"/>
+      <!-- Headlight -->
+      <rect x="42" y="168" width="6" height="12" fill="#FEF08A"/>
+      <polygon points="42,170 4,158 4,192 42,178" fill="#FEF08A" opacity="0.16"/>
+      <rect x="44" y="198" width="118" height="6" fill="#C4B5FD"/>
+      <circle cx="68" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
+      <circle cx="102" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
+      <circle cx="138" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
+    </g>
+
+    <!-- Language freight cars -->
+    {''.join(car_parts)}
+
+    <!-- Rail viaduct deck -->
+    <rect x="0" y="216" width="{w}" height="8" fill="#94A3B8"/>
+    <rect x="0" y="224" width="{w}" height="144" fill="#211642"/>
+    <rect x="0" y="224" width="{w}" height="6" fill="#4C3585"/>
+    <text x="450" y="246" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700" letter-spacing="1.4">RECENTLY PUSHED REPOSITORIES</text>
+
+    <!-- Viaduct arches with real repo push info -->
+    {''.join(arches)}
   </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
 
-  {''.join(legend_parts)}
 
-  <line x1="32" y1="218" x2="508" y2="218" stroke="{t['subtle']}" stroke-width="1.5"/>
+def build_skyline_svg(total_contrib: int, days: list[dict]) -> str:
+    w, h = 900, 326
+    # Group last 52 weeks x 7 days into isometric 3D purple skyline blocks
+    recent_days = days[-364:] if len(days) > 364 else days
+    # Pad front to multiple of 7
+    pad = (7 - (len(recent_days) % 7)) % 7
+    padded = [{"date": "", "level": 0, "count": 0}] * pad + recent_days
+    weeks = [padded[i : i + 7] for i in range(0, len(padded), 7)]
+    n_weeks = len(weeks)
 
-  <!-- Section 2: Recent pushes -->
-  <text x="32" y="252" fill="{t['ink']}" font-family='{FONT}' font-size="20" font-weight="800" letter-spacing="-0.2">Recent Pushes</text>
-  <text x="508" y="252" text-anchor="end" fill="{t['muted']}" font-family='{FONT}' font-size="14.5" font-weight="500">Latest: {html.escape(latest_date)}</text>
+    # Isometric projection parameters tuned to sit cleanly centered inside 900x326
+    tw = 10.6  # tile half-width step along week axis
+    th = 5.3   # tile half-height step along week axis
+    ox = 450 - (n_weeks - 1) * (tw * 0.52) + 60
+    oy = 148 - (n_weeks - 1) * (th * 0.35) + 46
 
-  {''.join(activity_parts)}
+    # Color ramp per contribution level (0..4)
+    ramps = {
+        0: ("#241942", "#1A1233", "#120B24"),
+        1: ("#6D4AFF", "#4C2EBB", "#361D8E"),
+        2: ("#8B5CF6", "#6B3FD9", "#4C28A6"),
+        3: ("#C084FC", "#9333EA", "#6B21A8"),
+        4: ("#F5F3FF", "#C4B5FD", "#8B5CF6"),
+    }
+    heights = {0: 4, 1: 18, 2: 34, 3: 54, 4: 78}
+
+    blocks = []
+    # Painter's algorithm: back to front
+    for wi in range(n_weeks):
+        wk = weeks[wi]
+        for di in range(len(wk)):
+            lvl = int(wk[di].get("level", 0))
+            lvl = max(0, min(4, lvl))
+            bh = heights[lvl]
+            top_c, left_c, right_c = ramps[lvl]
+
+            sx = ox + (wi - di) * tw
+            sy = oy + (wi + di) * th * 0.92
+            # Wait: stretch week axis nicely diagonal across the canvas
+            px = 122 + wi * 12.2 + di * 11.4
+            py = 114 + wi * 2.5 + di * 6.4
+
+            # Diamond top corners (at height bh above base)
+            tx, ty = px, py - bh
+            dx, dy = 6.2, 3.4
+            p_top = f"{tx:.1f},{ty - dy:.1f}"
+            p_right = f"{tx + dx:.1f},{ty:.1f}"
+            p_bot = f"{tx:.1f},{ty + dy:.1f}"
+            p_left = f"{tx - dx:.1f},{ty:.1f}"
+
+            b_right = f"{px + dx:.1f},{py:.1f}"
+            b_bot = f"{px:.1f},{py + dy:.1f}"
+            b_left = f"{px - dx:.1f},{py:.1f}"
+
+            blocks.append(
+                f'<polygon points="{p_left} {p_bot} {b_bot} {b_left}" fill="{left_c}"/>'
+                f'<polygon points="{p_bot} {p_right} {b_right} {b_bot}" fill="{right_c}"/>'
+                f'<polygon points="{p_top} {p_right} {p_bot} {p_left}" fill="{top_c}"/>'
+            )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="3D Isometric Contribution Skyline: {total_contrib} contributions over the last 52 weeks">
+  <defs>
+    <linearGradient id="sk-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#090616"/>
+      <stop offset="100%" stop-color="#140C29"/>
+    </linearGradient>
+    <radialGradient id="sk-glow" cx="55%" cy="56%" r="48%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#090616" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sk-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#sk-clip)">
+    <rect width="{w}" height="{h}" fill="url(#sk-bg)"/>
+    {stars_layer(w, h, 38, 828, 120)}
+    <rect width="{w}" height="{h}" fill="url(#sk-glow)"/>
+
+    <!-- Title chip -->
+    <text x="28" y="38" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Contribution Skyline</text>
+    <text x="28" y="56" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="11">52-week isometric graph &#183; {total_contrib} real contributions</text>
+
+    <!-- Legend -->
+    <g>
+      <text x="726" y="38" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">Less</text>
+      <rect x="758" y="29" width="11" height="11" rx="2" fill="#241942"/>
+      <rect x="774" y="29" width="11" height="11" rx="2" fill="#6D4AFF"/>
+      <rect x="790" y="29" width="11" height="11" rx="2" fill="#8B5CF6"/>
+      <rect x="806" y="29" width="11" height="11" rx="2" fill="#C084FC"/>
+      <rect x="822" y="29" width="11" height="11" rx="2" fill="#F5F3FF"/>
+      <text x="840" y="38" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">More</text>
+    </g>
+
+    <!-- Isometric 3D skyline bars -->
+    <g>
+      {''.join(blocks)}
+    </g>
+
+    <text x="450" y="308" text-anchor="middle" fill="{TEXT_DIM}" font-family='{FONT_MONO}' font-size="10.5">Built automatically from GitHub contribution data &#183; Last 52 weeks</text>
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
 </svg>
 """
 
@@ -267,32 +487,32 @@ def atomic_write_svg(target_path: str, content: str) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate activity & language SVGs.")
+    parser = argparse.ArgumentParser(description="Generate activity train & contribution skyline SVGs.")
     parser.add_argument("--username", default=os.environ.get("GITHUB_USERNAME", "sriramprasath1209"))
-    parser.add_argument("--from-cache", default=None, help="Read cached gh_data directory instead of calling GitHub API")
+    parser.add_argument("--from-cache", default=None)
     args = parser.parse_args()
 
     try:
         if args.from_cache:
-            lang_totals, recent = load_cached_data(args.from_cache, args.username)
+            lang_totals, recent, public_repos, total_contrib, days = load_cached_data(args.from_cache, args.username)
         else:
             token = os.environ.get("GITHUB_TOKEN") or None
-            lang_totals, recent = load_live_data(args.username, token)
+            lang_totals, recent, public_repos, total_contrib, days = load_live_data(args.username, token)
 
-        if not lang_totals or not recent:
-            raise ValueError("Empty language or repository activity data")
+        if not lang_totals:
+            raise ValueError("Empty language data")
 
         lang_summary = summarize_languages(lang_totals)
 
-        # Build and XML-validate both in memory before writing either file
-        outputs = {}
-        for theme in ("light", "dark"):
-            svg = build_activity_svg(theme, lang_summary, recent)
+        outputs = {
+            "activity.svg": build_activity_train_svg(lang_summary, recent, public_repos, total_contrib, days),
+            "skyline.svg": build_skyline_svg(total_contrib, days),
+        }
+        for svg in outputs.values():
             ET.fromstring(svg)
-            outputs[theme] = svg
 
-        for theme, svg in outputs.items():
-            path = os.path.join(OUT_DIR, f"activity-{theme}.svg")
+        for fname, svg in outputs.items():
+            path = os.path.join(OUT_DIR, fname)
             atomic_write_svg(path, svg)
             print("Wrote", path)
         return 0

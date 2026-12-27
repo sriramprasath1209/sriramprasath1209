@@ -1,0 +1,1010 @@
+#!/usr/bin/env python3
+"""Generate cohesive dark-purple pixel-art night-scene SVGs for the profile README."""
+
+import html
+import os
+import random
+import xml.etree.ElementTree as ET
+
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+FONT_SANS = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif'
+FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+
+# Cohesive night-sky violet palette
+BG_DARK = "#0C0818"
+CARD_BG = "#140E28"
+CARD_BG2 = "#1B1236"
+BORDER = "#3B2B6E"
+BORDER_GLOW = "#7C5CFF"
+TEXT_WHITE = "#F5F3FF"
+TEXT_MUTED = "#B8AED8"
+TEXT_DIM = "#8E80B8"
+VIOLET = "#8B5CF6"
+LAVENDER = "#C4B5FD"
+MINT = "#34D399"
+TEAL = "#2DD4BF"
+CYAN = "#38BDF8"
+AMBER = "#FBBF24"
+MOON_GOLD = "#FEF3C7"
+PINK = "#F472B6"
+CORAL = "#FB7185"
+
+
+def esc(s: str) -> str:
+    return html.escape(s, quote=True)
+
+
+def stars_layer(w: int, h: int, count: int, seed: int, max_y: int | None = None) -> str:
+    rng = random.Random(seed)
+    my = max_y if max_y is not None else int(h * 0.72)
+    parts = []
+    colors = ["#FFFFFF", "#E9D5FF", "#C4B5FD", "#FDE68A", "#BAE6FD"]
+    for i in range(count):
+        x = rng.randint(12, w - 12)
+        y = rng.randint(10, my)
+        sz = rng.choice([2, 2, 2, 3, 4])
+        op = rng.uniform(0.35, 0.95)
+        col = rng.choice(colors)
+        cls = ' class="twinkle"' if i % 6 == 0 else (
+            ' class="twinkle-slow"' if i % 9 == 0 else ""
+        )
+        parts.append(f'<rect x="{x}" y="{y}" width="{sz}" height="{sz}" fill="{col}" opacity="{op:.2f}"{cls}/>')
+    # A couple crisp pixel cross-stars
+    for _ in range(max(2, count // 16)):
+        cx = rng.randint(40, w - 40)
+        cy = rng.randint(20, max(30, my - 20))
+        parts.append(
+            f'<g opacity="0.85" class="twinkle-slow">'
+            f'<rect x="{cx - 1}" y="{cy - 5}" width="2" height="10" fill="#FFFFFF"/>'
+            f'<rect x="{cx - 5}" y="{cy - 1}" width="10" height="2" fill="#FFFFFF"/>'
+            f'</g>'
+        )
+    return "".join(parts)
+
+
+def pixel_cloud(x: int, y: int, scale: float = 1.0, fill: str = "#2A1B54", opacity: float = 0.85) -> str:
+    u = int(8 * scale)
+    return (
+        f'<g fill="{fill}" opacity="{opacity}" shape-rendering="crispEdges">'
+        f'<rect x="{x + u}" y="{y}" width="{u * 4}" height="{u}"/>'
+        f'<rect x="{x}" y="{y + u}" width="{u * 7}" height="{u}"/>'
+        f'<rect x="{x + u * 2}" y="{y - u}" width="{u * 2}" height="{u}"/>'
+        f'<rect x="{x + u * 5}" y="{y}" width="{u}" height="{u}"/>'
+        f'</g>'
+    )
+
+
+def pixel_moon(cx: int, cy: int, r: int = 28, prefix: str = "m") -> str:
+    return (
+        f'<circle cx="{cx}" cy="{cy}" r="{r + 24}" fill="#C4B5FD" opacity="0.08"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r + 12}" fill="#FEF3C7" opacity="0.14"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{prefix}-moon)"/>'
+        f'<g shape-rendering="crispEdges" opacity="0.22" fill="#B45309">'
+        f'<rect x="{cx - r // 3}" y="{cy - r // 4}" width="{max(4, r // 5)}" height="{max(4, r // 5)}"/>'
+        f'<rect x="{cx + r // 5}" y="{cy + r // 6}" width="{max(3, r // 6)}" height="{max(3, r // 6)}"/>'
+        f'<rect x="{cx - r // 6}" y="{cy + r // 3}" width="{max(3, r // 7)}" height="{max(3, r // 7)}"/>'
+        f'</g>'
+    )
+
+
+def skyline_layer(w: int, base_y: int, seed: int, max_h: int = 68, fill: str = "#160E2E", win_seed: int = 7) -> str:
+    rng = random.Random(seed)
+    wrng = random.Random(win_seed)
+    parts = [f'<g shape-rendering="crispEdges">']
+    x = 0
+    win_cols = [MOON_GOLD, LAVENDER, CYAN, PINK, "#FDE68A"]
+    while x < w:
+        bw = rng.choice([20, 26, 32, 38, 46, 54])
+        bh = rng.randint(18, max_h)
+        by = base_y - bh
+        parts.append(f'<rect x="{x}" y="{by}" width="{bw}" height="{bh + 12}" fill="{fill}"/>')
+        # Optional roof spire / water tower
+        if rng.random() < 0.25 and bw >= 26:
+            sx = x + bw // 2 - 2
+            parts.append(f'<rect x="{sx}" y="{by - 10}" width="4" height="10" fill="{fill}"/>')
+            if rng.random() < 0.5:
+                parts.append(f'<rect x="{sx + 1}" y="{by - 12}" width="2" height="2" fill="{CORAL}" opacity="0.9"/>')
+        # Tiny glowing windows
+        for wy in range(by + 6, base_y - 6, 8):
+            for wx in range(x + 4, x + bw - 6, 8):
+                if wrng.random() < 0.36:
+                    c = wrng.choice(win_cols)
+                    op = wrng.uniform(0.35, 0.92)
+                    parts.append(f'<rect x="{wx}" y="{wy}" width="4" height="4" fill="{c}" opacity="{op:.2f}"/>')
+        x += bw - rng.choice([0, 2])
+    parts.append("</g>")
+    return "".join(parts)
+
+
+COMMON_CSS = """
+    .twinkle { animation: tw 3.4s ease-in-out infinite alternate; }
+    .twinkle-slow { animation: tw 5.2s ease-in-out infinite alternate; }
+    @keyframes tw { from { opacity: 0.25; } to { opacity: 0.98; } }
+    .blink { animation: bl 1.2s steps(1) infinite; }
+    @keyframes bl { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle, .twinkle-slow, .blink { animation: none; }
+    }
+"""
+
+
+# ==============================================================================
+# 1. HEADER BANNER
+# ==============================================================================
+def build_banner() -> str:
+    w, h = 900, 236
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Sriramprasath R — B.Tech IT, Full-Stack and AI/ML Developer">
+  <defs>
+    <linearGradient id="bn-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="55%" stop-color="#1E1142"/>
+      <stop offset="100%" stop-color="#3B2170"/>
+    </linearGradient>
+    <linearGradient id="bn-moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FCD34D"/>
+    </linearGradient>
+    <clipPath id="bn-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#bn-clip)">
+    <rect width="{w}" height="{h}" fill="url(#bn-sky)"/>
+    {stars_layer(w, h, 52, 101, 155)}
+    {pixel_cloud(54, 44, 1.25, "#321F64", 0.78)}
+    {pixel_cloud(270, 28, 0.9, "#2A1854", 0.65)}
+    {pixel_cloud(580, 52, 1.15, "#342066", 0.72)}
+    {pixel_moon(776, 68, 30, "bn")}
+    {pixel_cloud(720, 86, 1.0, "#462A80", 0.65)}
+
+    <!-- Distant skyline silhouette -->
+    {skyline_layer(w, h - 18, 11, 88, "#1F1342", 22)}
+    <!-- Foreground crisp skyline -->
+    {skyline_layer(w, h + 4, 42, 54, "#0E081F", 99)}
+
+    <!-- Center glow band behind name -->
+    <rect x="120" y="64" width="660" height="84" rx="14" fill="#110A24" opacity="0.62"/>
+    <rect x="120" y="64" width="660" height="84" rx="14" fill="none" stroke="{BORDER}" stroke-width="1.5" opacity="0.8"/>
+
+    <!-- Nameplate -->
+    <text x="450" y="109" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="38" font-weight="800" letter-spacing="4">SRIRAMPRASATH R</text>
+    <text x="450" y="135" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="14" font-weight="600" letter-spacing="1.8">B.TECH IT  &#183;  FULL-STACK  &#183;  AI / ML DEVELOPER</text>
+
+    <!-- Corner neon brackets -->
+    <path d="M 16 32 L 16 16 L 32 16" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.7"/>
+    <path d="M {w-32} 16 L {w-16} 16 L {w-16} 32" fill="none" stroke="{LAVENDER}" stroke-width="2.5" opacity="0.7"/>
+    <path d="M 16 {h-32} L 16 {h-16} L 32 {h-16}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.7"/>
+    <path d="M {w-32} {h-16} L {w-16} {h-16} L {w-16} {h-32}" fill="none" stroke="{MINT}" stroke-width="2.5" opacity="0.7"/>
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+# ==============================================================================
+# 2. ABOUT ME (Cozy night coding desk + right stat tiles)
+# ==============================================================================
+def build_about() -> str:
+    w, h = 900, 412
+    code_lines = [
+        ('<tspan fill="#C084FC">const</tspan> <tspan fill="#E9D5FF">sriram</tspan> <tspan fill="#94A3B8">=</tspan> {', 1),
+        ('  <tspan fill="#7DD3FC">degree</tspan>: <tspan fill="#86EFAC">"B.Tech IT (2024–2028)"</tspan>,', 2),
+        ('  <tspan fill="#7DD3FC">college</tspan>: <tspan fill="#86EFAC">"SRM IST, Tiruchirappalli"</tspan>,', 3),
+        ('  <tspan fill="#7DD3FC">cgpa</tspan>: <tspan fill="#FCD34D">8.09</tspan>,', 4),
+        ('  <tspan fill="#7DD3FC">intern</tspan>: <tspan fill="#86EFAC">"CodSoft AI (ongoing)"</tspan>,', 5),
+        ('  <tspan fill="#7DD3FC">focus</tspan>: [', 6),
+        ('    <tspan fill="#F9A8D4">"Local LLMs &amp; Ollama"</tspan>,', 7),
+        ('    <tspan fill="#F9A8D4">"FastAPI / Django / React"</tspan>,', 8),
+        ('    <tspan fill="#F9A8D4">"ML Classifiers &amp; NLP"</tspan>', 9),
+        ('  ],', 10),
+        ('  <tspan fill="#7DD3FC">open_to</tspan>: <tspan fill="#86EFAC">"SWE · Full-Stack · AI/ML"</tspan>', 11),
+        ('};', 12),
+    ]
+    code_svg = []
+    for txt, idx in code_lines:
+        ly = 88 + idx * 19.5
+        indent = 20 if idx in (7, 8, 9) else (12 if idx in (2, 3, 4, 5, 6, 10, 11) else 0)
+        code_svg.append(
+            f'<text x="330" y="{ly:.1f}" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11.5">{idx:02d}</text>'
+            f'<text x="{354 + indent}" y="{ly:.1f}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="12">{txt}</text>'
+        )
+
+    stats = [
+        ("8.09", "/10", "CGPA · B.Tech IT", MINT),
+        ("7", "", "Public Repos", CYAN),
+        ("6", "", "Built Projects", LAVENDER),
+        ("5", "", "Certifications", AMBER),
+        ("2028", "", "Graduation", PINK),
+    ]
+    stat_svg = []
+    for i, (val, unit, label, col) in enumerate(stats):
+        sy = 24 + i * 74
+        stat_svg.append(
+            f'<rect x="742" y="{sy}" width="136" height="62" rx="10" fill="#17102E" stroke="{col}" stroke-width="1.6" opacity="0.95"/>'
+            f'<text x="810" y="{sy + 31}" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="23" font-weight="800">{esc(val)}<tspan font-size="13" fill="{TEXT_MUTED}">{esc(unit)}</tspan></text>'
+            f'<text x="810" y="{sy + 50}" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5" font-weight="600">{esc(label)}</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="About Sriramprasath R: B.Tech IT at SRM IST, CGPA 8.09/10, 7 public repos, 6 projects, 5 certifications, graduating 2028">
+  <defs>
+    <linearGradient id="ab-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191136"/>
+      <stop offset="100%" stop-color="#28184F"/>
+    </linearGradient>
+    <linearGradient id="ab-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D0821"/>
+      <stop offset="100%" stop-color="#361E69"/>
+    </linearGradient>
+    <linearGradient id="ab-m-moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FCD34D"/>
+    </linearGradient>
+    <clipPath id="ab-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="ab-win"><rect x="34" y="42" width="232" height="226" rx="6"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#ab-clip)">
+    <!-- Room wall -->
+    <rect width="{w}" height="{h}" fill="url(#ab-wall)"/>
+
+    <!-- Window overlooking moonlit skyline -->
+    <g clip-path="url(#ab-win)">
+      <rect x="34" y="42" width="232" height="226" fill="url(#ab-sky)"/>
+      {stars_layer(266, 200, 18, 303, 165)}
+      {pixel_moon(112, 108, 30, "ab-m")}
+      {pixel_cloud(145, 118, 0.85, "#402675", 0.7)}
+      <g transform="translate(34, 0)">
+        {skyline_layer(232, 268, 77, 74, "#160D30", 88)}
+      </g>
+    </g>
+    <!-- Window frame panes -->
+    <rect x="34" y="42" width="232" height="226" rx="6" fill="none" stroke="#4D3685" stroke-width="5"/>
+    <line x1="150" y1="42" x2="150" y2="268" stroke="#4D3685" stroke-width="4"/>
+    <line x1="34" y1="164" x2="266" y2="164" stroke="#4D3685" stroke-width="4"/>
+    <rect x="24" y="266" width="252" height="10" rx="2" fill="#3B2969"/>
+
+    <!-- Desk surface -->
+    <rect x="0" y="316" width="724" height="96" fill="#2A1C3E"/>
+    <rect x="0" y="316" width="724" height="8" fill="#462F66"/>
+    <!-- Desk drawers -->
+    <rect x="34" y="336" width="160" height="60" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="98" y="362" width="32" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+    <rect x="528" y="336" width="160" height="60" rx="4" fill="#3B2654" stroke="#5A3D7F" stroke-width="2"/>
+    <rect x="592" y="362" width="32" height="6" rx="3" fill="{AMBER}" opacity="0.8"/>
+
+    <!-- Pixel coffee mug & mini plant on desk -->
+    <g shape-rendering="crispEdges">
+      <rect x="82" y="294" width="20" height="22" fill="#E9D5FF"/>
+      <rect x="102" y="300" width="6" height="10" fill="#E9D5FF"/>
+      <rect x="85" y="297" width="14" height="5" fill="#78350F"/>
+      <rect x="88" y="284" width="3" height="8" fill="#FFFFFF" opacity="0.45"/>
+      <rect x="94" y="280" width="3" height="10" fill="#FFFFFF" opacity="0.35"/>
+
+      <!-- Small potted plant -->
+      <rect x="616" y="294" width="24" height="22" fill="#C2410C"/>
+      <rect x="613" y="290" width="30" height="5" fill="#EA580C"/>
+      <rect x="622" y="276" width="12" height="14" fill="#10B981"/>
+      <rect x="616" y="280" width="6" height="8" fill="#34D399"/>
+      <rect x="634" y="278" width="6" height="9" fill="#34D399"/>
+    </g>
+
+    <!-- Glowing floating code editor window -->
+    <rect x="316" y="42" width="398" height="292" rx="10" fill="#0F0B1F" stroke="{VIOLET}" stroke-width="2"/>
+    <rect x="316" y="42" width="398" height="30" rx="10" fill="#1E153B"/>
+    <rect x="316" y="60" width="398" height="12" fill="#1E153B"/>
+    <circle cx="336" cy="57" r="5" fill="{CORAL}"/>
+    <circle cx="352" cy="57" r="5" fill="{AMBER}"/>
+    <circle cx="368" cy="57" r="5" fill="{MINT}"/>
+    <text x="515" y="61" text-anchor="middle" fill="{TEXT_MUTED}" font-family='{FONT_MONO}' font-size="11.5">profile.ts &#8212; sriramprasath1209</text>
+    {''.join(code_svg)}
+    <rect x="378" y="311" width="7" height="13" fill="{MINT}" class="blink"/>
+
+    <!-- Pixel developer silhouette with headphones (left side by the window, never covering code) -->
+    <g shape-rendering="crispEdges">
+      <!-- Hoodie shoulders -->
+      <rect x="136" y="328" width="112" height="84" rx="4" fill="#5B21B6"/>
+      <rect x="150" y="328" width="84" height="84" fill="#6D28D9"/>
+      <!-- Hood rim -->
+      <rect x="160" y="312" width="64" height="18" fill="#4C1D95"/>
+      <!-- Head -->
+      <rect x="168" y="268" width="48" height="46" fill="#3B234A"/>
+      <rect x="164" y="256" width="56" height="22" fill="#1E102E"/>
+      <rect x="168" y="250" width="48" height="10" fill="#1E102E"/>
+      <!-- Rim light from monitor (right) and moon (left) -->
+      <rect x="212" y="274" width="4" height="32" fill="{LAVENDER}" opacity="0.5"/>
+      <rect x="168" y="274" width="3" height="32" fill="{MOON_GOLD}" opacity="0.3"/>
+      <!-- Headphones -->
+      <rect x="158" y="274" width="10" height="26" fill="{MINT}"/>
+      <rect x="216" y="274" width="10" height="26" fill="{MINT}"/>
+      <rect x="164" y="246" width="56" height="6" fill="{LAVENDER}"/>
+      <rect x="160" y="252" width="6" height="24" fill="{LAVENDER}"/>
+      <rect x="218" y="252" width="6" height="24" fill="{LAVENDER}"/>
+    </g>
+
+    <!-- Soft ambient monitor light divider -->
+    <line x1="726" y1="18" x2="726" y2="394" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- Right-side stat tiles -->
+    {''.join(stat_svg)}
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+# ==============================================================================
+# 3. TECH STACK (Pixel Night Market Stalls)
+# ==============================================================================
+def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awning_b: str, items: list[tuple[str, str]]) -> str:
+    # Striped awning roof
+    stripes = []
+    stripe_w = 18
+    for i, sx in enumerate(range(x - 6, x + sw + 6, stripe_w)):
+        col = awning_a if i % 2 == 0 else awning_b
+        cw = min(stripe_w, (x + sw + 6) - sx)
+        stripes.append(f'<rect x="{sx}" y="{y + 24}" width="{cw}" height="18" fill="{col}"/>')
+        # scalloped pixel edge
+        stripes.append(f'<rect x="{sx + 2}" y="{y + 42}" width="{max(0, cw - 4)}" height="5" fill="{col}" opacity="0.9"/>')
+
+    # Chips arranged in 2 or 3 columns
+    cols = 2 if sw < 320 else 3
+    pad_x = 16
+    gap_x = 10
+    chip_w = (sw - pad_x * 2 - gap_x * (cols - 1)) // cols
+    chip_h = 34
+    start_y = y + 66
+    row_gap = 46
+
+    chips = []
+    # Wooden shelf bars behind each row
+    n_rows = (len(items) + cols - 1) // cols
+    for r in range(n_rows):
+        sy = start_y + r * row_gap + chip_h
+        chips.append(f'<rect x="{x + 10}" y="{sy}" width="{sw - 20}" height="5" fill="#4C2E6E"/>')
+
+    for idx, (label, dot_col) in enumerate(items):
+        r = idx // cols
+        c = idx % cols
+        cx = x + pad_x + c * (chip_w + gap_x)
+        cy = start_y + r * row_gap
+        fs = 11.8 if len(label) <= 8 else (10.5 if len(label) <= 10 else 9.8)
+        chips.append(
+            f'<rect x="{cx}" y="{cy}" width="{chip_w}" height="{chip_h}" rx="6" fill="#211640" stroke="{dot_col}" stroke-width="1.3"/>'
+            f'<circle cx="{cx + 11}" cy="{cy + chip_h // 2}" r="3.8" fill="{dot_col}"/>'
+            f'<text x="{cx + 20}" y="{cy + 21}" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="{fs}" font-weight="600">{esc(label)}</text>'
+        )
+
+    return (
+        f'<g>'
+        # Stall body
+        f'<rect x="{x}" y="{y + 40}" width="{sw}" height="{sh - 40}" rx="4" fill="#130D26" stroke="{BORDER}" stroke-width="2"/>'
+        # Signboard
+        f'<rect x="{x + 28}" y="{y}" width="{sw - 56}" height="24" rx="5" fill="#1E143D" stroke="{awning_a}" stroke-width="1.8"/>'
+        f'<text x="{x + sw // 2}" y="{y + 16.5}" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13" font-weight="700" letter-spacing="0.6">{esc(title)}</text>'
+        f'<g shape-rendering="crispEdges">{"".join(stripes)}</g>'
+        f'{"".join(chips)}'
+        f'</g>'
+    )
+
+
+def build_tech_stack() -> str:
+    w, h = 900, 502
+    # Hanging string lights across top
+    lanterns = []
+    lcols = [AMBER, PINK, CYAN, MINT, LAVENDER]
+    for i, lx in enumerate(range(40, w - 30, 48)):
+        ly = 36 + int(8 * abs((lx - w / 2) / (w / 2)))
+        c = lcols[i % len(lcols)]
+        lanterns.append(
+            f'<circle cx="{lx}" cy="{ly}" r="11" fill="{c}" opacity="0.16"/>'
+            f'<rect x="{lx - 4}" y="{ly - 4}" width="8" height="8" rx="2" fill="{c}"/>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages, AI/ML, Web Frameworks, Data and Tools">
+  <defs>
+    <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="65%" stop-color="#1D123D"/>
+      <stop offset="100%" stop-color="#2D1B5A"/>
+    </linearGradient>
+    <linearGradient id="ts-m-moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FCD34D"/>
+    </linearGradient>
+    <clipPath id="ts-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#ts-clip)">
+    <rect width="{w}" height="{h}" fill="url(#ts-sky)"/>
+    {stars_layer(w, h, 36, 505, 110)}
+    {pixel_moon(450, 42, 22, "ts-m")}
+    {pixel_cloud(86, 54, 0.9, "#2E1E5C", 0.65)}
+    {pixel_cloud(720, 48, 0.95, "#2E1E5C", 0.65)}
+
+    <!-- Hanging string lights wire -->
+    <path d="M 0 46 Q 450 28 {w} 46" fill="none" stroke="#5B4491" stroke-width="1.5"/>
+    {''.join(lanterns)}
+
+    <!-- Top row stalls -->
+    {draw_stall(28, 72, 396, 198, "LANGUAGES", "#8B5CF6", "#311F61", [
+        ("Python", AMBER),
+        ("C / C++", CYAN),
+        ("JavaScript", "#FDE047"),
+        ("TypeScript", "#60A5FA"),
+        ("HTML", CORAL),
+        ("CSS", "#38BDF8"),
+    ])}
+
+    {draw_stall(452, 72, 420, 198, "AI / ML & DATA SCIENCE", "#F472B6", "#4A1B47", [
+        ("scikit-learn", PINK),
+        ("TF-IDF", LAVENDER),
+        ("Pandas", CYAN),
+        ("NumPy", MINT),
+        ("NLTK", AMBER),
+        ("Ollama", "#E879F9"),
+    ])}
+
+    <!-- Bottom row stalls -->
+    {draw_stall(28, 286, 396, 166, "WEB & FRAMEWORKS", "#2DD4BF", "#134E4A", [
+        ("FastAPI", MINT),
+        ("Flask", LAVENDER),
+        ("Django", "#4ADE80"),
+        ("React", CYAN),
+        ("Tailwind CSS", "#38BDF8"),
+    ])}
+
+    {draw_stall(452, 286, 420, 166, "DATA, AUTH & TOOLS", "#FBBF24", "#59370B", [
+        ("SQLite", CYAN),
+        ("SQLAlchemy", CORAL),
+        ("JWT", AMBER),
+        ("PBKDF2", MINT),
+        ("Git", "#F97316"),
+        ("GitHub", LAVENDER),
+    ])}
+
+    <!-- Ground cobblestone strip + tiny signposts -->
+    <rect x="0" y="460" width="{w}" height="42" fill="#110B22"/>
+    <rect x="0" y="460" width="{w}" height="3" fill="#3B2B6E"/>
+    <g>
+      <rect x="128" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{VIOLET}" stroke-width="1.2"/>
+      <text x="192" y="484" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">AI SYSTEMS</text>
+
+      <rect x="386" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{MINT}" stroke-width="1.2"/>
+      <text x="450" y="484" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">FULL-STACK</text>
+
+      <rect x="644" y="468" width="128" height="24" rx="5" fill="#1F153E" stroke="{AMBER}" stroke-width="1.2"/>
+      <text x="708" y="484" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="600">PYTHON CORE</text>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+# ==============================================================================
+# 4. FEATURED PROJECT CARDS (2x2)
+# ==============================================================================
+def project_card(
+    filename_id: str,
+    tag: str,
+    tag_col: str,
+    title: str,
+    desc1: str,
+    desc2: str,
+    chips: list[str],
+    art_svg: str,
+    btn_right: str = "Source Code",
+    has_live: bool = False,
+) -> str:
+    w, h = 440, 286
+    chip_x = 20
+    chip_parts = []
+    for ch in chips:
+        cw = max(50, len(ch) * 7.6 + 18)
+        chip_parts.append(
+            f'<rect x="{chip_x}" y="206" width="{cw:.0f}" height="22" rx="11" fill="#1E143B" stroke="{BORDER}" stroke-width="1.1"/>'
+            f'<text x="{chip_x + cw / 2:.1f}" y="220.5" text-anchor="middle" fill="{LAVENDER}" font-family=\'{FONT_MONO}\' font-size="10.5" font-weight="600">{esc(ch)}</text>'
+        )
+        chip_x += int(cw) + 7
+
+    if has_live:
+        buttons = (
+            f'<rect x="20" y="242" width="194" height="28" rx="6" fill="{VIOLET}"/>'
+            f'<text x="117" y="260" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="700">View Repository</text>'
+            f'<rect x="226" y="242" width="194" height="28" rx="6" fill="#10362F" stroke="{MINT}" stroke-width="1.3"/>'
+            f'<circle cx="288" cy="256" r="3.5" fill="{MINT}"/>'
+            f'<text x="331" y="260" text-anchor="middle" fill="{MINT}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="700">Live Demo</text>'
+        )
+    else:
+        buttons = (
+            f'<rect x="20" y="242" width="194" height="28" rx="6" fill="{VIOLET}"/>'
+            f'<text x="117" y="260" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="700">View Repository</text>'
+            f'<rect x="226" y="242" width="194" height="28" rx="6" fill="#1C1436" stroke="{BORDER}" stroke-width="1.3"/>'
+            f'<text x="323" y="260" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="12" font-weight="600">{esc(btn_right)}</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{esc(title)} — {esc(desc1)} {esc(desc2)}">
+  <defs>
+    <linearGradient id="pc-bg-{filename_id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E133F"/>
+      <stop offset="100%" stop-color="#110C22"/>
+    </linearGradient>
+    <clipPath id="pc-art-{filename_id}"><rect x="12" y="12" width="416" height="114" rx="8"/></clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="url(#pc-bg-{filename_id})" stroke="{BORDER}" stroke-width="1.5"/>
+
+  <!-- Mini illustration viewport -->
+  <g clip-path="url(#pc-art-{filename_id})">
+    <rect x="12" y="12" width="416" height="114" fill="#0D081D"/>
+    {art_svg}
+  </g>
+  <rect x="12" y="12" width="416" height="114" rx="8" fill="none" stroke="{tag_col}" stroke-width="1.2" opacity="0.55"/>
+
+  <!-- Category tag pill -->
+  <rect x="20" y="20" width="{len(tag)*7.2 + 18:.0f}" height="20" rx="10" fill="#0D081D" opacity="0.88" stroke="{tag_col}" stroke-width="1"/>
+  <text x="{20 + (len(tag)*7.2 + 18)/2:.1f}" y="34" text-anchor="middle" fill="{tag_col}" font-family='{FONT_MONO}' font-size="10" font-weight="700">{esc(tag)}</text>
+
+  <!-- Title & description -->
+  <text x="20" y="156" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="19" font-weight="800">{esc(title)}</text>
+  <text x="20" y="177" fill="{TEXT_MUTED}" font-family='{FONT_SANS}' font-size="12.5">{esc(desc1)}</text>
+  <text x="20" y="194" fill="{TEXT_MUTED}" font-family='{FONT_SANS}' font-size="12.5">{esc(desc2)}</text>
+
+  {''.join(chip_parts)}
+  {buttons}
+</svg>
+"""
+
+
+def build_projects() -> dict[str, str]:
+    # 1. NOVAX-AI: Glowing AI eye + orbiting memory nodes
+    novax_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#130B2E"/>'
+        f'{stars_layer(428, 114, 16, 12, 110)}'
+        f'<circle cx="220" cy="69" r="50" fill="{VIOLET}" opacity="0.14"/>'
+        f'<rect x="150" y="34" width="140" height="70" rx="10" fill="#1C1240" stroke="{LAVENDER}" stroke-width="2"/>'
+        f'<ellipse cx="220" cy="69" rx="38" ry="21" fill="#0D081F" stroke="{CYAN}" stroke-width="2"/>'
+        f'<circle cx="220" cy="69" r="14" fill="{VIOLET}"/>'
+        f'<circle cx="220" cy="69" r="7" fill="#0D081F"/>'
+        f'<rect x="215" y="64" width="5" height="5" fill="#FFFFFF"/>'
+        # Memory nodes connected
+        f'<line x1="88" y1="69" x2="150" y2="69" stroke="{MINT}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'<line x1="290" y1="69" x2="352" y2="69" stroke="{PINK}" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'<rect x="64" y="55" width="28" height="28" rx="6" fill="#1E143B" stroke="{MINT}" stroke-width="1.8"/>'
+        f'<rect x="72" y="63" width="12" height="12" fill="{MINT}"/>'
+        f'<rect x="348" y="55" width="28" height="28" rx="6" fill="#1E143B" stroke="{PINK}" stroke-width="1.8"/>'
+        f'<rect x="356" y="63" width="12" height="12" fill="{PINK}"/>'
+    )
+
+    # 2. trust-management-portal: Illuminated portal dashboard / trust building
+    trust_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#10182E"/>'
+        f'{stars_layer(428, 114, 14, 24, 90)}'
+        f'<rect x="132" y="26" width="176" height="90" rx="8" fill="#192140" stroke="{MINT}" stroke-width="2"/>'
+        f'<rect x="142" y="36" width="46" height="70" rx="4" fill="#11172E"/>'
+        f'<rect x="148" y="44" width="34" height="7" rx="2" fill="{MINT}"/>'
+        f'<rect x="148" y="58" width="28" height="6" rx="2" fill="{LAVENDER}" opacity="0.6"/>'
+        f'<rect x="148" y="70" width="32" height="6" rx="2" fill="{LAVENDER}" opacity="0.5"/>'
+        f'<rect x="148" y="82" width="24" height="6" rx="2" fill="{LAVENDER}" opacity="0.4"/>'
+        # Mini dashboard bars
+        f'<g shape-rendering="crispEdges">'
+        f'<rect x="200" y="76" width="16" height="28" fill="{CYAN}"/>'
+        f'<rect x="222" y="58" width="16" height="46" fill="{MINT}"/>'
+        f'<rect x="244" y="68" width="16" height="36" fill="{VIOLET}"/>'
+        f'<rect x="266" y="46" width="16" height="58" fill="{AMBER}"/>'
+        f'<rect x="288" y="62" width="10" height="42" fill="{PINK}"/>'
+        f'</g>'
+        f'<circle cx="294" cy="40" r="6" fill="{MINT}" opacity="0.85"/>'
+        # Side QR card badge
+        f'<rect x="334" y="54" width="38" height="38" rx="4" fill="#FFFFFF"/>'
+        f'<g shape-rendering="crispEdges" fill="#140E28">'
+        f'<rect x="339" y="59" width="10" height="10"/><rect x="357" y="59" width="10" height="10"/>'
+        f'<rect x="339" y="77" width="10" height="10"/><rect x="353" y="73" width="6" height="6"/>'
+        f'<rect x="361" y="81" width="6" height="6"/>'
+        f'</g>'
+    )
+
+    # 3. PhishGuard: Shield + DFA state nodes + flagged envelope
+    phish_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#190E29"/>'
+        f'{stars_layer(428, 114, 14, 38, 100)}'
+        # Left email envelope
+        f'<rect x="64" y="52" width="76" height="48" rx="5" fill="#231747" stroke="{CORAL}" stroke-width="2"/>'
+        f'<path d="M 66 54 L 102 80 L 138 54" fill="none" stroke="{CORAL}" stroke-width="2"/>'
+        f'<rect x="120" y="44" width="22" height="16" rx="4" fill="{CORAL}"/>'
+        f'<text x="131" y="56" text-anchor="middle" fill="#FFFFFF" font-family=\'{FONT_MONO}\' font-size="11" font-weight="800">!</text>'
+        # Beam
+        f'<line x1="142" y1="74" x2="188" y2="74" stroke="{AMBER}" stroke-width="2" stroke-dasharray="5 3"/>'
+        # Center shield
+        f'<path d="M 220 26 L 260 40 L 256 80 L 220 108 L 184 80 L 180 40 Z" fill="#24154B" stroke="{MINT}" stroke-width="2.5"/>'
+        f'<path d="M 206 67 L 216 77 L 236 55" fill="none" stroke="{MINT}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+        # Right DFA nodes
+        f'<line x1="260" y1="74" x2="306" y2="74" stroke="{LAVENDER}" stroke-width="2"/>'
+        f'<circle cx="318" cy="74" r="11" fill="#1F143D" stroke="{CYAN}" stroke-width="2"/>'
+        f'<line x1="329" y1="68" x2="358" y2="54" stroke="{CYAN}" stroke-width="1.8"/>'
+        f'<line x1="329" y1="80" x2="358" y2="92" stroke="{PINK}" stroke-width="1.8"/>'
+        f'<circle cx="366" cy="52" r="9" fill="#1F143D" stroke="{MINT}" stroke-width="2"/>'
+        f'<circle cx="366" cy="94" r="9" fill="#1F143D" stroke="{CORAL}" stroke-width="2"/>'
+    )
+
+    # 4. movie-recommendation-system: Film reel / cinema cards + cosine vector arc
+    movie_art = (
+        f'<rect x="12" y="12" width="416" height="114" fill="#151030"/>'
+        f'{stars_layer(428, 114, 16, 51, 100)}'
+        # Three poster cards
+        f'<rect x="192" y="34" width="54" height="72" rx="5" fill="#2D1D5C" stroke="{PINK}" stroke-width="1.8"/>'
+        f'<rect x="256" y="42" width="54" height="64" rx="5" fill="#24184A" stroke="{CYAN}" stroke-width="1.8"/>'
+        f'<rect x="320" y="48" width="54" height="58" rx="5" fill="#1D143D" stroke="{LAVENDER}" stroke-width="1.5"/>'
+        f'<rect x="200" y="44" width="38" height="36" rx="3" fill="{PINK}" opacity="0.35"/>'
+        f'<rect x="264" y="52" width="38" height="30" rx="3" fill="{CYAN}" opacity="0.35"/>'
+        f'<rect x="328" y="58" width="38" height="24" rx="3" fill="{LAVENDER}" opacity="0.3"/>'
+        f'<rect x="200" y="88" width="38" height="6" rx="2" fill="{AMBER}"/>'
+        f'<rect x="264" y="88" width="30" height="6" rx="2" fill="{MINT}"/>'
+        f'<rect x="328" y="88" width="24" height="6" rx="2" fill="{CYAN}"/>'
+        # Film reel on left
+        f'<circle cx="104" cy="69" r="36" fill="#25184C" stroke="{AMBER}" stroke-width="2.5"/>'
+        f'<circle cx="104" cy="69" r="9" fill="#0D081D" stroke="{AMBER}" stroke-width="2"/>'
+        f'<circle cx="104" cy="48" r="6" fill="#0D081D"/>'
+        f'<circle cx="104" cy="90" r="6" fill="#0D081D"/>'
+        f'<circle cx="83" cy="69" r="6" fill="#0D081D"/>'
+        f'<circle cx="125" cy="69" r="6" fill="#0D081D"/>'
+        # Cosine beam
+        f'<path d="M 140 60 L 190 46" stroke="{AMBER}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
+        f'<path d="M 140 78 L 190 92" stroke="{PINK}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
+    )
+
+    return {
+        "project-novax.svg": project_card(
+            "novax", "LOCAL AI ASSISTANT", VIOLET, "NOVAX-AI",
+            "Self-hosted personal AI assistant with local LLM",
+            "inference, intent routing & isolated workspaces.",
+            ["Python", "Ollama", "SQLite", "PBKDF2"],
+            novax_art, btn_right="gemma3 · Local", has_live=False,
+        ),
+        "project-trust.svg": project_card(
+            "trust", "FULL-STACK PLATFORM", MINT, "trust-management-portal",
+            "Residents, staff, attendance, visitors & reports",
+            "portal built for SUKI HOMES TRUST.",
+            ["FastAPI", "SQLAlchemy", "React", "JWT"],
+            trust_art, has_live=True,
+        ),
+        "project-phishguard.svg": project_card(
+            "phish", "SECURITY & ML", CORAL, "PhishGuard",
+            "Phishing email detector combining a DFA rule",
+            "engine with TF-IDF + Logistic Regression.",
+            ["Flask", "scikit-learn", "TF-IDF", "DFA"],
+            phish_art, btn_right="40 Pytest Tests", has_live=False,
+        ),
+        "project-movies.svg": project_card(
+            "movie", "RECOMMENDATION ENGINE", PINK, "movie-recommendation-system",
+            "Content-based movie recommender with TF-IDF,",
+            "SVD & cosine similarity on memory-mapped data.",
+            ["Django", "TF-IDF + SVD", "NLTK", "NumPy"],
+            movie_art, btn_right="600-Movie Index", has_live=False,
+        ),
+    }
+
+
+# ==============================================================================
+# 5. EXPERIENCE & JOURNEY (Pixel Buildings + Crane + Year Pills + Cards)
+# ==============================================================================
+def build_experience() -> str:
+    w, h = 900, 392
+    cards = [
+        (32, "2024", VIOLET, "B.Tech Information Technology", "SRM IST, Tiruchirappalli", "8.09 /10", "current CGPA"),
+        (316, "ONGOING", MINT, "AI Virtual Internship", "CodSoft", "Active", "applied AI projects"),
+        (600, "2028", AMBER, "Next Stop: Internship", "Target · Graduation 2028", "Open", "SWE · Full-Stack · AI/ML"),
+    ]
+    card_svg = []
+    for cx, year, col, role, org, big, sub in cards:
+        # Year pill above card on timeline line
+        card_svg.append(
+            f'<rect x="{cx + 80}" y="218" width="108" height="24" rx="12" fill="#17102E" stroke="{col}" stroke-width="2"/>'
+            f'<text x="{cx + 134}" y="234.5" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11.5" font-weight="800">{esc(year)}</text>'
+            # Milestone card
+            f'<rect x="{cx}" y="256" width="268" height="110" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5" opacity="0.96"/>'
+            f'<text x="{cx + 134}" y="280" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="13.5" font-weight="700">{esc(role)}</text>'
+            f'<text x="{cx + 134}" y="298" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(org)}</text>'
+            f'<text x="{cx + 134}" y="330" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="24" font-weight="800">{esc(big)}</text>'
+            f'<text x="{cx + 134}" y="350" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="11">{esc(sub)}</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Journey timeline: 2024 SRM IST B.Tech IT, Ongoing CodSoft AI Virtual Internship, 2028 Graduation and Internship target">
+  <defs>
+    <linearGradient id="ex-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="70%" stop-color="#1E1340"/>
+      <stop offset="100%" stop-color="#2D1B5A"/>
+    </linearGradient>
+    <linearGradient id="ex-m-moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FCD34D"/>
+    </linearGradient>
+    <clipPath id="ex-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#ex-clip)">
+    <rect width="{w}" height="{h}" fill="url(#ex-sky)"/>
+    {stars_layer(w, h, 38, 707, 175)}
+    {pixel_moon(308, 56, 25, "ex-m")}
+    {pixel_cloud(110, 48, 0.9, "#2E1D5C", 0.65)}
+    {pixel_cloud(600, 42, 0.95, "#2E1D5C", 0.65)}
+
+    <!-- Building 1: SRM IST Academic Campus -->
+    <g shape-rendering="crispEdges">
+      <rect x="76" y="106" width="180" height="106" fill="#231747"/>
+      <rect x="66" y="96" width="200" height="12" fill="#3B2770"/>
+      <polygon points="66,96 166,64 266,96" fill="#2D1C5B"/>
+      <rect x="92" y="122" width="148" height="22" fill="#120B24"/>
+      <text x="166" y="137" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">SRM IST</text>
+      <!-- glowing windows -->
+      <rect x="94" y="158" width="18" height="22" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="128" y="158" width="18" height="22" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="186" y="158" width="18" height="22" fill="{VIOLET}" opacity="0.7"/>
+      <rect x="220" y="158" width="18" height="22" fill="{MOON_GOLD}" opacity="0.7"/>
+      <rect x="156" y="166" width="20" height="46" fill="#4C2E85"/>
+    </g>
+
+    <!-- Building 2: CodSoft AI Lab + Crane -->
+    <g shape-rendering="crispEdges">
+      <!-- Pixel crane neatly positioned between CodSoft and Next Stop -->
+      <rect x="572" y="64" width="6" height="148" fill="{AMBER}"/>
+      <rect x="524" y="64" width="64" height="6" fill="{AMBER}"/>
+      <rect x="528" y="70" width="2" height="24" fill="{TEXT_MUTED}"/>
+      <rect x="522" y="94" width="14" height="10" fill="{MINT}"/>
+
+      <rect x="372" y="94" width="150" height="118" fill="#1F2448"/>
+      <rect x="364" y="84" width="166" height="12" fill="#31417A"/>
+      <rect x="392" y="114" width="110" height="24" fill="#10132B"/>
+      <text x="447" y="130" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">CODSOFT AI</text>
+      <rect x="392" y="152" width="16" height="16" fill="{MINT}" opacity="0.75"/>
+      <rect x="422" y="152" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="452" y="152" width="16" height="16" fill="{MINT}" opacity="0.75"/>
+      <rect x="482" y="152" width="16" height="16" fill="{CYAN}" opacity="0.75"/>
+      <rect x="392" y="180" width="16" height="16" fill="{CYAN}" opacity="0.6"/>
+      <rect x="422" y="180" width="16" height="16" fill="{LAVENDER}" opacity="0.7"/>
+      <rect x="452" y="180" width="16" height="16" fill="{CYAN}" opacity="0.6"/>
+      <rect x="482" y="180" width="16" height="16" fill="{LAVENDER}" opacity="0.7"/>
+    </g>
+
+    <!-- Building 3: Future Software Tower -->
+    <g shape-rendering="crispEdges">
+      <rect x="650" y="78" width="168" height="134" fill="#2A1A4F"/>
+      <rect x="676" y="54" width="116" height="24" fill="#3B2470"/>
+      <rect x="732" y="34" width="4" height="20" fill="{LAVENDER}"/>
+      <rect x="730" y="30" width="8" height="6" fill="{AMBER}"/>
+      <rect x="668" y="96" width="132" height="24" fill="#120B24"/>
+      <text x="734" y="112" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="11.5" font-weight="700">NEXT STOP</text>
+      <rect x="672" y="136" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
+      <rect x="708" y="136" width="18" height="18" fill="{PINK}" opacity="0.7"/>
+      <rect x="744" y="136" width="18" height="18" fill="{AMBER}" opacity="0.8"/>
+      <rect x="780" y="136" width="18" height="18" fill="{PINK}" opacity="0.7"/>
+      <rect x="672" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
+      <rect x="708" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+      <rect x="744" y="170" width="18" height="18" fill="{LAVENDER}" opacity="0.65"/>
+      <rect x="780" y="170" width="18" height="18" fill="{AMBER}" opacity="0.7"/>
+    </g>
+
+    <!-- Connecting horizontal timeline -->
+    <rect x="0" y="210" width="{w}" height="182" fill="#110B22"/>
+    <line x1="60" y1="230" x2="840" y2="230" stroke="{BORDER}" stroke-width="3" stroke-dasharray="8 6"/>
+
+    {''.join(card_svg)}
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+# ==============================================================================
+# 6. ACHIEVEMENTS & CERTIFICATIONS (Campus Hall, Library & Campfire)
+# ==============================================================================
+def build_achievements() -> str:
+    w, h = 900, 386
+    cards = [
+        (32, AMBER, "COMPETITION · TEAM", "All India Hackathon", "Semi-Finalist", "Problem-solving sprint"),
+        (316, CYAN, "5 CERTIFICATIONS", "Oracle OCI · Accenture AI", "86%", "Cisco · Outskill · Forage"),
+        (600, PINK, "EVENTS & PRESENTATIONS", "Heisen Hack & Techbyte", "2 Events", "Hack '25 · KPR IET '26"),
+    ]
+    card_svg = []
+    for cx, col, kicker, title, big, sub in cards:
+        card_svg.append(
+            f'<rect x="{cx}" y="226" width="268" height="132" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5"/>'
+            f'<text x="{cx + 134}" y="250" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="10" font-weight="700" letter-spacing="0.8">{esc(kicker)}</text>'
+            f'<text x="{cx + 134}" y="274" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14" font-weight="700">{esc(title)}</text>'
+            f'<text x="{cx + 134}" y="314" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="28" font-weight="800">{esc(big)}</text>'
+            f'<text x="{cx + 134}" y="340" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(sub)}</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Achievements and Certifications: All India Hackathon Semi-Finalist, 5 Certifications including Oracle OCI 2025 AI Foundations and Accenture AI 86%, Heisen Hack 2025 and Techbyte Summit 26">
+  <defs>
+    <linearGradient id="ac-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0619"/>
+      <stop offset="70%" stop-color="#1E1340"/>
+      <stop offset="100%" stop-color="#2D1B5A"/>
+    </linearGradient>
+    <clipPath id="ac-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#ac-clip)">
+    <rect width="{w}" height="{h}" fill="url(#ac-sky)"/>
+    {stars_layer(w, h, 36, 909, 145)}
+    {pixel_cloud(180, 40, 0.85, "#2C1C59", 0.6)}
+    <!-- Crescent moon -->
+    <circle cx="634" cy="48" r="22" fill="{MOON_GOLD}" opacity="0.9"/>
+    <circle cx="644" cy="42" r="20" fill="#130B2A"/>
+
+    <!-- Scene 1: Trophy Hall -->
+    <g shape-rendering="crispEdges">
+      <rect x="74" y="102" width="184" height="106" fill="#2A1B52"/>
+      <polygon points="62,102 166,64 270,102" fill="#462F82"/>
+      <!-- Pillars -->
+      <rect x="88" y="110" width="14" height="98" fill="#5D42A3"/>
+      <rect x="122" y="110" width="14" height="98" fill="#5D42A3"/>
+      <rect x="196" y="110" width="14" height="98" fill="#5D42A3"/>
+      <rect x="230" y="110" width="14" height="98" fill="#5D42A3"/>
+      <!-- Pixel Trophy -->
+      <rect x="150" y="132" width="32" height="22" fill="{AMBER}"/>
+      <rect x="142" y="136" width="8" height="12" fill="{AMBER}"/>
+      <rect x="182" y="136" width="8" height="12" fill="{AMBER}"/>
+      <rect x="162" y="154" width="8" height="16" fill="{AMBER}"/>
+      <rect x="152" y="170" width="28" height="8" fill="#D97706"/>
+      <circle cx="166" cy="144" r="30" fill="{AMBER}" opacity="0.14"/>
+    </g>
+
+    <!-- Scene 2: Knowledge Vault / Certificates Library -->
+    <g shape-rendering="crispEdges">
+      <rect x="358" y="96" width="184" height="112" fill="#241C4F"/>
+      <rect x="348" y="84" width="204" height="14" fill="#3D3182"/>
+      <!-- Scroll / badge crest -->
+      <rect x="430" y="54" width="40" height="30" rx="4" fill="{CYAN}" opacity="0.9"/>
+      <rect x="438" y="62" width="24" height="4" fill="#0B0619"/>
+      <rect x="438" y="70" width="18" height="4" fill="#0B0619"/>
+      <!-- Colorful bookshelves / cert rows -->
+      <rect x="378" y="118" width="144" height="6" fill="#4B3B8F"/>
+      <rect x="378" y="146" width="144" height="6" fill="#4B3B8F"/>
+      <rect x="378" y="174" width="144" height="6" fill="#4B3B8F"/>
+      <rect x="382" y="102" width="14" height="16" fill="{AMBER}"/>
+      <rect x="402" y="102" width="14" height="16" fill="{PINK}"/>
+      <rect x="422" y="102" width="14" height="16" fill="{MINT}"/>
+      <rect x="442" y="102" width="14" height="16" fill="{CYAN}"/>
+      <rect x="462" y="102" width="14" height="16" fill="{LAVENDER}"/>
+      <rect x="482" y="102" width="14" height="16" fill="{AMBER}"/>
+      <rect x="502" y="102" width="14" height="16" fill="{MINT}"/>
+
+      <rect x="382" y="130" width="18" height="16" fill="{CYAN}"/>
+      <rect x="406" y="130" width="18" height="16" fill="{LAVENDER}"/>
+      <rect x="430" y="130" width="18" height="16" fill="{CORAL}"/>
+      <rect x="454" y="130" width="18" height="16" fill="{AMBER}"/>
+      <rect x="478" y="130" width="18" height="16" fill="{MINT}"/>
+      <rect x="502" y="130" width="16" height="16" fill="{PINK}"/>
+    </g>
+
+    <!-- Scene 3: Hackathon Campfire + Trees -->
+    <g shape-rendering="crispEdges">
+      <!-- Pixel pine trees -->
+      <rect x="650" y="176" width="10" height="32" fill="#5C3A21"/>
+      <polygon points="628,176 655,120 682,176" fill="#134E4A"/>
+      <polygon points="636,154 655,104 674,154" fill="#0F766E"/>
+
+      <rect x="812" y="176" width="10" height="32" fill="#5C3A21"/>
+      <polygon points="790,176 817,124 844,176" fill="#134E4A"/>
+      <polygon points="798,154 817,108 836,154" fill="#0F766E"/>
+
+      <!-- Tent silhouette -->
+      <polygon points="748,156 792,208 704,208" fill="#4C1D95"/>
+      <polygon points="748,176 766,208 730,208" fill="#FDE68A" opacity="0.6"/>
+
+      <!-- Campfire glow -->
+      <circle cx="716" cy="194" r="34" fill="#F97316" opacity="0.22"/>
+      <rect x="702" y="200" width="28" height="8" fill="#78350F"/>
+      <rect x="708" y="184" width="16" height="16" fill="#F97316"/>
+      <rect x="712" y="174" width="8" height="16" fill="{AMBER}"/>
+      <rect x="714" y="180" width="4" height="10" fill="#FFFBEB"/>
+    </g>
+
+    <!-- Ground -->
+    <rect x="0" y="208" width="{w}" height="178" fill="#110B22"/>
+    <rect x="0" y="208" width="{w}" height="3" fill="#3B2B6E"/>
+
+    {''.join(card_svg)}
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+# ==============================================================================
+# 7. CURRENTLY EXPLORING (3 Space Planets)
+# ==============================================================================
+def build_exploring() -> str:
+    w, h = 900, 248
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Currently Exploring: Local LLMs, Full-Stack APIs, and Applied ML Pipelines">
+  <defs>
+    <linearGradient id="sp-sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090616"/>
+      <stop offset="50%" stop-color="#170E33"/>
+      <stop offset="100%" stop-color="#0B0719"/>
+    </linearGradient>
+    <radialGradient id="pl-1" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="60%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#2E1065"/>
+    </radialGradient>
+    <radialGradient id="pl-2" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#99F6E4"/>
+      <stop offset="60%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </radialGradient>
+    <radialGradient id="pl-3" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="60%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </radialGradient>
+    <clipPath id="sp-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+  </defs>
+  <style>{COMMON_CSS}</style>
+  <g clip-path="url(#sp-clip)">
+    <rect width="{w}" height="{h}" fill="url(#sp-sky)"/>
+    {stars_layer(w, h, 56, 404, h - 16)}
+
+    <!-- Planet 1: Local LLMs -->
+    <g>
+      <circle cx="158" cy="100" r="64" fill="{VIOLET}" opacity="0.14"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="{LAVENDER}" stroke-width="5" opacity="0.5" transform="rotate(-14 158 104)"/>
+      <circle cx="158" cy="100" r="40" fill="url(#pl-1)"/>
+      <ellipse cx="158" cy="104" rx="74" ry="18" fill="none" stroke="#E9D5FF" stroke-width="3" opacity="0.7" stroke-dasharray="120 260" transform="rotate(-14 158 104)"/>
+      <rect x="64" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{VIOLET}" stroke-width="1.4" opacity="0.95"/>
+      <text x="158" y="189" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 01</text>
+      <text x="158" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Local LLMs</text>
+    </g>
+
+    <!-- Planet 2: Full-Stack APIs -->
+    <g>
+      <circle cx="450" cy="100" r="64" fill="{MINT}" opacity="0.14"/>
+      <circle cx="450" cy="100" r="40" fill="url(#pl-2)"/>
+      <!-- Tiny orbiting satellite -->
+      <rect x="498" y="64" width="12" height="8" rx="2" fill="#E2E8F0"/>
+      <rect x="490" y="66" width="7" height="4" fill="{CYAN}"/>
+      <rect x="511" y="66" width="7" height="4" fill="{CYAN}"/>
+      <rect x="356" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{MINT}" stroke-width="1.4" opacity="0.95"/>
+      <text x="450" y="189" text-anchor="middle" fill="{MINT}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 02</text>
+      <text x="450" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Full-Stack APIs</text>
+    </g>
+
+    <!-- Planet 3: Applied ML -->
+    <g>
+      <circle cx="742" cy="100" r="64" fill="{AMBER}" opacity="0.14"/>
+      <circle cx="742" cy="100" r="40" fill="url(#pl-3)"/>
+      <path d="M 705 90 Q 742 102 779 90" fill="none" stroke="#92400E" stroke-width="5" opacity="0.45"/>
+      <path d="M 707 108 Q 742 118 777 108" fill="none" stroke="#FFFBEB" stroke-width="3" opacity="0.35"/>
+      <rect x="648" y="168" width="188" height="58" rx="9" fill="#140D2A" stroke="{AMBER}" stroke-width="1.4" opacity="0.95"/>
+      <text x="742" y="189" text-anchor="middle" fill="{AMBER}" font-family='{FONT_MONO}' font-size="10.5" font-weight="700">EXPLORING // 03</text>
+      <text x="742" y="211" text-anchor="middle" fill="{TEXT_WHITE}" font-family='{FONT_SANS}' font-size="16" font-weight="800">Applied ML &amp; NLP</text>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+</svg>
+"""
+
+
+def write_svg(name: str, content: str) -> None:
+    ET.fromstring(content)
+    path = os.path.join(OUT_DIR, name)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    print("Wrote", path)
+
+
+def main() -> None:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    write_svg("banner.svg", build_banner())
+    write_svg("about.svg", build_about())
+    write_svg("tech-stack.svg", build_tech_stack())
+    for fname, content in build_projects().items():
+        write_svg(fname, content)
+    write_svg("experience.svg", build_experience())
+    write_svg("achievements.svg", build_achievements())
+    write_svg("exploring.svg", build_exploring())
+
+
+if __name__ == "__main__":
+    main()
