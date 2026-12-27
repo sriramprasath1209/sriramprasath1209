@@ -2001,113 +2001,345 @@ def build_experience() -> str:
 # 6. ACHIEVEMENTS & CERTIFICATIONS (Campus Hall, Library & Campfire)
 # ==============================================================================
 def build_achievements() -> str:
-    w, h = 900, 386
+    w, h = 900, 422
     cards = [
-        (32, AMBER, "COMPETITION · TEAM", "All India Hackathon", "Semi-Finalist", "Problem-solving sprint"),
-        (316, CYAN, "5 CERTIFICATIONS", "Oracle OCI · Accenture AI", "86%", "Cisco · Outskill · Forage"),
-        (600, PINK, "EVENTS & PRESENTATIONS", "Heisen Hack & Techbyte", "2 Events", "Hack '25 · KPR IET '26"),
+        (32, AMBER, "COMPETITION · TEAM", "All India Hackathon", "Problem-solving sprint", "Semi-Finalist", "national team sprint"),
+        (316, CYAN, "5 CERTIFICATIONS", "Oracle OCI · Accenture AI", "Cisco · Outskill · Forage", "86%", "Accenture AI score"),
+        (600, PINK, "EVENTS & PRESENTATIONS", "Heisen Hack & Techbyte", "Hack '25 · KPR IET '26", "2 Events", "project & paper showcase"),
     ]
     card_svg = []
-    for cx, col, kicker, title, big, sub in cards:
+    for cx, col, kicker, title, mid_sub, big, sub in cards:
+        mx = cx + 134
         card_svg.append(
-            f'<rect x="{cx}" y="226" width="268" height="132" rx="10" fill="#150F2B" stroke="{col}" stroke-width="1.5"/>'
-            f'<text x="{cx + 134}" y="250" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="10" font-weight="700" letter-spacing="0.8">{esc(kicker)}</text>'
-            f'<text x="{cx + 134}" y="274" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14" font-weight="700">{esc(title)}</text>'
-            f'<text x="{cx + 134}" y="314" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="28" font-weight="800">{esc(big)}</text>'
-            f'<text x="{cx + 134}" y="340" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11.5">{esc(sub)}</text>'
+            f'<line x1="{mx}" y1="252" x2="{mx}" y2="274" stroke="{col}" stroke-width="2.5"/>'
+            f'<circle cx="{mx}" cy="248" r="6" fill="#17102E" stroke="{col}" stroke-width="2.2"/>'
+            f'<circle cx="{mx}" cy="248" r="2.2" fill="{col}" class="ac-dot"/>'
+            f'<rect x="{cx}" y="274" width="268" height="128" rx="12" fill="#150F2B" stroke="{col}" stroke-width="1.6" opacity="0.97"/>'
+            f'<text x="{mx}" y="295" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="10" font-weight="700" letter-spacing="0.7">{esc(kicker)}</text>'
+            f'<text x="{mx}" y="317" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_SANS}\' font-size="14.5" font-weight="700">{esc(title)}</text>'
+            f'<text x="{mx}" y="335" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_SANS}\' font-size="11">{esc(mid_sub)}</text>'
+            f'<text x="{mx}" y="369" text-anchor="middle" fill="{col}" font-family=\'{FONT_SANS}\' font-size="26" font-weight="800">{esc(big)}</text>'
+            f'<text x="{mx}" y="389" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.2">{esc(sub)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Achievements and Certifications: All India Hackathon Semi-Finalist, 5 Certifications including Oracle OCI 2025 AI Foundations and Accenture AI 86%, Heisen Hack 2025 and Techbyte Summit 26">
+    # Arc of twinkling pixel cross-sparkles around floating Trophy (center 166, 76)
+    import math
+    sparkle_pts = []
+    for i, deg in enumerate(range(190, 351, 20)):
+        rad = math.radians(deg)
+        sx = int(166 + 68 * math.cos(rad))
+        sy = int(96 + 60 * math.sin(rad))
+        delay = f"{(i * 0.22):.2f}s"
+        sparkle_pts.append(
+            f'<g class="ac-spk" style="animation-delay: -{delay};" opacity="0.85">'
+            f'<rect x="{sx - 1}" y="{sy - 5}" width="2" height="10" fill="#FDE68A"/>'
+            f'<rect x="{sx - 5}" y="{sy - 1}" width="10" height="2" fill="#FDE68A"/>'
+            f'</g>'
+        )
+
+    # Colorful certificate / book shelf items inside Knowledge Vault (center 450)
+    shelf_colors_top = [AMBER, PINK, MINT, CYAN, LAVENDER, AMBER, MINT, CYAN]
+    shelf_colors_bot = [CYAN, LAVENDER, CORAL, AMBER, MINT, PINK, CYAN, LAVENDER]
+    vault_items = []
+    for i, c in enumerate(shelf_colors_top):
+        ix = 382 + i * 17.5
+        delay = f"{(i * 0.28):.2f}s"
+        vault_items.append(
+            f'<rect x="{ix:.1f}" y="138" width="13" height="20" rx="1" fill="{c}" opacity="0.88" class="ac-book" style="animation-delay: -{delay};"/>'
+            f'<rect x="{ix + 2:.1f}" y="142" width="9" height="4" fill="#FFFBEB" opacity="0.5"/>'
+        )
+    for i, c in enumerate(shelf_colors_bot):
+        ix = 382 + i * 17.5
+        delay = f"{(i * 0.28 + 0.6):.2f}s"
+        vault_items.append(
+            f'<rect x="{ix:.1f}" y="168" width="13" height="20" rx="1" fill="{c}" opacity="0.85" class="ac-book" style="animation-delay: -{delay};"/>'
+            f'<rect x="{ix + 2:.1f}" y="172" width="9" height="4" fill="#FFFBEB" opacity="0.5"/>'
+        )
+
+    # Subtle glowing fireflies drifting across the grassy meadow
+    fireflies = [
+        (92, 210, "0.0s"), (270, 198, "1.1s"), (342, 218, "0.5s"),
+        (560, 206, "1.7s"), (646, 178, "0.8s"), (836, 166, "2.2s"),
+        (780, 216, "1.4s"), (206, 224, "2.5s"),
+    ]
+    ff_svg = "".join(
+        f'<circle cx="{fx}" cy="{fy}" r="2.2" fill="#FEF08A" opacity="0.7" class="ac-ff" style="animation-delay: -{fd};"/>'
+        for fx, fy, fd in fireflies
+    )
+
+    ac_css = COMMON_CSS + """
+    /* Twinkling arc sparkles around trophy */
+    .ac-spk { opacity: 0.3; animation: ac-spark 2.4s ease-in-out infinite alternate both; }
+    @keyframes ac-spark {
+      from { opacity: 0.16; }
+      to   { opacity: 1; }
+    }
+
+    /* Gently floating trophy and crest */
+    .ac-trophy { animation: ac-bob 3.2s ease-in-out infinite alternate; }
+    .ac-crest  { animation: ac-bob 3.6s ease-in-out -1.2s infinite alternate; }
+    @keyframes ac-bob {
+      from { transform: translateY(-4px); }
+      to   { transform: translateY(4px); }
+    }
+
+    /* Subtle breathing halos */
+    .ac-halo-t { transform-origin: 166px 76px; animation: ac-halop 3.2s ease-in-out infinite alternate; }
+    .ac-halo-c { transform-origin: 450px 72px; animation: ac-halop 3.6s ease-in-out -1.0s infinite alternate; }
+    .ac-moon-h { transform-origin: 626px 50px; animation: ac-halop 5.5s ease-in-out infinite alternate; }
+    @keyframes ac-halop {
+      from { opacity: 0.10; transform: scale(0.92); }
+      to   { opacity: 0.28; transform: scale(1.10); }
+    }
+
+    /* Cascading shimmer across certificate books */
+    .ac-book { opacity: 0.65; animation: ac-bk 2.8s ease-in-out infinite alternate both; }
+    @keyframes ac-bk { from { opacity: 0.60; } to { opacity: 1; } }
+
+    /* Drifting clouds */
+    .ac-cloud { animation: ac-cd 24s ease-in-out infinite alternate; }
+    @keyframes ac-cd { from { transform: translateX(-22px); } to { transform: translateX(28px); } }
+
+    /* Dancing pixel campfire flames */
+    .ac-fl-out { transform-box: fill-box; transform-origin: bottom center; animation: ac-flk 0.9s ease-in-out infinite alternate; }
+    .ac-fl-in  { transform-box: fill-box; transform-origin: bottom center; animation: ac-flk2 0.7s ease-in-out infinite alternate; }
+    @keyframes ac-flk {
+      0%   { transform: scaleY(0.88) scaleX(0.94); }
+      100% { transform: scaleY(1.14) scaleX(1.06); }
+    }
+    @keyframes ac-flk2 {
+      0%   { transform: scaleY(0.82) translateX(-1px); }
+      100% { transform: scaleY(1.18) translateX(1px); }
+    }
+    .ac-fire-halo { transform-origin: 734px 192px; opacity: 0.20; animation: ac-fg 1.6s ease-in-out infinite alternate; }
+    @keyframes ac-fg {
+      from { opacity: 0.12; transform: scale(0.92); }
+      to   { opacity: 0.26; transform: scale(1.08); }
+    }
+
+    /* Rising glowing campfire embers */
+    .ac-em-1 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ac-ember 2.8s ease-out -0.4s infinite; }
+    .ac-em-2 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ac-ember 2.8s ease-out -1.3s infinite; }
+    .ac-em-3 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ac-ember 2.8s ease-out -2.2s infinite; }
+    @keyframes ac-ember {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      18%  { opacity: 1; }
+      100% { transform: translate(12px, -48px); opacity: 0; }
+    }
+
+    /* Subtle presenter nod/pointer bob beside chalkboard */
+    .ac-pres { animation: ac-pbob 2.6s ease-in-out infinite alternate; }
+    @keyframes ac-pbob { from { transform: translateY(0px); } to { transform: translateY(-2.5px); } }
+
+    /* Floating meadow fireflies */
+    .ac-ff { opacity: 0.25; animation: ac-fly 3.8s ease-in-out infinite alternate both; }
+    @keyframes ac-fly {
+      0%   { transform: translate(-6px, 4px); opacity: 0.15; }
+      50%  { opacity: 0.95; }
+      100% { transform: translate(8px, -8px); opacity: 0.25; }
+    }
+
+    /* Lantern warm breathe + stem dot pulse */
+    .ac-lmp { animation: ac-lp 3.0s ease-in-out infinite alternate; }
+    @keyframes ac-lp { from { opacity: 0.72; } to { opacity: 1; } }
+    .ac-lmp-h { opacity: 0.16; animation: ac-lph 3.0s ease-in-out infinite alternate; }
+    @keyframes ac-lph { from { opacity: 0.08; } to { opacity: 0.24; } }
+    .ac-dot { animation: ac-dp 2.2s ease-in-out infinite alternate; }
+    @keyframes ac-dp { from { opacity: 0.4; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ac-spk, .ac-trophy, .ac-crest, .ac-halo-t, .ac-halo-c, .ac-moon-h,
+      .ac-book, .ac-cloud, .ac-fl-out, .ac-fl-in, .ac-fire-halo,
+      .ac-em-1, .ac-em-2, .ac-em-3, .ac-pres, .ac-ff, .ac-lmp, .ac-dot {
+        animation: none;
+      }
+      .ac-em-1, .ac-em-2, .ac-em-3 { opacity: 0; }
+      .ac-spk { opacity: 0.75; }
+    }
+    """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Animated Achievements and Certifications: All India Hackathon Semi-Finalist, 5 Certifications including Oracle OCI 2025 AI Foundations and Accenture AI 86%, Heisen Hack 2025 and Techbyte Summit 26">
   <defs>
     <linearGradient id="ac-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
-      <stop offset="70%" stop-color="#1E1340"/>
+      <stop offset="65%" stop-color="#1E1340"/>
       <stop offset="100%" stop-color="#2D1B5A"/>
+    </linearGradient>
+    <linearGradient id="ac-meadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1F3B3A"/>
+      <stop offset="100%" stop-color="#12232B"/>
     </linearGradient>
     <clipPath id="ac-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
   </defs>
-  <style>{COMMON_CSS}</style>
+  <style>{ac_css}</style>
   <g clip-path="url(#ac-clip)">
-    <rect width="{w}" height="{h}" fill="url(#ac-sky)"/>
-    {stars_layer(w, h, 36, 909, 145)}
-    {pixel_cloud(180, 40, 0.85, "#2C1C59", 0.6)}
-    <!-- Crescent moon -->
-    <circle cx="634" cy="48" r="22" fill="{MOON_GOLD}" opacity="0.9"/>
-    <circle cx="644" cy="42" r="20" fill="#130B2A"/>
+    <!-- Night sky -->
+    <rect width="{w}" height="246" fill="url(#ac-sky)"/>
+    {stars_layer(w, 165, 52, 909, 155)}
+    <g class="ac-cloud">{pixel_cloud(310, 36, 0.85, "#2E1D5E", 0.58)}</g>
 
-    <!-- Scene 1: Trophy Hall -->
+    <!-- Crisp vector crescent moon with breathing halo (no mask circle seam!) -->
+    <circle cx="626" cy="50" r="46" fill="{MOON_GOLD}" opacity="0.12" class="ac-moon-h"/>
+    <path d="M 634 29 A 22 22 0 1 0 645 64 A 18 18 0 1 1 634 29 Z" fill="{MOON_GOLD}" opacity="0.96"/>
+
+    <!-- Distant dark treeline silhouette -->
+    {skyline_layer(w, 198, 63, 44, "#171033", 41, animate=False)}
+
+    <!-- Lush moonlit grassy meadow -->
+    <rect x="0" y="182" width="{w}" height="68" fill="url(#ac-meadow)"/>
+    <rect x="0" y="182" width="{w}" height="3" fill="#2E5955"/>
+
+    <!-- Winding stone footpath connecting all 3 milestones -->
+    <path d="M 88 228 Q 166 244 252 226 Q 350 206 450 226 Q 550 246 646 226 Q 734 206 812 228" fill="none" stroke="#9B8EC4" stroke-width="11" stroke-linecap="round" opacity="0.45"/>
+    <path d="M 88 228 Q 166 244 252 226 Q 350 206 450 226 Q 550 246 646 226 Q 734 206 812 228" fill="none" stroke="#DDD6FE" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 10" opacity="0.5"/>
+
+    <!-- ==================== SCENE 1: TROPHY HALL (center 166) ==================== -->
+    <!-- Arc of twinkling golden sparkles -->
+    {''.join(sparkle_pts)}
+    <!-- Floating glowing Trophy cup above hall -->
+    <circle cx="166" cy="76" r="34" fill="{AMBER}" opacity="0.16" class="ac-halo-t"/>
+    <g shape-rendering="crispEdges" class="ac-trophy">
+      <rect x="148" y="58" width="36" height="22" rx="2" fill="{AMBER}"/>
+      <rect x="154" y="62" width="6" height="14" fill="#FFFBEB" opacity="0.45"/>
+      <rect x="140" y="62" width="8" height="12" fill="{AMBER}"/>
+      <rect x="184" y="62" width="8" height="12" fill="{AMBER}"/>
+      <rect x="162" y="80" width="8" height="11" fill="#F59E0B"/>
+      <rect x="152" y="90" width="28" height="6" fill="#D97706"/>
+    </g>
+    <!-- Classical Pavilion with fluted columns -->
     <g shape-rendering="crispEdges">
-      <rect x="74" y="102" width="184" height="106" fill="#2A1B52"/>
-      <polygon points="62,102 166,64 270,102" fill="#462F82"/>
-      <!-- Pillars -->
-      <rect x="88" y="110" width="14" height="98" fill="#5D42A3"/>
-      <rect x="122" y="110" width="14" height="98" fill="#5D42A3"/>
-      <rect x="196" y="110" width="14" height="98" fill="#5D42A3"/>
-      <rect x="230" y="110" width="14" height="98" fill="#5D42A3"/>
-      <!-- Pixel Trophy -->
-      <rect x="150" y="132" width="32" height="22" fill="{AMBER}"/>
-      <rect x="142" y="136" width="8" height="12" fill="{AMBER}"/>
-      <rect x="182" y="136" width="8" height="12" fill="{AMBER}"/>
-      <rect x="162" y="154" width="8" height="16" fill="{AMBER}"/>
-      <rect x="152" y="170" width="28" height="8" fill="#D97706"/>
-      <circle cx="166" cy="144" r="30" fill="{AMBER}" opacity="0.14"/>
+      <polygon points="58,128 166,94 274,128" fill="#523794"/>
+      <rect x="54" y="124" width="224" height="8" fill="#7C5AC9"/>
+      <circle cx="166" cy="112" r="7" fill="{AMBER}"/>
+      <rect x="68" y="132" width="196" height="74" fill="#2A1B54"/>
+      <!-- 6 columns -->
+      <rect x="78" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <rect x="108" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <rect x="138" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <rect x="182" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <rect x="212" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <rect x="242" y="132" width="12" height="74" fill="#B8A9E3"/>
+      <!-- Warm lit interior bays -->
+      <rect x="93" y="146" width="12" height="28" fill="{AMBER}" opacity="0.72" class="ac-book"/>
+      <rect x="123" y="146" width="12" height="28" fill="{MOON_GOLD}" opacity="0.65" class="ac-book" style="animation-delay:-0.9s;"/>
+      <rect x="197" y="146" width="12" height="28" fill="{MOON_GOLD}" opacity="0.65" class="ac-book" style="animation-delay:-0.5s;"/>
+      <rect x="227" y="146" width="12" height="28" fill="{AMBER}" opacity="0.72" class="ac-book" style="animation-delay:-1.3s;"/>
+      <!-- Grand gold double doors -->
+      <rect x="155" y="156" width="22" height="50" fill="#170E33"/>
+      <rect x="158" y="160" width="7" height="46" fill="{AMBER}" opacity="0.88"/>
+      <rect x="167" y="160" width="7" height="46" fill="{AMBER}" opacity="0.88"/>
+      <!-- Stepped base -->
+      <rect x="58" y="206" width="216" height="8" fill="#6E52B5"/>
+      <rect x="158" y="214" width="16" height="14" fill="#8B75C7"/>
     </g>
 
-    <!-- Scene 2: Knowledge Vault / Certificates Library -->
+    <!-- Warm garden lantern 1 -->
     <g shape-rendering="crispEdges">
-      <rect x="358" y="96" width="184" height="112" fill="#241C4F"/>
-      <rect x="348" y="84" width="204" height="14" fill="#3D3182"/>
-      <!-- Scroll / badge crest -->
-      <rect x="430" y="54" width="40" height="30" rx="4" fill="{CYAN}" opacity="0.9"/>
-      <rect x="438" y="62" width="24" height="4" fill="#0B0619"/>
-      <rect x="438" y="70" width="18" height="4" fill="#0B0619"/>
-      <!-- Colorful bookshelves / cert rows -->
-      <rect x="378" y="118" width="144" height="6" fill="#4B3B8F"/>
-      <rect x="378" y="146" width="144" height="6" fill="#4B3B8F"/>
-      <rect x="378" y="174" width="144" height="6" fill="#4B3B8F"/>
-      <rect x="382" y="102" width="14" height="16" fill="{AMBER}"/>
-      <rect x="402" y="102" width="14" height="16" fill="{PINK}"/>
-      <rect x="422" y="102" width="14" height="16" fill="{MINT}"/>
-      <rect x="442" y="102" width="14" height="16" fill="{CYAN}"/>
-      <rect x="462" y="102" width="14" height="16" fill="{LAVENDER}"/>
-      <rect x="482" y="102" width="14" height="16" fill="{AMBER}"/>
-      <rect x="502" y="102" width="14" height="16" fill="{MINT}"/>
-
-      <rect x="382" y="130" width="18" height="16" fill="{CYAN}"/>
-      <rect x="406" y="130" width="18" height="16" fill="{LAVENDER}"/>
-      <rect x="430" y="130" width="18" height="16" fill="{CORAL}"/>
-      <rect x="454" y="130" width="18" height="16" fill="{AMBER}"/>
-      <rect x="478" y="130" width="18" height="16" fill="{MINT}"/>
-      <rect x="502" y="130" width="16" height="16" fill="{PINK}"/>
+      <rect x="291" y="182" width="3" height="32" fill="#6D5A9A"/>
+      <circle cx="292.5" cy="180" r="14" fill="{MOON_GOLD}" opacity="0.16" class="ac-lmp-h"/>
+      <rect x="287" y="175" width="11" height="8" fill="{AMBER}" class="ac-lmp"/>
     </g>
 
-    <!-- Scene 3: Hackathon Campfire + Trees -->
+    <!-- ==================== SCENE 2: KNOWLEDGE VAULT (center 450) ==================== -->
+    <!-- Floating glowing Certificate Shield Crest -->
+    <circle cx="450" cy="72" r="36" fill="{CYAN}" opacity="0.16" class="ac-halo-c"/>
+    <g shape-rendering="crispEdges" class="ac-crest">
+      <path d="M 450 48 L 474 56 L 471 78 L 450 96 L 429 78 L 426 56 Z" fill="#182B4F" stroke="{CYAN}" stroke-width="2.2"/>
+      <rect x="438" y="64" width="24" height="16" rx="2" fill="{AMBER}"/>
+      <rect x="442" y="68" width="16" height="2.5" fill="#170E33"/>
+      <rect x="442" y="73" width="11" height="2.5" fill="#170E33"/>
+    </g>
+    <!-- Vault arched roof + dual display shelves -->
     <g shape-rendering="crispEdges">
-      <!-- Pixel pine trees -->
-      <rect x="650" y="176" width="10" height="32" fill="#5C3A21"/>
-      <polygon points="628,176 655,120 682,176" fill="#134E4A"/>
-      <polygon points="636,154 655,104 674,154" fill="#0F766E"/>
-
-      <rect x="812" y="176" width="10" height="32" fill="#5C3A21"/>
-      <polygon points="790,176 817,124 844,176" fill="#134E4A"/>
-      <polygon points="798,154 817,108 836,154" fill="#0F766E"/>
-
-      <!-- Tent silhouette -->
-      <polygon points="748,156 792,208 704,208" fill="#4C1D95"/>
-      <polygon points="748,176 766,208 730,208" fill="#FDE68A" opacity="0.6"/>
-
-      <!-- Campfire glow -->
-      <circle cx="716" cy="194" r="34" fill="#F97316" opacity="0.22"/>
-      <rect x="702" y="200" width="28" height="8" fill="#78350F"/>
-      <rect x="708" y="184" width="16" height="16" fill="#F97316"/>
-      <rect x="712" y="174" width="8" height="16" fill="{AMBER}"/>
-      <rect x="714" y="180" width="4" height="10" fill="#FFFBEB"/>
+      <path d="M 340 120 Q 450 86 560 120 Z" fill="#463485"/>
+      <rect x="334" y="118" width="232" height="8" fill="#7058BA"/>
+      <rect x="348" y="126" width="204" height="84" fill="#2A1F59"/>
+      <!-- Dark showcase window frame -->
+      <rect x="370" y="134" width="160" height="62" fill="#110B26" stroke="#7A65C7" stroke-width="2"/>
+      <rect x="370" y="158" width="160" height="5" fill="#4E3B96"/>
+      <rect x="370" y="188" width="160" height="5" fill="#4E3B96"/>
+      {''.join(vault_items)}
+      <rect x="340" y="210" width="220" height="8" fill="#6E52B5"/>
+      <rect x="442" y="218" width="16" height="12" fill="#8B75C7"/>
     </g>
 
-    <!-- Ground -->
-    <rect x="0" y="208" width="{w}" height="178" fill="#110B22"/>
-    <rect x="0" y="208" width="{w}" height="3" fill="#3B2B6E"/>
+    <!-- Warm garden lantern 2 -->
+    <g shape-rendering="crispEdges">
+      <rect x="605" y="182" width="3" height="32" fill="#6D5A9A"/>
+      <circle cx="606.5" cy="180" r="14" fill="{MOON_GOLD}" opacity="0.16" class="ac-lmp-h"/>
+      <rect x="601" y="175" width="11" height="8" fill="{AMBER}" class="ac-lmp"/>
+    </g>
 
+    <!-- ==================== SCENE 3: CAMPFIRE & PRESENTATIONS (center 734) ==================== -->
+    <g shape-rendering="crispEdges">
+      <!-- Pixel pine trees framing clearing -->
+      <rect x="642" y="180" width="8" height="24" fill="#5C3A21"/>
+      <polygon points="622,180 646,136 670,180" fill="#1E6B59"/>
+      <polygon points="629,158 646,120 663,158" fill="#2C8A72"/>
+
+      <rect x="838" y="178" width="9" height="26" fill="#5C3A21"/>
+      <polygon points="816,178 842,130 868,178" fill="#1E6B59"/>
+      <polygon points="824,154 842,114 860,154" fill="#2C8A72"/>
+
+      <rect x="794" y="186" width="8" height="20" fill="#5C3A21"/>
+      <polygon points="776,186 798,148 820,186" fill="#185449"/>
+      <polygon points="782,166 798,136 814,166" fill="#227564"/>
+
+      <!-- Chalkboard / presentation easel with glowing diagram -->
+      <rect x="676" y="156" width="4" height="38" fill="#8C6244"/>
+      <rect x="720" y="156" width="4" height="38" fill="#8C6244"/>
+      <rect x="670" y="128" width="60" height="34" rx="2" fill="#132A2E" stroke="#A67C52" stroke-width="2.5"/>
+      <!-- Diagram nodes on board -->
+      <circle cx="684" cy="145" r="4" fill="{AMBER}"/>
+      <circle cx="702" cy="138" r="4" fill="{CYAN}"/>
+      <circle cx="716" cy="149" r="4" fill="{MINT}"/>
+      <line x1="688" y1="143" x2="698" y2="140" stroke="{MOON_GOLD}" stroke-width="1.5"/>
+      <line x1="705" y1="140" x2="713" y2="146" stroke="{MOON_GOLD}" stroke-width="1.5"/>
+
+      <!-- Presenter bobbing beside easel -->
+      <g class="ac-pres">
+        <rect x="742" y="140" width="14" height="14" fill="#E6B89C"/>
+        <rect x="742" y="136" width="14" height="6" fill="#1E102E"/>
+        <rect x="739" y="154" width="20" height="22" fill="#9D72CE"/>
+        <line x1="739" y1="160" x2="725" y2="149" stroke="#FDE68A" stroke-width="2"/>
+      </g>
+
+      <!-- Warm glowing campfire in clearing -->
+      <circle cx="734" cy="192" r="36" fill="#F97316" opacity="0.24" class="ac-fire-halo"/>
+      <rect x="720" y="202" width="28" height="7" fill="#78350F"/>
+      <rect x="724" y="186" width="20" height="18" fill="#F97316" class="ac-fl-out"/>
+      <rect x="729" y="177" width="10" height="22" fill="{AMBER}" class="ac-fl-out"/>
+      <rect x="731" y="184" width="6" height="14" fill="#FFFBEB" class="ac-fl-in"/>
+
+      <!-- Rising glowing ember sparks -->
+      <rect x="728" y="176" width="3" height="3" fill="#FDE047" class="ac-em-1"/>
+      <rect x="737" y="174" width="3" height="3" fill="#FB923C" class="ac-em-2"/>
+      <rect x="733" y="172" width="2.5" height="2.5" fill="#FFFBEB" class="ac-em-3"/>
+
+      <!-- Seated pixel attendees facing the fire & board -->
+      <rect x="668" y="190" width="16" height="18" fill="#C084FC"/>
+      <rect x="670" y="178" width="12" height="12" fill="#E6B89C"/>
+      <rect x="670" y="176" width="12" height="5" fill="#1E102E"/>
+
+      <rect x="690" y="190" width="16" height="18" fill="#60A5FA"/>
+      <rect x="692" y="178" width="12" height="12" fill="#D4A383"/>
+      <rect x="692" y="176" width="12" height="5" fill="#1E102E"/>
+
+      <rect x="760" y="190" width="16" height="18" fill="#34D399"/>
+      <rect x="762" y="178" width="12" height="12" fill="#E6B89C"/>
+      <rect x="762" y="176" width="12" height="5" fill="#1E102E"/>
+
+      <rect x="782" y="190" width="16" height="18" fill="#FB923C"/>
+      <rect x="784" y="178" width="12" height="12" fill="#D4A383"/>
+      <rect x="784" y="176" width="12" height="5" fill="#1E102E"/>
+    </g>
+
+    <!-- Drifting meadow fireflies -->
+    {ff_svg}
+
+    <!-- Dark bottom band & 3 cards -->
+    <rect x="0" y="250" width="{w}" height="172" fill="#0F0A1F"/>
+    <rect x="0" y="248" width="{w}" height="3" fill="#3B2B6E"/>
     {''.join(card_svg)}
   </g>
   <rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="12" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
