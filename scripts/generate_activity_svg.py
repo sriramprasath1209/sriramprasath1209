@@ -226,11 +226,12 @@ def stars_layer(w: int, h: int, count: int, seed: int, max_y: int) -> str:
     rng = random.Random(seed)
     cols = ["#FFFFFF", "#E9D5FF", "#C4B5FD", "#FDE68A"]
     out = []
-    for _ in range(count):
+    for i in range(count):
         x = rng.randint(14, w - 14)
         y = rng.randint(12, max_y)
         s = rng.choice([2, 2, 3])
-        out.append(f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{rng.choice(cols)}" opacity="{rng.uniform(0.35, 0.9):.2f}"/>')
+        cls = ' class="act-tw"' if i % 4 == 0 else (' class="act-tw-s"' if i % 6 == 0 else "")
+        out.append(f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{rng.choice(cols)}" opacity="{rng.uniform(0.35, 0.9):.2f}"{cls}/>')
     return "".join(out)
 
 
@@ -260,7 +261,7 @@ def build_activity_train_svg(
             f'<text x="{cx + 128}" y="80" text-anchor="middle" fill="{TEXT_MUTED}" font-family=\'{FONT_MONO}\' font-size="11.5">{esc(sub)}</text>'
         )
 
-    # Pixel freight train cars (one car per top language!)
+    # Pixel freight train cars (one car per top language!) with spinning wheel spokes
     cars = lang_summary[:5]
     car_parts = []
     car_x = 186
@@ -279,11 +280,16 @@ def build_activity_train_svg(
             f'<text x="{car_x + car_w / 2:.1f}" y="{car_y + 29}" text-anchor="middle" fill="#FFFFFF" font-family=\'{FONT_MONO}\' font-size="12" font-weight="700">{esc(lang)}</text>'
             f'<text x="{car_x + car_w / 2:.1f}" y="{car_y + 42}" text-anchor="middle" fill="{col}" font-family=\'{FONT_MONO}\' font-size="11" font-weight="700">{pct:.1f}%</text>'
         )
-        # Wheels
-        car_parts.append(
-            f'<circle cx="{car_x + 22}" cy="{car_y + car_h + 6}" r="7" fill="#1E1538" stroke="#CBD5E1" stroke-width="2"/>'
-            f'<circle cx="{car_x + car_w - 22}" cy="{car_y + car_h + 6}" r="7" fill="#1E1538" stroke="#CBD5E1" stroke-width="2"/>'
-        )
+        # Spinning spoked wheels
+        for wx in (car_x + 22, car_x + car_w - 22):
+            wy = car_y + car_h + 6
+            car_parts.append(
+                f'<g class="act-wheel" style="transform-origin: {wx}px {wy}px;">'
+                f'<circle cx="{wx}" cy="{wy}" r="7" fill="#1E1538" stroke="#CBD5E1" stroke-width="2"/>'
+                f'<line x1="{wx - 5}" y1="{wy}" x2="{wx + 5}" y2="{wy}" stroke="#94A3B8" stroke-width="1.3"/>'
+                f'<line x1="{wx}" y1="{wy - 5}" x2="{wx}" y2="{wy + 5}" stroke="#94A3B8" stroke-width="1.3"/>'
+                f'</g>'
+            )
         car_x += car_w + 14
 
     # Arched stone viaduct + recent push badges cleanly inside the 4 arches
@@ -296,6 +302,7 @@ def build_activity_train_svg(
     }
     for i in range(4):
         ax = 38 + i * 212
+        delay = f"-{(i * 0.65):.2f}s"
         arches.append(
             f'<path d="M {ax} 368 L {ax} 298 A 86 36 0 0 1 {ax + 172} 298 L {ax + 172} 368 Z" fill="#0B0718" stroke="#3E2E6E" stroke-width="2"/>'
         )
@@ -306,57 +313,132 @@ def build_activity_train_svg(
             if len(rname) > 20:
                 rname = rname[:18] + ".."
             arches.append(
-                f'<circle cx="{ax + 86}" cy="304" r="5" fill="{dot_c}"/>'
+                f'<circle cx="{ax + 86}" cy="304" r="5" fill="{dot_c}" class="act-dot" style="animation-delay: {delay};"/>'
                 f'<text x="{ax + 86}" y="326" text-anchor="middle" fill="{TEXT_WHITE}" font-family=\'{FONT_MONO}\' font-size="11.5" font-weight="700">{esc(rname)}</text>'
                 f'<text x="{ax + 86}" y="346" text-anchor="middle" fill="{TEXT_DIM}" font-family=\'{FONT_MONO}\' font-size="10.5">{esc(r["date"])}</text>'
             )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="GitHub Activity: {total_contrib} contributions in the last year, {public_repos} public repos, top language {esc(top_lang)} ({top_pct:.1f}%)">
+    # Locomotive spinning wheels
+    loco_wheels = []
+    for wx in (68, 102, 138):
+        loco_wheels.append(
+            f'<g class="act-wheel" style="transform-origin: {wx}px 208px;">'
+            f'<circle cx="{wx}" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>'
+            f'<line x1="{wx - 6}" y1="208" x2="{wx + 6}" y2="208" stroke="#94A3B8" stroke-width="1.6"/>'
+            f'<line x1="{wx}" y1="202" x2="{wx}" y2="214" stroke="#94A3B8" stroke-width="1.6"/>'
+            f'</g>'
+        )
+
+    act_css = """
+    .act-tw { animation: act-twk 2.6s ease-in-out infinite alternate; }
+    .act-tw-s { animation: act-twk 4.2s ease-in-out infinite alternate-reverse; }
+    @keyframes act-twk { from { opacity: 0.22; } to { opacity: 0.98; } }
+
+    /* Whole express train continuously cruising right-to-left (starts centered at t=0 via -9s offset!) */
+    .act-train { animation: act-roll 18s linear -9s infinite; }
+    @keyframes act-roll {
+      0%   { transform: translateX(920px); }
+      100% { transform: translateX(-920px); }
+    }
+
+    /* Subtle engine chug vertical vibration */
+    .act-chug { animation: act-bounce 0.55s ease-in-out infinite alternate; }
+    @keyframes act-bounce {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-1.6px); }
+    }
+
+    /* Counter-clockwise spinning wheels (matches leftward motion) */
+    .act-wheel { animation: act-spin 1.15s linear infinite; }
+    @keyframes act-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(-360deg); }
+    }
+
+    /* Rising drifting steam puffs from locomotive smokestack */
+    .act-smk-1 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: act-steam 2.4s ease-out -0.2s infinite; }
+    .act-smk-2 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: act-steam 2.4s ease-out -1.0s infinite; }
+    .act-smk-3 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: act-steam 2.4s ease-out -1.8s infinite; }
+    @keyframes act-steam {
+      0%   { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
+      18%  { opacity: 0.58; }
+      100% { transform: translate(48px, -30px) scale(1.65); opacity: 0; }
+    }
+
+    /* Headlight glow pulse */
+    .act-beam { animation: act-bm 2.2s ease-in-out infinite alternate; }
+    @keyframes act-bm { from { opacity: 0.14; } to { opacity: 0.30; } }
+
+    /* Pulsing active dots inside recently pushed repo arches */
+    .act-dot { animation: act-dp 2.4s ease-in-out infinite alternate; }
+    @keyframes act-dp { from { opacity: 0.45; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .act-tw, .act-tw-s, .act-train, .act-chug, .act-wheel,
+      .act-smk-1, .act-smk-2, .act-smk-3, .act-beam, .act-dot {
+        animation: none;
+      }
+      .act-train { transform: translateX(0px); }
+      .act-smk-1, .act-smk-2, .act-smk-3 { opacity: 0.25; }
+    }
+    """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Animated GitHub Activity: {total_contrib} contributions in the last year, {public_repos} public repos, top language {esc(top_lang)} ({top_pct:.1f}%)">
   <defs>
     <linearGradient id="act-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
       <stop offset="65%" stop-color="#1E1340"/>
       <stop offset="100%" stop-color="#311D61"/>
     </linearGradient>
+    <linearGradient id="act-headlight" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+    </linearGradient>
     <clipPath id="act-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12"/></clipPath>
+    <clipPath id="act-rail-clip"><rect x="0" y="96" width="{w}" height="124"/></clipPath>
   </defs>
+  <style>{act_css}</style>
   <g clip-path="url(#act-clip)">
     <rect width="{w}" height="{h}" fill="url(#act-sky)"/>
-    {stars_layer(w, h, 36, 616, 175)}
+    {stars_layer(w, h, 42, 616, 175)}
 
     {''.join(stat_svg)}
 
-    <!-- Steam puffs from locomotive -->
-    <g fill="#E9D5FF" opacity="0.28" shape-rendering="crispEdges">
-      <rect x="64" y="114" width="16" height="12"/>
-      <rect x="86" y="106" width="22" height="14"/>
-      <rect x="116" y="100" width="28" height="16"/>
+    <!-- Moving express train across rail viaduct -->
+    <g clip-path="url(#act-rail-clip)">
+      <g class="act-train">
+        <!-- Animated rising steam puffs from smokestack -->
+        <g fill="#E9D5FF" shape-rendering="crispEdges">
+          <rect x="64" y="116" width="14" height="10" rx="2" class="act-smk-1"/>
+          <rect x="74" y="110" width="18" height="12" rx="3" class="act-smk-2"/>
+          <rect x="86" y="106" width="22" height="13" rx="3" class="act-smk-3"/>
+        </g>
+
+        <!-- Pixel Locomotive with gentle chug bounce -->
+        <g class="act-chug" shape-rendering="crispEdges">
+          <rect x="48" y="152" width="110" height="50" fill="#5B21B6"/>
+          <rect x="108" y="132" width="48" height="22" fill="#7C3AED"/>
+          <rect x="116" y="138" width="16" height="12" fill="{AMBER}"/>
+          <rect x="136" y="138" width="14" height="12" fill="{CYAN}" opacity="0.8"/>
+          <rect x="62" y="130" width="14" height="22" fill="#312E81"/>
+          <rect x="58" y="126" width="22" height="6" fill="#C4B5FD"/>
+          <!-- Headlight & warm sweeping beam -->
+          <rect x="42" y="168" width="6" height="12" fill="#FEF08A"/>
+          <polygon points="42,170 -26,154 -26,196 42,178" fill="url(#act-headlight)" class="act-beam"/>
+          <rect x="44" y="198" width="118" height="6" fill="#C4B5FD"/>
+        </g>
+        {''.join(loco_wheels)}
+
+        <!-- Language freight cars -->
+        {''.join(car_parts)}
+      </g>
     </g>
 
-    <!-- Pixel Locomotive -->
-    <g shape-rendering="crispEdges">
-      <rect x="48" y="152" width="110" height="50" fill="#5B21B6"/>
-      <rect x="108" y="132" width="48" height="22" fill="#7C3AED"/>
-      <rect x="116" y="138" width="16" height="12" fill="{AMBER}"/>
-      <rect x="136" y="138" width="14" height="12" fill="{CYAN}" opacity="0.8"/>
-      <rect x="62" y="130" width="14" height="22" fill="#312E81"/>
-      <rect x="58" y="126" width="22" height="6" fill="#C4B5FD"/>
-      <!-- Headlight -->
-      <rect x="42" y="168" width="6" height="12" fill="#FEF08A"/>
-      <polygon points="42,170 4,158 4,192 42,178" fill="#FEF08A" opacity="0.16"/>
-      <rect x="44" y="198" width="118" height="6" fill="#C4B5FD"/>
-      <circle cx="68" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
-      <circle cx="102" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
-      <circle cx="138" cy="208" r="9" fill="#1E1538" stroke="#CBD5E1" stroke-width="2.5"/>
-    </g>
-
-    <!-- Language freight cars -->
-    {''.join(car_parts)}
-
-    <!-- Rail viaduct deck -->
+    <!-- Rail viaduct deck & ties -->
     <rect x="0" y="216" width="{w}" height="8" fill="#94A3B8"/>
     <rect x="0" y="224" width="{w}" height="144" fill="#211642"/>
     <rect x="0" y="224" width="{w}" height="6" fill="#4C3585"/>
+    <line x1="0" y1="220" x2="{w}" y2="220" stroke="#475569" stroke-width="2" stroke-dasharray="6 14" opacity="0.55"/>
     <text x="450" y="246" text-anchor="middle" fill="{LAVENDER}" font-family='{FONT_MONO}' font-size="11" font-weight="700" letter-spacing="1.4">RECENTLY PUSHED REPOSITORIES</text>
 
     <!-- Viaduct arches with real repo push info -->

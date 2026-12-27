@@ -184,7 +184,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 ## GitHub Activity
 
 <p align="center">
-  <img src="./assets/activity.svg" alt="GitHub Activity train showing real contributions in the last 12 months, public repository count, top language share freight cars, and the four most recently pushed repositories" width="900" />
+  <img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/activity.svg?v=2" alt="Animated GitHub Activity train showing real contributions in the last 12 months, public repository count, top language share freight cars, and the four most recently pushed repositories" width="900" />
 </p>
 
 ## Contribution Skyline
