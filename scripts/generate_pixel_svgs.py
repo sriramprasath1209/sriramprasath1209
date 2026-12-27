@@ -1355,7 +1355,7 @@ def build_projects() -> dict[str, str]:
             "Residents, staff, attendance, visitors & reports",
             "portal built for SUKI HOMES TRUST.",
             ["FastAPI", "SQLAlchemy", "React", "JWT"],
-            trust_art, has_live=True,
+            trust_art, btn_right="Source Code", has_live=False,
         ),
         "project-phishguard.svg": project_card(
             "phish", "SECURITY & ML", CORAL, "PhishGuard",

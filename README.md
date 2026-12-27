@@ -74,7 +74,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
       <a href="https://github.com/sriramprasath1209/NOVAX-AI"><img src="./assets/project-novax.svg" alt="NOVAX-AI: Self-hosted personal AI assistant using Python, Ollama (gemma3), SQLite, and isolated multi-user workspaces" width="440" /></a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="./assets/project-trust.svg" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
+      <a href="https://github.com/sriramprasath1209/trust-management-portal"><img src="https://raw.githubusercontent.com/sriramprasath1209/sriramprasath1209/main/assets/project-trust.svg?v=2" alt="trust-management-portal: Full-stack administrative portal for SUKI HOMES TRUST built with FastAPI, SQLAlchemy, React, and JWT" width="440" /></a>
     </td>
   </tr>
   <tr>
@@ -95,10 +95,6 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
   </tr>
 </table>
 
-<p align="center">
-  <a href="https://trust-management-portal.vercel.app"><strong>trust-management-portal Live Demo</strong></a> <sub>(free-tier backend may take ~15s to wake)</sub>
-</p>
-
 <details>
   <summary>NOVAX-AI — Architecture Highlights</summary>
   <p>Self-hosted personal AI assistant with local LLM inference via Ollama (<code>gemma3</code>), deterministic intent routing, SQLite persistence, PBKDF2-HMAC-SHA256 auth, and isolated multi-user workspaces. <a href="https://github.com/sriramprasath1209/NOVAX-AI">Repository</a></p>
@@ -106,7 +102,7 @@ I am **Sriramprasath R**, a B.Tech Information Technology student at **SRM Insti
 
 <details>
   <summary>trust-management-portal — Architecture Highlights</summary>
-  <p>Full-stack management portal for residents, staff, attendance, visitors, and reports built for SUKI HOMES TRUST with FastAPI, SQLAlchemy, React, Tailwind CSS, and JWT auth. <a href="https://github.com/sriramprasath1209/trust-management-portal">Repository</a> · <a href="https://trust-management-portal.vercel.app">Live demo</a></p>
+  <p>Full-stack management portal for residents, staff, attendance, visitors, and reports built for SUKI HOMES TRUST with FastAPI, SQLAlchemy, React, Tailwind CSS, and JWT auth. <a href="https://github.com/sriramprasath1209/trust-management-portal">Repository</a></p>
 </details>
 
 <details>
