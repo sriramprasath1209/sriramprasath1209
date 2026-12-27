@@ -786,20 +786,23 @@ def build_tech_stack() -> str:
             shade = "#291E43" if (row_i + bx // 48) % 5 == 0 else "#22183A"
             brick_rects.append(f'<rect x="{bx}" y="{by}" width="45" height="15" rx="1" fill="{shade}"/>')
 
-    # Warm hanging paper lanterns across the alley sky (gentle sway + warm halo pulse)
+    # Warm hanging paper lanterns with natural wave breeze sway and candlelit ripple glow
     lanterns = []
     lcols = ["#F59E0B", "#F472B6", "#FDE047", "#A78BFA", "#FB923C", "#FBBF24", "#F472B6"]
     for i, lx in enumerate(range(34, w - 20, 64)):
         ly = 84 + (0 if i % 2 == 0 else 4)
         c = lcols[i % len(lcols)]
-        lcls = f'lan-{"a" if i % 2 == 0 else "b"}'
+        delay = f"{(i * 0.32):.2f}s"
+        gdelay = f"{(i * 0.24):.2f}s"
+        lcls = "lan-a" if i % 2 == 0 else "lan-b"
         lanterns.append(
-            f'<g class="{lcls}" style="transform-origin: {lx}px 68px;">'
+            f'<g class="{lcls}" style="transform-origin: {lx}px 68px; animation-delay: {delay};">'
             f'<line x1="{lx}" y1="68" x2="{lx}" y2="{ly - 10}" stroke="#6B5496" stroke-width="1.5"/>'
-            f'<circle cx="{lx}" cy="{ly}" r="22" fill="{c}" class="lan-glow-{"a" if i % 2 == 0 else "b"}"/>'
+            f'<circle cx="{lx}" cy="{ly}" r="25" fill="{c}" opacity="0.16" class="lan-glow" style="animation-delay: {gdelay};"/>'
+            f'<circle cx="{lx}" cy="{ly}" r="14" fill="#FFFBEB" opacity="0.08" class="lan-core" style="animation-delay: {gdelay};"/>'
             f'<rect x="{lx - 7}" y="{ly - 11}" width="14" height="3" fill="#4A2E1B"/>'
             f'<rect x="{lx - 9}" y="{ly - 8}" width="18" height="20" rx="3" fill="{c}"/>'
-            f'<rect x="{lx - 5}" y="{ly - 6}" width="4" height="16" fill="#FFFFFF" opacity="0.32"/>'
+            f'<rect x="{lx - 5}" y="{ly - 6}" width="4" height="16" fill="#FFFFFF" opacity="0.38"/>'
             f'<rect x="{lx - 7}" y="{ly + 12}" width="14" height="3" fill="#4A2E1B"/>'
             f'</g>'
         )
@@ -919,56 +922,75 @@ def build_tech_stack() -> str:
     )
 
     ts_css = COMMON_CSS + """
-    /* Gentle lantern sway and warm glow breathing */
-    .lan-a { animation: ts-sway-a 5.4s ease-in-out infinite alternate; }
-    .lan-b { animation: ts-sway-b 6.6s ease-in-out infinite alternate; }
-    @keyframes ts-sway-a { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
-    @keyframes ts-sway-b { from { transform: rotate(2.0deg); } to { transform: rotate(-2.0deg); } }
-    .lan-glow-a { animation: ts-lglow 4.4s ease-in-out infinite alternate; }
-    .lan-glow-b { animation: ts-lglow 5.6s ease-in-out infinite alternate-reverse; }
-    @keyframes ts-lglow { from { opacity: 0.11; } to { opacity: 0.26; } }
+    /* Noticeable calm twinkling stars across sky */
+    .twinkle { animation: ts-tw 1.9s ease-in-out infinite alternate; }
+    .twinkle-slow { animation: ts-tw 3.1s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-tw { from { opacity: 0.14; } to { opacity: 1; } }
 
-    /* Sky atmosphere */
-    .ts-moon-halo { animation: ts-mh 6.5s ease-in-out infinite alternate; transform-origin: 320px 26px; }
-    @keyframes ts-mh { from { opacity: 0.08; transform: scale(0.95); } to { opacity: 0.18; transform: scale(1.07); } }
-    .ts-cloud-a { animation: ts-cd-a 26s ease-in-out infinite alternate; }
-    .ts-cloud-b { animation: ts-cd-b 34s ease-in-out infinite alternate; }
-    @keyframes ts-cd-a { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
-    @keyframes ts-cd-b { from { transform: translateX(16px); } to { transform: translateX(-16px); } }
-    .win-a { animation: ts-wg 6.4s ease-in-out infinite alternate; }
-    .win-b { animation: ts-wg 8.8s ease-in-out infinite alternate-reverse; }
-    @keyframes ts-wg { from { opacity: 0.24; } to { opacity: 0.92; } }
-    .beacon { animation: ts-bc 2.6s ease-in-out infinite; }
-    @keyframes ts-bc { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    /* Natural breeze wave across hanging lanterns */
+    .lan-a { animation: ts-sway-a 3.4s ease-in-out infinite alternate; }
+    .lan-b { animation: ts-sway-b 4.1s ease-in-out infinite alternate; }
+    @keyframes ts-sway-a { from { transform: rotate(-4.8deg); } to { transform: rotate(4.8deg); } }
+    @keyframes ts-sway-b { from { transform: rotate(4.4deg); } to { transform: rotate(-4.4deg); } }
+    .lan-glow { opacity: 0.16; animation: ts-lglow 2.8s ease-in-out infinite alternate both; }
+    @keyframes ts-lglow { from { opacity: 0.08; } to { opacity: 0.34; } }
+    .lan-core { opacity: 0.08; animation: ts-lcore 2.8s ease-in-out infinite alternate both; }
+    @keyframes ts-lcore { from { opacity: 0.04; } to { opacity: 0.20; } }
+
+    /* Smooth visible parallax cloud drift and breathing moon halo */
+    .ts-moon-halo { animation: ts-mh 5.2s ease-in-out infinite alternate; transform-origin: 320px 26px; }
+    @keyframes ts-mh { from { opacity: 0.08; transform: scale(0.94); } to { opacity: 0.22; transform: scale(1.09); } }
+    .ts-cloud-a { animation: ts-cd-a 16s ease-in-out infinite alternate; }
+    .ts-cloud-b { animation: ts-cd-b 21s ease-in-out infinite alternate; }
+    .ts-cloud-c { animation: ts-cd-c 25s ease-in-out infinite alternate; }
+    @keyframes ts-cd-a { from { transform: translateX(-34px); } to { transform: translateX(68px); } }
+    @keyframes ts-cd-b { from { transform: translateX(48px); } to { transform: translateX(-56px); } }
+    @keyframes ts-cd-c { from { transform: translateX(-28px); } to { transform: translateX(42px); } }
+
+    /* Subtle periodic shooting star across upper-right sky */
+    .ts-shoot { animation: ts-sh 8.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; opacity: 0; }
+    @keyframes ts-sh {
+      0%, 74% { opacity: 0; transform: translate(-24px, -12px); }
+      78%     { opacity: 0.92; }
+      90%     { opacity: 0; transform: translate(160px, 44px); }
+      100%    { opacity: 0; transform: translate(160px, 44px); }
+    }
+
+    .win-a { animation: ts-wg 4.6s ease-in-out infinite alternate; }
+    .win-b { animation: ts-wg 6.4s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-wg { from { opacity: 0.20; } to { opacity: 0.96; } }
+    .beacon { animation: ts-bc 2.2s ease-in-out infinite; }
+    @keyframes ts-bc { 0%, 100% { opacity: 0.18; } 50% { opacity: 1; } }
 
     /* Subtle signboard halo breathing */
-    .sign-glow { animation: ts-sg 6.2s ease-in-out infinite alternate; }
-    @keyframes ts-sg { from { opacity: 0.14; } to { opacity: 0.30; } }
+    .sign-glow { animation: ts-sg 5.2s ease-in-out infinite alternate; }
+    @keyframes ts-sg { from { opacity: 0.14; } to { opacity: 0.32; } }
 
     /* Precision rotating gear in AI/ML stall */
     .gear-spin { transform-origin: 380px 358px; animation: ts-rot 18s linear infinite; }
     @keyframes ts-rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     /* Calm indicator LEDs, robot eyes, potion glows and natural shopkeeper blinks */
-    .led-pulse { animation: ts-led 2.8s ease-in-out infinite; }
-    @keyframes ts-led { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-    .ant-halo { animation: ts-ah 2.8s ease-in-out infinite; }
-    @keyframes ts-ah { 0%, 100% { opacity: 0.06; } 50% { opacity: 0.24; } }
-    .robot-eyes { animation: ts-re 4.2s ease-in-out infinite alternate; }
-    @keyframes ts-re { from { opacity: 0.72; } to { opacity: 1; } }
-    .potion-glow-a { animation: ts-pg 3.8s ease-in-out infinite alternate; }
-    .potion-glow-b { animation: ts-pg 4.9s ease-in-out infinite alternate-reverse; }
-    @keyframes ts-pg { from { opacity: 0.08; } to { opacity: 0.22; } }
+    .led-pulse { animation: ts-led 2.6s ease-in-out infinite; }
+    @keyframes ts-led { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    .ant-halo { animation: ts-ah 2.6s ease-in-out infinite; }
+    @keyframes ts-ah { 0%, 100% { opacity: 0.06; } 50% { opacity: 0.28; } }
+    .robot-eyes { animation: ts-re 3.8s ease-in-out infinite alternate; }
+    @keyframes ts-re { from { opacity: 0.7; } to { opacity: 1; } }
+    .potion-glow-a { animation: ts-pg 3.4s ease-in-out infinite alternate; }
+    .potion-glow-b { animation: ts-pg 4.4s ease-in-out infinite alternate-reverse; }
+    @keyframes ts-pg { from { opacity: 0.08; } to { opacity: 0.24; } }
     .eye-blink-a { animation: ts-blink 5.6s steps(1) infinite; }
     .eye-blink-b { animation: ts-blink 6.8s steps(1) 1.5s infinite; }
     @keyframes ts-blink { 0%, 95% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
     @media (prefers-reduced-motion: reduce) {
-      .lan-a, .lan-b, .lan-glow-a, .lan-glow-b, .ts-moon-halo,
-      .ts-cloud-a, .ts-cloud-b, .win-a, .win-b, .beacon,
-      .sign-glow, .gear-spin, .led-pulse, .ant-halo,
-      .robot-eyes, .potion-glow-a, .potion-glow-b,
+      .twinkle, .twinkle-slow, .lan-a, .lan-b, .lan-glow, .lan-core,
+      .ts-moon-halo, .ts-cloud-a, .ts-cloud-b, .ts-cloud-c, .ts-shoot,
+      .win-a, .win-b, .beacon, .sign-glow, .gear-spin, .led-pulse,
+      .ant-halo, .robot-eyes, .potion-glow-a, .potion-glow-b,
       .eye-blink-a, .eye-blink-b { animation: none; }
+      .ts-shoot { opacity: 0; }
     }
     """
 
@@ -983,16 +1005,25 @@ def build_tech_stack() -> str:
       <stop offset="0%" stop-color="#FFFBEB"/>
       <stop offset="100%" stop-color="#FDE68A"/>
     </linearGradient>
+    <linearGradient id="ts-streak" x1="0" y1="0" x2="1" y2="0.28">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#E9D5FF" stop-opacity="0.95"/>
+    </linearGradient>
     <clipPath id="ts-clip"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14"/></clipPath>
   </defs>
   <style>{ts_css}</style>
   <g clip-path="url(#ts-clip)">
     <!-- Night sky + live city backdrop -->
     <rect width="{w}" height="160" fill="url(#ts-sky)"/>
-    {stars_layer(w, 130, 40, 505, 118)}
-    <g class="ts-cloud-a">{pixel_cloud(54, 24, 1.35, "#3E2B69", 0.78)}</g>
-    <g class="ts-cloud-b">{pixel_cloud(596, 20, 1.15, "#35245C", 0.72)}</g>
-    <circle cx="320" cy="26" r="52" fill="#C4B5FD" class="ts-moon-halo"/>
+    {stars_layer(w, 124, 54, 505, 114)}
+    <g class="ts-shoot">
+      <line x1="650" y1="16" x2="720" y2="35" stroke="url(#ts-streak)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="720" cy="35" r="2" fill="#FFFFFF"/>
+    </g>
+    <g class="ts-cloud-a">{pixel_cloud(54, 24, 1.35, "#3E2B69", 0.8)}</g>
+    <g class="ts-cloud-c">{pixel_cloud(398, 28, 0.95, "#322258", 0.68)}</g>
+    <g class="ts-cloud-b">{pixel_cloud(616, 20, 1.2, "#392761", 0.76)}</g>
+    <circle cx="320" cy="26" r="54" fill="#C4B5FD" class="ts-moon-halo"/>
     {pixel_moon(320, 26, 28, "ts-m")}
     {skyline_layer(w, 138, 17, 66, "#160F2E", 33, animate=True)}
 
