@@ -621,7 +621,7 @@ def build_about() -> str:
 # ==============================================================================
 # 3. TECH STACK (Pixel Night Market Stalls)
 # ==============================================================================
-def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awning_b: str, items: list[tuple[str, str]]) -> str:
+def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awning_b: str, items: list[tuple[str, str]], cols_override: int | None = None) -> str:
     # Striped awning roof
     stripes = []
     stripe_w = 18
@@ -633,7 +633,7 @@ def draw_stall(x: int, y: int, sw: int, sh: int, title: str, awning_a: str, awni
         stripes.append(f'<rect x="{sx + 2}" y="{y + 42}" width="{max(0, cw - 4)}" height="5" fill="{col}" opacity="0.9"/>')
 
     # Chips arranged in 2 or 3 columns
-    cols = 2 if sw < 320 else 3
+    cols = cols_override if cols_override is not None else (2 if sw < 320 else 3)
     pad_x = 16
     gap_x = 10
     chip_w = (sw - pad_x * 2 - gap_x * (cols - 1)) // cols
@@ -686,7 +686,7 @@ def build_tech_stack() -> str:
             f'<rect x="{lx - 4}" y="{ly - 4}" width="8" height="8" rx="2" fill="{c}"/>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages (Python, C/C++, JavaScript, TypeScript, HTML, CSS), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web &amp; Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), Data, Auth &amp; Tools (SQLite, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack: Languages (Python, C/C++, JavaScript, HTML), AI/ML (scikit-learn, TF-IDF, Pandas, NumPy, NLTK, Ollama), Web &amp; Frameworks (FastAPI, Flask, Django, Node.js, Express.js, React, Tailwind CSS), Data, Auth &amp; Tools (SQLite, MySQL, MongoDB, SQLAlchemy, Node-RED, JWT, PBKDF2, Git, GitHub)">
   <defs>
     <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0B0619"/>
@@ -716,10 +716,8 @@ def build_tech_stack() -> str:
         ("Python", AMBER),
         ("C / C++", CYAN),
         ("JavaScript", "#FDE047"),
-        ("TypeScript", "#60A5FA"),
         ("HTML", CORAL),
-        ("CSS", "#38BDF8"),
-    ])}
+    ], cols_override=2)}
 
     {draw_stall(452, 72, 420, 174, "AI / ML & DATA SCIENCE", "#F472B6", "#4A1B47", [
         ("scikit-learn", PINK),
@@ -743,6 +741,7 @@ def build_tech_stack() -> str:
 
     {draw_stall(456, 260, 416, 214, "DATA, AUTH & TOOLS", "#FBBF24", "#59370B", [
         ("SQLite", CYAN),
+        ("MySQL", "#60A5FA"),
         ("MongoDB", "#4ADE80"),
         ("SQLAlchemy", CORAL),
         ("Node-RED", "#F87171"),
